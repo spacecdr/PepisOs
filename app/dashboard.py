@@ -1,0 +1,559 @@
+#!/usr/bin/python3
+from display_session import tty_mode, terminal_open
+import instruments
+import ota_common
+import language
+"""Steampunk console, drawn directly to Linux /dev/fb0. No display server."""
+import collections, copy, fcntl, glob, json, math, mmap, os, pathlib, queue, select, signal, struct, subprocess, threading, time, urllib.request
+from PIL import Image, ImageDraw, ImageFont
+from evdev import InputDevice, ecodes as E, list_devices
+BASE=pathlib.Path('/opt/pepisos'); W,H=1280,720
+RELEASE=(BASE/'RELEASE').read_text(encoding='ascii').strip()
+FOOTER=f'DIETPI  /  OFFICINA PepisOs  ·  ver. {RELEASE}'
+C={'bg':'#101719','panel':'#192326','dark':'#0b1113','brass':'#ba9456','gold':'#e8c788','copper':'#9b613d','ink':'#f3e7ce','dim':'#9fa599','green':'#7dcea8','red':'#ec8a69'}
+HEADER_HELP={
+    'voice':('Comandi vocali','Attiva o disattiva il riconoscimento vocale italiano.'),
+    'installer':('Installatore','Copia PepisOs e il bootloader su un disco o una partizione.'),
+    'cast':('Ricezione','Ricevi audio e video da un telefono o duplica il suo schermo.'),
+    'power':('Alimentazione','Sospendi, riavvia o spegni PepisOs.'),
+}
+fontcache={}
+def font(size,kind='sans'):
+    key=(size,kind)
+    if key not in fontcache:
+        if kind=='serif':
+            path=BASE/'fonts/steamwreck/Steamwreck.otf'
+            if not path.exists():path=BASE/'fonts/pirataone/PirataOne-Regular.ttf'
+        else:
+            name={'sans':'DejaVuSans','bold':'DejaVuSans-Bold','mono':'DejaVuSansMono'}[kind]
+            path=pathlib.Path('/usr/share/fonts/truetype/dejavu')/(name+'.ttf')
+        fontcache[key]=ImageFont.truetype(str(path),size)
+    return fontcache[key]
+def txt(d,xy,text,size=18,color='ink',kind='sans',maxw=None,translate=True):
+    text=language.tr(str(text)) if translate else str(text)
+    if maxw:
+        while d.textlength(text,font=font(size,kind))>maxw and len(text)>1:text=text[:-2]+'…'
+    face=font(size,kind)
+    if kind=='serif':
+        x,y=xy
+        depth=max(2,round(size*.07))
+        d.text((x+1,y+depth),text,font=face,fill='#100b08')
+        d.text((x+1,y+depth-1),text,font=face,fill='#61412c')
+    d.text(xy,text,font=face,fill=C.get(color,color))
+def panel(d,box,selected=False):
+    d.rounded_rectangle(box,12,fill=C['panel'],outline=C['gold' if selected else 'copper'],width=3 if selected else 2)
+    x,y,r,b=box
+    for px,py in [(x+12,y+12),(r-12,y+12),(x+12,b-12),(r-12,b-12)]:
+        d.ellipse((px-3,py-3,px+3,py+3),fill=C['brass']);d.line((px-2,py+2,px+2,py-2),fill=C['dark'])
+def gear(d,x,y,r,angle=0):
+    points=[]
+    for n in range(80):
+        a=2*math.pi*n/80+angle; rr=r if n%8 in (1,2,3,4) else r*.82
+        points.append((x+math.cos(a)*rr,y+math.sin(a)*rr))
+    d.polygon(points,fill=C['dark'],outline=C['copper'])
+    d.ellipse((x-r*.6,y-r*.6,x+r*.6,y+r*.6),outline=C['brass'],width=2)
+    d.ellipse((x-5,y-5,x+5,y+5),fill=C['copper'])
+def gauge(d,cx,cy,r,value,label,color='gold'):
+    d.ellipse((cx-r-5,cy-r-5,cx+r+5,cy+r+5),fill=C['dark'],outline=C['copper'],width=3)
+    for n in range(21):
+        a=math.radians(145+n*12.5);inner=r-12 if n%5==0 else r-7
+        d.line((cx+math.cos(a)*inner,cy+math.sin(a)*inner,cx+math.cos(a)*r,cy+math.sin(a)*r),fill=C['brass'],width=2)
+    v=max(0,min(100,value or 0));a=math.radians(145+v*2.5)
+    d.line((cx,cy,cx+math.cos(a)*(r-15),cy+math.sin(a)*(r-15)),fill=C.get(color,color),width=3)
+    d.ellipse((cx-5,cy-5,cx+5,cy+5),fill=C['gold'])
+    label=str(label);txt(d,(cx-d.textlength(label,font=font(19,'bold'))/2,cy+20),label,19,color,'bold')
+def post(path,data):
+    req=urllib.request.Request('http://127.0.0.1'+path,json.dumps(data).encode(),{'Content-Type':'application/json'})
+    try:
+        with urllib.request.urlopen(req,timeout=3) as r:return json.load(r)
+    except Exception:return {'error':'Operazione non disponibile'}
+
+class Dashboard:
+    def __init__(self,framebuffer=True):
+        self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
+        self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(994,32,1048,83)),('installer',(1058,32,1112,83)),('cast',(1122,32,1176,83)),('power',(1186,32,1240,83))]
+        self.screens={}
+        self.ignored_inputs={}
+        self.keyboard_navigation=False
+        order=['retro','iptv','browser','network','volume_down','mute','volume_up','brightness_down','brightness_up','energy','voice','installer','cast','power']
+        self.actions.sort(key=lambda item:order.index(item[0]))
+        if framebuffer:
+            from display_session import apply
+            apply()
+            self.fd=os.open('/dev/fb0',os.O_RDWR);self.width,self.height=map(int,pathlib.Path('/sys/class/graphics/fb0/virtual_size').read_text().split(','));self.stride=int(pathlib.Path('/sys/class/graphics/fb0/stride').read_text())
+            if int(pathlib.Path('/sys/class/graphics/fb0/bits_per_pixel').read_text())!=32:raise RuntimeError('32-bit framebuffer required')
+            self.fb=mmap.mmap(self.fd,self.stride*self.height,mmap.MAP_SHARED,mmap.PROT_READ|mmap.PROT_WRITE)
+            self.fbinfo=bytearray(160);fcntl.ioctl(self.fd,0x4600,self.fbinfo,True)
+            self.refresh_pending=True
+            self.tty=os.open('/dev/tty1',os.O_RDWR|os.O_NOCTTY);tty_mode(self.tty,1)
+            if os.environ.get('PEPISOS_RENDERER','gpu')!='fb':
+                try:
+                    from gpu_display import GPUDisplay
+                    self.gpu=GPUDisplay(self.width,self.height)
+                except Exception as e:
+                    print('GPU unavailable; framebuffer fallback:',e,flush=True)
+                    tty_mode(self.tty,1)
+        threading.Thread(target=self.poll,daemon=True).start();threading.Thread(target=self.worker,daemon=True).start()
+        from wifi_screen import WifiPanel
+        self.wifi=WifiPanel()
+        self.scene_thread=None
+        if framebuffer:post('/api/controls',{'action':'mic_suspend','value':False})
+        if self.gpu:
+            self.scene_thread=threading.Thread(target=self.scene_worker,daemon=True);self.scene_thread.start()
+    def scene_worker(self):
+        view=copy.copy(self);sequence=0
+        while self.running:
+            if self.scene_paused:time.sleep(.05);continue
+            started=time.perf_counter()
+            try:
+                for key in ('s','focus','modal','modal_focus','osd','keyboard_navigation'):setattr(view,key,getattr(self,key))
+                frame=view.render(draw_cursor=False);pixels=frame.tobytes('raw','RGBX');sequence+=1
+                self.pending_frame=(sequence,pixels,round((time.perf_counter()-started)*1000,2))
+            except Exception as e:print('Scene draw:',repr(e),flush=True)
+            self.scene_event.wait(max(0,.1-(time.perf_counter()-started)));self.scene_event.clear()
+    def worker(self):
+        while self.running:
+            path,data=self.work.get()
+            if path=='/api/power':
+                import power
+                power.request(data['action'])
+                reply={}
+            else:reply=post(path,data)
+            if reply.get('error'):self.osd={'label':'Attenzione','text':reply['error'],'time':time.time()}
+            self.work.task_done()
+    def poll(self):
+        while self.running:
+            try:
+                with urllib.request.urlopen('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+            except Exception:pass
+            time.sleep(.10)
+    def notify(self,label,text):self.osd={'label':label,'text':text,'time':time.time()}
+    def input_devices(self):
+        paths=set(list_devices())
+        for path in self.ignored_inputs.keys()-paths:
+            del self.ignored_inputs[path]
+        for path in sorted(paths):
+            if path in self.devices:continue
+            dev=None
+            try:
+                info=os.stat(path)
+                identity=(info.st_ino,info.st_ctime_ns)
+                if self.ignored_inputs.get(path)==identity:continue
+                dev=InputDevice(path);caps=dev.capabilities()
+                from screen_touch import ScreenTouch
+                axes=dict(caps.get(E.EV_ABS,[]))
+                direct=E.INPUT_PROP_DIRECT in dev.input_props() and (
+                    {E.ABS_X,E.ABS_Y}<=axes.keys() or {E.ABS_MT_POSITION_X,E.ABS_MT_POSITION_Y}<=axes.keys())
+                self.screens.pop(path,None)
+                self.touch.pop(path,None)
+                if direct:self.screens[path]=ScreenTouch(dev,caps)
+                keys=caps.get(E.EV_KEY,[])
+                if not direct and not any(k in keys for k in [E.KEY_ENTER,E.KEY_VOLUMEUP,E.KEY_BRIGHTNESSUP,E.BTN_LEFT,E.BTN_TOUCH,E.KEY_PLAYPAUSE]):
+                    self.ignored_inputs[path]=identity
+                    dev.close();continue
+                # Wayland and global hotkeys share the device; SDL input is ignored here.
+                try:dev.set_clockid(time.CLOCK_MONOTONIC);self.input_clocks[path]='mono'
+                except (AttributeError,OSError):self.input_clocks[path]='real'
+                self.devices[path]=dev;print('Input:',dev.name,path,flush=True)
+            except OSError:
+                if dev:dev.close()
+    def activate(self,name):
+        try:
+            with ota_common.locked(ota_common.GATE,exclusive=False,wait=False):
+                return self.activate_ready(name)
+        except BlockingIOError:self.notify('Aggiornamento','Attendi il ritorno alla console')
+    def activate_ready(self,name):
+        if name=='voice':self.work.put(('/api/voice',{'action':'toggle','key':'enabled'}));return
+        if name=='energy':self.work.put(('/api/energy',{'action':'next'}));return
+        if name=='power':self.modal='power';self.modal_focus=0;return
+        if name in ('suspend','reboot','poweroff'):self.work.put(('/api/power',{'action':name}));self.modal=None;return
+        if name in ('volume_up','volume_down','mute','brightness_up','brightness_down'):
+            self.work.put(('/api/controls',{'action':name}));return
+        if name=='network':self.wifi.open(self);return
+        if name=='ap':self.work.put(('/api/ap',{}));self.modal=None;return
+        if name in ('retro','iptv','browser','cast','installer'):
+            if name=='iptv' and not self.s.get('internet'):
+                self.modal='offline';return
+            try:config=json.loads(pathlib.Path('/etc/pepisos/apps.json').read_text())
+            except Exception:config={}
+            entry=config.get(name,{});command=entry.get('command',[])
+            if not command:self.modal=name;return
+            if not isinstance(command,list) or not all(isinstance(x,str) for x in command):self.notify('Configurazione','Comando non valido');return
+            # Future integrations are fixed root-owned commands, never received from HTTP.
+            post('/api/controls',{'action':'mic_suspend','value':True})
+            time.sleep(.2)
+            self.scene_paused=True
+            if self.gpu:self.gpu.close();self.gpu=None
+            self.release_inputs()
+            if self.framebuffer:tty_mode(self.tty,0)
+            try:subprocess.run(command,cwd=entry.get('cwd','/opt/pepisos'),check=False)
+            finally:post('/api/controls',{'action':'mic_suspend','value':False})
+            if self.framebuffer:
+                tty_mode(self.tty,1);self.refresh_pending=True
+                if self.scene_thread:
+                    from gpu_display import GPUDisplay
+                    self.gpu=GPUDisplay(self.width,self.height)
+            self.scene_paused=False;self.scene_event.set()
+            self.input_devices();self.notify('PepisOs','Bentornato alla console')
+    def release_inputs(self):
+        for dev in self.devices.values():
+            try:dev.ungrab();dev.close()
+            except OSError:pass
+        self.devices={}
+    def clickable(self):
+        x,y=self.cursor
+        inside=lambda b:b[0]<=x<=b[2] and b[1]<=y<=b[3]
+        if self.modal=='ota':return any(inside(b) for b in [(230,530,600,580),(650,530,1050,580)])
+        if self.modal=='network':return self.wifi.target(self) is not None
+        if self.modal=='power':return any(inside(b) for b in [(230,530,420,580),(440,530,630,580),(650,530,840,580),(860,530,1050,580)])
+        if self.modal:return inside((230,530,1050,580))
+        return any(inside(box) for _,box in self.actions)
+    def ota_choice(self,action):
+        self.work.put(('/api/ota',{'action':action}))
+        self.modal=None
+    def click(self):
+        x,y=self.cursor
+        if self.modal:
+            if self.modal=='ota':
+                if 530<=y<=580:
+                    if 230<=x<=600:self.ota_choice('defer')
+                    elif 650<=x<=1050:self.ota_choice('install')
+                return
+            if self.modal=='network':self.wifi.click(self);return
+            if self.modal=='power':
+                if 530<=y<=580:
+                    if 230<=x<=420:self.modal=None
+                    elif 440<=x<=630:self.activate('suspend')
+                    elif 650<=x<=840:self.activate('reboot')
+                    elif 860<=x<=1050:self.activate('poweroff')
+                return
+            if self.modal=='network' and 740<=x<=1050 and 530<=y<=580:self.activate('ap')
+            elif 230<=x<=530 and 530<=y<=580:self.modal=None
+            return
+        for n,(name,box) in enumerate(self.actions):
+            if box[0]<=x<=box[2] and box[1]<=y<=box[3]:self.focus=n;self.activate(name);break
+    def scroll(self,value):
+        if self.modal=='network':
+            from types import SimpleNamespace
+            self.wifi.event(self,SimpleNamespace(type=E.EV_KEY,code=E.KEY_UP if value>0 else E.KEY_DOWN,value=1))
+    def event(self,dev,e):
+        if dev.path in self.screens and (e.type!=E.EV_KEY or e.code>=E.BTN_MISC):
+            self.screens[dev.path].event(self,e,W,H)
+            return
+        if e.type==E.EV_KEY and e.code==E.BTN_TOOL_DOUBLETAP:
+            t=self.touch.setdefault(dev.path,{'x':None,'y':None,'touch':False,'distance':0})
+            t['fingers']=2 if e.value else 1
+            if e.value:t['two_finger']=True;t['scroll_y']=0
+            return
+        if e.type==E.EV_REL and e.code==E.REL_WHEEL:self.scroll(e.value);return
+        if self.modal=='network' and self.wifi.event(self,e):return
+        if e.type==E.EV_REL:
+            self.keyboard_navigation=False
+            if e.code==E.REL_X:self.cursor[0]=max(0,min(W-1,self.cursor[0]+e.value*1.4))
+            elif e.code==E.REL_Y:self.cursor[1]=max(0,min(H-1,self.cursor[1]+e.value*1.4))
+        elif e.type==E.EV_ABS:
+            t=self.touch.setdefault(dev.path,{'x':None,'y':None,'touch':False,'distance':0})
+            axis='x' if e.code==E.ABS_X else 'y' if e.code==E.ABS_Y else None
+            if axis:
+                old=t[axis];t[axis]=e.value
+                if old is not None and t.get('fingers')==2:
+                    if axis=='y':
+                        a=dev.absinfo(e.code);delta=(e.value-old)/max(1,a.max-a.min)
+                        if self.s.get('touchpad',{}).get('natural_scroll',False):delta=-delta
+                        t['scroll_y']=t.get('scroll_y',0)+delta
+                        if abs(t['scroll_y'])>=.025:self.scroll(-1 if t['scroll_y']>0 else 1);t['scroll_y']=0
+                    return
+                if old is not None and t['touch']:
+                    self.keyboard_navigation=False
+                    a=dev.absinfo(e.code);delta=(e.value-old)/max(1,a.max-a.min)*(W if axis=='x' else H)*1.6
+                    t['distance']+=abs(delta);idx=0 if axis=='x' else 1;self.cursor[idx]=max(0,min((W if idx==0 else H)-1,self.cursor[idx]+delta))
+        elif e.type==E.EV_KEY:
+            if e.code==E.BTN_TOUCH:
+                t=self.touch.setdefault(dev.path,{'x':None,'y':None,'touch':False,'distance':0})
+                if e.value:t.update(touch=True,start=time.monotonic(),distance=0,x=None,y=None,physical_click=False,two_finger=t.get('fingers')==2)
+                else:
+                    if self.s.get('touchpad',{}).get('tap',False) and not t.get('two_finger') and t.get('touch') and time.monotonic()-t.get('start',0)<.25 and t['distance']<12 and not t.get('physical_click'):self.click()
+                    t['touch']=False
+                return
+            if e.code==E.BTN_LEFT:
+                if e.value==1:
+                    if dev.path in self.touch:self.touch[dev.path]['physical_click']=True
+                    self.click()
+                return
+            if e.value not in (1,2):return
+            hotkeys={E.KEY_VOLUMEUP:'volume_up',E.KEY_VOLUMEDOWN:'volume_down',E.KEY_MUTE:'mute',E.KEY_BRIGHTNESSUP:'brightness_up',E.KEY_BRIGHTNESSDOWN:'brightness_down'}
+            if e.code in hotkeys:
+                pass # Routed by pepisos-hotkeys
+                return
+            media={E.KEY_PLAYPAUSE:'Play / pausa',E.KEY_PLAY:'Play',E.KEY_PAUSE:'Pausa',E.KEY_NEXTSONG:'Successivo',E.KEY_PREVIOUSSONG:'Precedente',E.KEY_STOPCD:'Stop',E.KEY_MICMUTE:'Microfono'}
+            if e.code==E.KEY_MICMUTE:
+                pass # Routed by pepisos-hotkeys
+                return
+            if e.code in media:self.notify(media[e.code],'Nessun lettore attivo' if e.code!=E.KEY_MICMUTE else self.s.get('mic_status',''));return
+            if e.code==E.KEY_ESC:
+                if self.modal=='ota':self.ota_choice('defer')
+                else:self.modal=None
+                return
+            if self.modal:
+                if e.code in (E.KEY_LEFT,E.KEY_RIGHT,E.KEY_UP,E.KEY_DOWN,E.KEY_TAB):self.modal_focus=(self.modal_focus+(-1 if e.code in (E.KEY_LEFT,E.KEY_UP) else 1))%(4 if self.modal=='power' else 2)
+                elif e.code in (E.KEY_ENTER,E.KEY_KPENTER):
+                    if self.modal=='ota':self.ota_choice('install' if self.modal_focus else 'defer')
+                    elif self.modal=='power' and self.modal_focus:self.activate(('cancel','suspend','reboot','poweroff')[self.modal_focus])
+                    elif self.modal=='network' and self.modal_focus==1:self.activate('ap')
+                    else:self.modal=None
+                return
+            if e.code in (E.KEY_LEFT,E.KEY_RIGHT,E.KEY_DOWN,E.KEY_UP,E.KEY_TAB):self.keyboard_navigation=True
+            if e.code in (E.KEY_RIGHT,E.KEY_DOWN,E.KEY_TAB):self.focus=(self.focus+1)%len(self.actions)
+            elif e.code in (E.KEY_LEFT,E.KEY_UP):self.focus=(self.focus-1)%len(self.actions)
+            elif e.code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_SPACE):self.activate(self.actions[self.focus][0])
+            elif e.code in (E.KEY_KPPLUS,E.KEY_EQUAL):self.activate('volume_up')
+            elif e.code in (E.KEY_KPMINUS,E.KEY_MINUS):self.activate('volume_down')
+    def render_base(self,s):
+        im=Image.new('RGB',(W,H),C['bg']);d=ImageDraw.Draw(im)
+        for y in range(0,H,5):d.line((0,y,W,y),fill='#121b1d')
+        gear(d,1188,55,76,.15);gear(d,1260,129,49,-.1)
+        d.rounded_rectangle((15,14,1265,707),18,outline=C['copper'],width=3)
+        txt(d,(42,14),'PepisOs',55,'gold','serif');txt(d,(43,77),'L A  M A C C H I N A  D E L  T E M P O',13,'dim')
+        txt(d,(520,28),'CONSOLE DI BORDO',27,'brass','serif')
+        txt(d,(520,67),'SISTEMI ONLINE' if s.get('internet') else 'FUNZIONAMENTO AUTONOMO',15,'green' if s.get('internet') else 'gold')
+        # Fixed digit centers keep the proportional clock steady as minutes change.
+        for center,digit in zip((861,880,896,912,931),time.strftime('%H:%M')):
+            left=round(center-font(50,'serif').getlength(digit)/2)
+            txt(d,(left,14),digit,50,'gold','serif')
+        txt(d,(851,72),time.strftime('%d . %m . %Y'),13,'dim')
+        d.line((40,116,1240,116),fill=C['brass'],width=2)
+        # Three destinations, all reachable with mouse and keyboard.
+        for name,x,title,tag in [('retro',40,'RETROGAMING','ANCHE OFFLINE'),('iptv',356,'IPTV','STREAMING'),('browser',672,'CHROME','ESPLORA IL WEB')]:
+            panel(d,(x,145,x+304,408),self.actions[self.focus][0]==name and not self.modal)
+            gear(d,x+266,194,23)
+            txt(d,(x+22,168),{'retro':'01 / ARCADE','iptv':'02 / VISIONE','browser':'03 / ESPLORATORE'}[name],12,'brass','mono')
+            if name=='retro':
+                d.rounded_rectangle((x+25,214,x+133,269),15,outline=C['gold'],width=3)
+                d.line((x+40,240,x+70,240),fill=C['gold'],width=4);d.line((x+55,226,x+55,254),fill=C['gold'],width=4)
+                d.ellipse((x+97,228,x+107,238),fill=C['copper']);d.ellipse((x+113,244,x+123,254),fill=C['gold'])
+            elif name=='iptv':
+                d.rounded_rectangle((x+25,214,x+133,272),6,outline=C['gold'],width=3);d.polygon([(x+69,225),(x+69,258),(x+96,242)],fill=C['gold'])
+            else:
+                d.ellipse((x+36,207,x+106,277),outline=C['gold'],width=3);d.ellipse((x+58,207,x+84,277),outline=C['brass'],width=2);d.line((x+36,242,x+106,242),fill=C['brass'],width=2)
+            txt(d,(x+22,278),title,68,'gold','serif',260)
+            txt(d,(x+22,365),tag,13,'green' if name=='retro' or s.get('internet') else 'gold','bold',208)
+        for name,box in self.actions:
+            if name not in HEADER_HELP:continue
+            x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
+            selected=self.actions[self.focus][0]==name and not self.modal
+            d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if selected else 'copper'],width=2)
+            if name=='voice':
+                ink=C['green'] if s.get('voice_enabled') else C['dim']
+                d.rounded_rectangle((x-5,y-16,x+5,y+4),5,outline=ink,width=3)
+                d.arc((x-11,y-8,x+11,y+10),0,180,fill=ink,width=3)
+                d.line((x,y+11,x,y+16),fill=ink,width=3);d.line((x-7,y+16,x+7,y+16),fill=ink,width=2)
+                if not s.get('voice_enabled'):d.line((x-15,y+14,x+15,y-15),fill=C['red'],width=2)
+            elif name=='installer':
+                d.rounded_rectangle((x-17,y+4,x+17,y+17),3,outline=C['brass'],width=2)
+                d.ellipse((x+9,y+8,x+13,y+12),fill=C['green'])
+                d.line((x,y-17,x,y+3),fill=C['gold'],width=3)
+                d.line([(x-8,y-4),(x,y+4),(x+8,y-4)],fill=C['gold'],width=3)
+            elif name=='cast':
+                d.line([(x-15,y+1),(x-15,y-12),(x+16,y-12),(x+16,y+11),(x+1,y+11)],fill=C['gold'],width=3)
+                for radius in (8,14):
+                    d.arc((x-15-radius,y+12-radius,x-15+radius,y+12+radius),270,360,fill=C['brass'],width=2)
+                d.ellipse((x-17,y+10,x-13,y+14),fill=C['gold'])
+            else:
+                d.arc((x-14,y-13,x+14,y+15),305,595,fill=C['gold'],width=3)
+                d.line((x,y-17,x,y+1),fill=C['gold'],width=3)
+        # Instrument panel
+        for box in [(40,432,344,674),(356,432,660,674),(672,432,976,674)]:panel(d,box,self.actions[self.focus][0]=='energy' and box[0]==672 and not self.modal)
+        txt(d,(62,445),'VOLUME',13,'brass','bold');txt(d,(378,445),'LUMINOSITÀ',13,'brass','bold');txt(d,(694,445),'BATTERIA · '+s.get('energy_label','Normale').upper(),11,'brass','bold',208)
+        gauge(d,192,534,52,s.get('volume'), 'MUTO' if s.get('muted') else str(s.get('volume','—'))+'%')
+        gauge(d,508,534,52,s.get('brightness'),(str(s['brightness'])+'%' if s.get('brightness') is not None else '—'))
+        gauge(d,824,534,52,s.get('battery'),(str(s['battery'])+'%' if s.get('battery') is not None else '—'), 'green')
+        for name,box in self.actions[3:]:
+            if name not in ('volume_down','mute','volume_up','brightness_down','brightness_up'):continue
+            selected=self.actions[self.focus][0]==name and not self.modal
+            d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if selected else 'copper'],width=2)
+            if name=='mute':
+                x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
+                ink=C['red' if s.get('muted') else 'gold']
+                d.polygon([(x-12,y-4),(x-7,y-4),(x+2,y-11),(x+2,y+11),(x-7,y+4),(x-12,y+4)],fill=ink)
+                slash=[(x-10,y-11),(x+11,y+10)]
+                d.line(slash,fill=C['dark'],width=6)
+                d.line(slash,fill=ink,width=2)
+            else:
+                txt(d,(box[0]+17,box[1]+7),'−' if name.endswith('down') else '+',18,'gold','bold')
+        charging=s.get('battery_status')=='Charging';full=s.get('battery_status')=='Full'
+        txt(d,(696,608),'IN RICARICA' if charging else 'CARICA COMPLETA' if full else 'ALIMENTATO' if s.get('ac_online') else 'A BATTERIA' if s.get('battery') is not None else 'NON RILEVATA',12,'green' if charging or full else 'gold','bold')
+        mins=s.get('battery_minutes');watts=s.get('battery_watts',0)
+        detail=(('FINE ' if charging else 'AUT. ')+f'~{mins//60}h {mins%60:02d}m' if mins is not None else 'AUTONOMIA: IN CALCOLO' if s.get('battery_status')=='Discharging' else '')
+        if watts and mins is not None:detail+=' · '+str(watts)+' W'
+        txt(d,(696,636),detail,12,'dim',maxw=252)
+        # Compact network card. The entire card opens configuration.
+        selected=self.actions[self.focus][0]=='network' and not self.modal
+        d.rounded_rectangle((1000,145,1240,370),9,fill=C['panel'],outline=C['gold' if selected else 'copper'],width=2 if selected else 1)
+        ap=s.get('mode')=='ap'
+        txt(d,(1024,155),'RETE',13,'brass','bold')
+        title='PepisOs-Setup' if ap else s.get('ssid') or ('Wi-Fi assente' if s.get('mode')=='no_wifi' else 'In connessione')
+        txt(d,(1024,179),title,17,'ink','bold',199,translate=ap or not s.get('ssid'))
+        txt(d,(1024,207),'Access point aperto' if ap else 'Internet disponibile' if s.get('internet') else 'Internet assente',13,'green' if s.get('internet') else 'gold',maxw=200)
+        txt(d,(1024,236),'PANNELLO WEB',10,'brass','bold')
+        txt(d,(1024,254),s.get('ip') or ('10.42.0.1' if ap else 'In attesa di IP'),16,'ink','mono',200)
+        if ap:
+            txt(d,(1024,283),'Collegati a PepisOs-Setup',13,'ink',maxw=200)
+            txt(d,(1024,303),'e apri http://10.42.0.1',13,'ink',maxw=200)
+        else:
+            txt(d,(1024,283),'Gateway  '+(s.get('gateway') or '—'),12,'dim',maxw=200)
+            txt(d,(1024,303),f"Reti salvate  {len(s.get('saved',[]))}",12,'dim')
+        d.line((1024,328,1224,328),fill=C['copper'])
+        txt(d,(1024,339),'Configura rete  →',15,'gold','bold')
+        return im
+    def render(self,draw_cursor=True):
+        s=self.s
+        stable={k:v for k,v in s.items() if not k.startswith('mic_') and k not in ('instruments','osd','scan_time','scan_error','message','busy')}
+        key=(json.dumps(stable,sort_keys=True),self.focus,self.modal,time.strftime('%Y%m%d%H%M'))
+        if getattr(self,'base_key',None)!=key:
+            self.base_image=self.render_base(s);self.base_key=key
+        im=self.base_image.copy();d=ImageDraw.Draw(im)
+        instruments.draw(d,s,self.history,panel,txt,C)
+        txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',10,'dim')
+        ota=s.get('ota') or {}
+        if ota.get('available'):
+            label='Aggiornamento '+ota['available']
+            if ota.get('phase')=='installing':label='Installazione in corso'
+            txt(d,(595,687),label,12,'gold','bold',280)
+        d.text((W-40,688),FOOTER,font=font(10,'mono'),fill=C['brass'],anchor='rt')
+        if not self.modal:
+            cx,cy=self.cursor
+            if self.keyboard_navigation:
+                name=self.actions[self.focus][0]
+            else:
+                name=next((key for key,(l,t,r,b) in self.actions if key in HEADER_HELP and l<=cx<=r and t<=cy<=b),None)
+            if name in HEADER_HELP:
+                title,description=HEADER_HELP[name]
+                d.rounded_rectangle((803,89,1240,134),5,fill=C['dark'],outline=C['brass'])
+                txt(d,(815,92),title,14,'gold','bold')
+                txt(d,(815,113),description,12,'dim')
+        if self.modal:self.draw_modal(d,im)
+        osd=self.osd if self.osd and time.time()-self.osd['time']<2 else s.get('osd')
+        if osd and time.time()-osd['time']<2:
+            panel(d,(360,90,920,180),True);txt(d,(389,105),osd['label'].upper(),14,'brass','bold');txt(d,(389,132),osd['text'],23,'gold','bold',500)
+        if draw_cursor:
+            from gpu_display import pointer_image
+            icon=pointer_image(self.clickable());im.paste(icon,(round(self.cursor[0])-(8 if self.clickable() else 1),round(self.cursor[1])-1),icon)
+        return im
+    def draw_modal(self,d,im):
+        if self.modal=='network':self.wifi.draw(self,im);return
+        overlay=Image.new('RGBA',(W,H),(0,0,0,175));im.paste(Image.alpha_composite(im.convert('RGBA'),overlay).convert('RGB'));d=ImageDraw.Draw(im)
+        panel(d,(190,160,1090,605),True)
+        title={'network':'CENTRALE DI COMUNICAZIONE','retro':'RETROGAMING','iptv':'IPTV','offline':'IPTV · SERVE INTERNET','power':'ALIMENTAZIONE','ota':'AGGIORNAMENTO PEPISOS'}[self.modal]
+        txt(d,(230,190),title,27,'gold','serif')
+        if self.modal=='ota':
+            ota=self.s.get('ota',{})
+            seconds=max(0,math.ceil(ota.get('deadline',0)-time.time()))
+            txt(d,(230,285),f"Installazione della ver. {ota.get('available','')} tra {seconds} s",23,'ink','bold')
+            for n,(box,label) in enumerate([((230,530,600,580),'Rimanda di 24 ore'),((650,530,1050,580),'Aggiorna ora')]):
+                d.rounded_rectangle(box,7,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=2)
+                txt(d,(box[0]+22,box[1]+15),label,17,'gold','bold')
+            return
+        if self.modal=='power':
+            txt(d,(230,275),'Sospensione, riavvio e spegnimento solo su tua richiesta.',19,'dim',maxw=810)
+            txt(d,(230,325),'Sospendi conserva la sessione. Riavvia riaccende il sistema.',19,'dim',maxw=810)
+            for n,(box,label) in enumerate([((230,530,420,580),'ANNULLA'),((440,530,630,580),'SOSPENDI'),((650,530,840,580),'RIAVVIA'),((860,530,1050,580),'SPEGNI')]):
+                d.rounded_rectangle(box,7,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=3 if self.modal_focus==n else 1);txt(d,(box[0]+22,box[1]+15),label,16,'gold','bold')
+            return
+        if self.modal=='network':
+            ap=self.s.get('mode')=='ap';ip=self.s.get('ip')
+            lines=['Collega il telefono alla rete '+('PepisOs-Setup' if ap else (self.s.get('ssid') or 'Wi-Fi del PepisOs')),'Apri http://'+(ip or '10.42.0.1'),'Nessun nome utente o password per il pannello.','Puoi scansionare, aggiungere, collegare o dimenticare le reti.','Se sei offline, puoi attivare qui PepisOs-Setup.','Attivando l’AP, la connessione Wi-Fi corrente verrà interrotta.']
+            for n,line in enumerate(lines):txt(d,(230,252+n*37),line,16,'ink' if n==1 else 'dim',maxw=620)
+            if ip:
+                try:
+                    import qrcode
+                    if getattr(self,'qr_ip',None)!=ip:
+                        self.qr_image=qrcode.make('http://'+ip).convert('RGB').resize((160,160),Image.Resampling.NEAREST);self.qr_ip=ip
+                    im.paste(self.qr_image,(885,255))
+                    txt(d,(895,427),'PANNELLO WEB',11,'brass')
+                except ImportError:pass
+        else:
+            lines={'retro':['La sala giochi sarà utilizzabile anche senza Internet.','Menu e avvio sono pronti: configureremo ora il motore di gioco.','Nessun emulatore o gioco è stato ancora installato.'],'iptv':['Internet è disponibile. Il sistema è pronto per il lettore IPTV.','Il lettore e le sorgenti saranno configurati nel prossimo passaggio.'],'offline':['La TV in streaming richiede una connessione Internet funzionante.','Apri RETE E CONFIGURAZIONE per collegare il PepisOs.','Il retrogaming rimane disponibile offline.']}[self.modal]
+            for n,line in enumerate(lines):txt(d,(230,270+n*48),line,18,'dim',maxw=810)
+        for n,(box,label) in enumerate([((230,530,530,580),'TORNA ALLA CONSOLE'),((740,530,1050,580),'ATTIVA PepisOs-Setup')]):
+            if n and self.modal!='network':continue
+            d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=3 if self.modal_focus==n else 1)
+            txt(d,(box[0]+16,box[1]+16),label,14,'gold','bold')
+    def loop(self):
+        sequence=0;last_report=0;last_present=None;frames=0;window=time.perf_counter()
+        try:
+            while self.running:
+                now=time.monotonic()
+                ota=self.s.get('ota') or {}
+                countdown=ota.get('phase')=='countdown' and ota.get('deadline',0)>0
+                if countdown and self.modal is None:
+                    self.modal='ota';self.modal_focus=0
+                elif self.modal=='ota' and not countdown:self.modal=None
+                retro_launch=pathlib.Path('/run/pepisos-retro-launch')
+                if retro_launch.exists():
+                    retro_launch.unlink(missing_ok=True);self.activate('retro')
+                cast_launch=pathlib.Path('/run/pepisos-cast-launch')
+                if cast_launch.exists():
+                    cast_launch.unlink(missing_ok=True);self.activate('cast')
+                launch=pathlib.Path('/run/pepisos-iptv-launch')
+                if launch.exists():
+                    launch.unlink(missing_ok=True);self.activate('iptv')
+                if now-self.last_device>2:
+                    if self.framebuffer and not self.gpu and os.stat('/dev/fb0').st_ino!=os.fstat(self.fd).st_ino:
+                        raise RuntimeError('Framebuffer replaced; restarting on current device')
+                    self.input_devices();self.last_device=now
+                ready=select.select(list(self.devices.values()),[],[],0)[0] if self.devices else []
+                for dev in ready:
+                    try:
+                        for ev in dev.read():
+                            if ev.type in (E.EV_REL,E.EV_ABS,E.EV_KEY):
+                                clock=time.monotonic() if self.input_clocks.get(dev.path)=='mono' else time.time()
+                                delay=(clock-ev.timestamp())*1000
+                                if 0<=delay<10000:self.input_delays.append(delay)
+                            if not terminal_open():self.event(dev,ev)
+                            if ev.type==E.EV_KEY and ev.value==1:self.scene_event.set()
+                    except OSError:
+                        self.devices.pop(dev.path,None)
+                        try:dev.close()
+                        except OSError:pass
+                if self.gpu:
+                    frame=self.pending_frame
+                    if frame:
+                        if frame[0]!=sequence or not self.gpu.loaded:self.gpu.upload(frame[1]);sequence=frame[0]
+                        screenshot='/var/lib/pepisos/gpu-screen.png' if pathlib.Path('/run/pepisos-screenshot.request').exists() else None
+                        self.gpu.present(self.cursor,screenshot,interactive=self.clickable())
+                        if screenshot:pathlib.Path('/run/pepisos-screenshot.request').unlink(missing_ok=True)
+                    else:time.sleep(.005)
+                else:
+                    im=self.render()
+                    if self.framebuffer:
+                        if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
+                        raw=im.tobytes('raw','BGRX')
+                        if self.stride==self.width*4:os.pwrite(self.fd,raw,0)
+                        else:
+                            for y in range(self.height):self.fb[y*self.stride:y*self.stride+self.width*4]=raw[y*self.width*4:(y+1)*self.width*4]
+                            os.pwrite(self.fd,self.fb[:],0)
+                        if self.refresh_pending:
+                            try:fcntl.ioctl(self.fd,0x4606,self.fbinfo)
+                            except OSError as e:print('Framebuffer refresh:',e,flush=True)
+                            self.refresh_pending=False
+                    time.sleep(.005)
+                stamp=time.perf_counter();frames+=1
+                if last_present:self.frame_times.append((stamp-last_present)*1000)
+                last_present=stamp
+                if now-last_report>=1:
+                    def percentile(values,p):
+                        rows=sorted(values)
+                        return round(rows[min(len(rows)-1,int((len(rows)-1)*p))],2) if rows else None
+                    report={'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
+                    pathlib.Path('/run/pepisos-ui.json').write_text(json.dumps(report))
+                    stats={'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
+                    pathlib.Path('/run/pepisos-render.json').write_text(json.dumps(stats));last_report=now
+                    if stamp-window>10:frames=0;window=stamp
+        finally:
+            self.running=False;self.scene_event.set()
+            if self.scene_thread:self.scene_thread.join(timeout=1)
+            self.release_inputs()
+            if self.gpu:self.gpu.close()
+            if self.framebuffer:tty_mode(self.tty,0);self.fb.close();os.close(self.fd);os.close(self.tty)
+if __name__=='__main__':
+    dashboard=Dashboard();signal.signal(signal.SIGTERM,lambda *a:setattr(dashboard,'running',False));signal.signal(signal.SIGINT,lambda *a:setattr(dashboard,'running',False));dashboard.loop()

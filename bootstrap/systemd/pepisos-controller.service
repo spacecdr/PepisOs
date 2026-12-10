@@ -1,0 +1,13 @@
+[Unit]
+Description=PepisOs network portal and hardware controller
+After=NetworkManager.service sound.target
+Requires=NetworkManager.service
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -u /opt/pepisos/controller.py
+Restart=always
+RestartSec=3
+UMask=0077
+[Install]
+WantedBy=multi-user.target

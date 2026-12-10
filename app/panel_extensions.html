@@ -1,0 +1,282 @@
+<style>
+[hidden]{display:none!important}.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;position:sticky;top:0;background:#101719f5;z-index:5}.tabs button{white-space:nowrap}.tabs [aria-selected=true]{background:var(--gold);color:#101719}.panel-title{font-size:16px;color:var(--dim)}.romtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.romtools input,.romtools select{flex:1;min-width:180px}.romtools input[type=file]{max-width:100%}.rom-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid #987b4c44}.rom-row small{display:block;color:var(--dim);overflow-wrap:anywhere}.rom-row strong{overflow-wrap:anywhere}.rom-row .actions{justify-content:flex-end}.rom-row button{padding:8px 10px;font-size:13px}progress{width:100%;accent-color:var(--brass)}#bt-prompt{border:1px solid var(--gold);padding:20px;border-radius:8px}@media(max-width:740px){.rom-row{grid-template-columns:1fr}.rom-row .actions{justify-content:flex-start}.tabs{top:0}.romtools{display:block}.romtools select{width:100%}.tabs button{padding:10px}}
+</style>
+<style>.touchpad-option{display:flex;gap:12px;align-items:center;padding:12px 0}.touchpad-option input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:var(--brass)}</style>
+<section class="plate wide" data-panel="sistema"><h2>Lingua</h2><label for="pepis-language">Lingua del sistema</label> <select id="pepis-language"><option value="it">Italiano</option><option value="en">English</option></select></section>
+<section class="plate wide" data-panel="sistema"><h2>Aggiornamenti PepisOs</h2>
+<p id="ota-info" role="status">Lettura aggiornamenti…</p>
+<label><input type="checkbox" id="ota-auto"> Installa automaticamente a console libera</label>
+<div class="actions"><button type="button" id="ota-check">Controlla adesso</button>
+<button type="button" id="ota-install" hidden>Aggiorna ora</button>
+<button type="button" id="ota-defer" hidden>Rimanda di 24 ore</button></div></section>
+<section class="plate wide" data-panel="sistema"><h2>Profilo Chrome</h2>
+<p>Azzerando il profilo elimini dal PepisOs cookie, accessi salvati, cronologia, preferiti ed estensioni di Chrome. Se è aperto, Chrome verrà chiuso.</p>
+<button type="button" id="chrome-reset">Azzera profilo Chrome</button>
+<p id="chrome-reset-status" role="status"></p></section>
+<section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
+<div id="settings-tabs" class="tabs" role="tablist" aria-label="Impostazioni PepisOs"></div>
+<section class="plate wide" data-panel="audio"><h2>Audio e Bluetooth</h2><p class="lead" id="output-label">Uscita audio in aggiornamento…</p><p class="note">Uscita automatica: cuffie Bluetooth collegate → TV/monitor HDMI → altoparlanti PepisOs. Tutti i giochi e IPTV seguono questa uscita.</p><label for="av-volume">Volume dell’uscita attuale</label><input type="range" id="av-volume" min="0" max="100" step="5"><button id="av-mute">Audio / muto</button><p id="display-label" class="note"></p><p class="note">Collegando HDMI, video e audio passano al display esterno. Scollegandolo torna lo schermo interno. Le cuffie collegate mantengono la precedenza per l’audio.</p><hr><h3>Cuffie e dispositivi Bluetooth</h3><p class="note">Metti le cuffie in modalità abbinamento, cerca i dispositivi e premi Abbina. Le associazioni riuscite vengono ricordate.</p><button id="bt-scan">Cerca dispositivi</button><button id="bt-cancel" hidden>Annulla operazione</button><p id="bt-message" role="status"></p><div id="bt-prompt" hidden></div><div id="bt-devices"></div></section>
+<section class="plate wide" data-panel="rom"><h2>La biblioteca dei giochi</h2><p class="note">1 = Start · 2 = monetina/Select · frecce = movimento · A/S/D/Z/X/C = azioni · Esc = esci dal gioco. Riapri Retrogaming per vedere le modifiche del catalogo. I file utilizzati da un gioco aperto non possono essere rimossi.</p><div class="romtools"><label for="rom-system">Console</label><select id="rom-system"></select><input id="rom-search" type="search" placeholder="Cerca nome o titolo…" aria-label="Cerca ROM"><button id="rom-search-button">Cerca</button></div><div class="romtools"><button id="rom-up">↑ Cartella superiore</button><strong id="rom-path">/</strong><button id="rom-mkdir">Nuova cartella</button><button id="rom-refresh">Aggiorna catalogo arcade</button></div><p id="rom-space" class="note"></p><hr><label for="rom-files">Carica giochi nella cartella selezionata (massimo 8 GiB per file)</label><input id="rom-files" type="file" multiple><div class="actions"><button class="primary" id="rom-upload">Carica file</button><button id="rom-cancel" hidden>Annulla caricamento</button></div><progress id="rom-progress" value="0" max="100" hidden></progress><p id="rom-upload-status" role="status"></p><p class="note">I file esistenti non vengono sovrascritti. Carica insieme CUE/BIN e tutti i file dei giochi multidisco; rinominare un file referenziato da CUE/M3U richiede aggiornare anche i riferimenti. Negli arcade, BIOS e archivi parent possono servire ad altri giochi. Mostra/Nascondi modifica solo la visibilità nel menu.</p><div id="rom-list"></div><div class="actions"><button id="rom-prev">← Precedenti</button><span id="rom-count"></span><button id="rom-next">Successivi →</button></div><p id="rom-index" class="note"></p></section>
+<style>
+.iptv-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--brass);padding-bottom:8px}.iptv-tabs button{min-height:44px;background:var(--dark,#172024);color:var(--gold);border:1px solid var(--brass);padding:8px 13px}.iptv-tabs button[aria-selected="true"]{background:var(--gold);color:#171717;font-weight:bold;box-shadow:inset 0 -3px #8b5a31}.iptv-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#iptv-message:empty{display:none}
+[data-panel="iptv"] h3{font:26px "Steamwreck",Georgia,serif;color:var(--gold)}
+[data-panel="iptv"] input[type=text],[data-panel="iptv"] input[type=search]{width:100%;margin:10px 0}
+[data-panel="iptv"] input[type=file]{max-width:100%}
+[data-panel="iptv"] label.bouquet{display:flex;gap:14px;align-items:center;padding:15px 4px;border-bottom:1px solid #43504e;overflow-wrap:anywhere}
+[data-panel="iptv"] input[type=checkbox]{width:25px;height:25px;flex-shrink:0;accent-color:var(--brass)}
+[data-panel="iptv"] .muted{color:var(--dim)}#iptv-message{white-space:pre-wrap;overflow-wrap:anywhere}#iptv-progress{color:var(--green)}
+[data-panel="iptv"] small{display:block;margin-top:12px}[data-panel="iptv"] .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+<section class="plate wide" data-panel="voce"><h2>Comandi vocali</h2>
+<label class="touchpad-option"><input id="voice-master" type="checkbox"> Riconoscimento vocale</label>
+<p id="voice-state" aria-live="polite"></p><div id="voice-commands" class="voice-grid"></div><p id="voice-message" role="status"></p></section>
+<style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const el=id=>document.getElementById('voice-'+id);
+ let busy=false,selected=null,searchTimer,searchVersion=0,revision=0;
+ const text=(tag,value)=>{const item=document.createElement(tag);item.textContent=value;return item};
+ function button(label,click){const b=text('button',label);b.type='button';b.onclick=click;return b}
+ function ready(){el('add').disabled=busy||!selected||!el('phrase').value.trim()}
+ function select(row){
+  selected=row;el('search').value=row.name;el('results').replaceChildren();
+  el('selection').textContent=row.name+' · '+row.bouquet;el('phrase').focus();ready();
+ }
+ el('search').oninput=()=>{
+  selected=null;ready();el('selection').textContent='';el('results').replaceChildren();clearTimeout(searchTimer);
+  const number=++searchVersion,q=el('search').value.trim();if(!q)return;
+  searchTimer=setTimeout(async()=>{
+   try{
+    const r=await fetch('/api/iptv/channel-search?q='+encodeURIComponent(q),{cache:'no-store'});
+    if(!r.ok)throw Error('Ricerca non disponibile');
+    const {channels}=await r.json();if(number!==searchVersion)return;
+    for(const row of channels){
+     const b=button('',()=>select(row));b.className='channel-result';
+     b.append(text('strong',row.name),text('span',row.bouquet));el('results').append(b);
+    }
+    if(!channels.length)el('results').textContent='Nessun canale trovato nei bouquet abilitati.';
+   }catch(e){if(number===searchVersion)el('results').textContent=e.message}
+  },200);
+ };
+ el('phrase').oninput=ready;
+ async function play(row,b){
+  b.disabled=true;
+  const message=el('alias-msg');message.textContent='Apertura di '+row.name+'…';
+  try{const r=await fetch('/api/iptv/play-shortcut',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({channel:row.id})});
+   const s=await r.json();if(!r.ok)throw Error(s.error||'Lettore non disponibile');
+   message.textContent='Riproduzione richiesta sullo schermo per '+row.name+'.';
+  }catch(e){message.textContent=e.message}finally{b.disabled=!row.enabled}
+ }
+ function paint(s){
+  el('master').checked=s.enabled;
+  el('state').textContent=s.status+(s.last?' · Ultimo comando: '+s.last:'');
+  if(!el('commands').children.length){
+   for(const [key,title] of Object.entries(s.labels)){
+    const label=document.createElement('label'),check=document.createElement('input');
+    label.className='touchpad-option';check.type='checkbox';check.dataset.command=key;
+    check.onchange=()=>save({action:'set',key,value:check.checked});
+    label.append(check,document.createTextNode(title));el('commands').append(label);
+   }
+  }
+  for(const c of el('commands').querySelectorAll('input'))c.checked=s.options[c.dataset.command];
+  const list=el('aliases'),stamp=JSON.stringify(s.channels);
+  if(list.dataset.items!==stamp){
+   list.dataset.items=stamp;list.replaceChildren();
+   for(const row of s.channels){
+    const card=document.createElement('article');card.className='channel-shortcut';
+    const head=document.createElement('div');head.className='shortcut-head';
+    const names=document.createElement('div');names.append(text('strong',row.name),text('small',row.bouquet+(row.enabled?'':' · Bouquet disabilitato')));
+    const b=button('▶ Riproduci',()=>play(row,b));b.disabled=!row.enabled;b.setAttribute('aria-label','Riproduci '+row.name);
+    head.append(names,b);card.append(head);
+    for(const phrase of row.phrases){
+     const remove=button('×',()=>save({action:'remove',phrase},true));
+     remove.setAttribute('aria-label','Rimuovi la frase '+phrase);remove.title='Rimuovi frase';
+     const chip=text('span',phrase+' ');chip.className='alias-chip';chip.append(remove);card.append(chip);
+    }
+    list.append(card);
+   }
+   if(!s.channels.length)list.textContent='Nessuna associazione salvata.';
+  }
+ }
+ async function refresh(){
+  if(busy)return;
+  const id=++revision;try{const r=await fetch('/api/voice',{cache:'no-store'});const s=await r.json();if(r.ok&&!busy&&id===revision)paint(s)}catch{}
+ }
+ async function save(data,alias=false){
+  if(busy)return;busy=true;++revision;ready();
+  const message=el(alias?'alias-msg':'message');
+  try{
+   const r=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),s=await r.json();
+   if(!r.ok)throw Error(s.error||'Salvataggio non riuscito');
+   paint(s);message.textContent=alias?(data.action==='bind'?'Associazione salvata.':'Associazione rimossa.'):'Impostazione salvata.';
+   if(data.action==='bind'){el('phrase').value='';el('search').value='';el('selection').textContent='';selected=null}
+  }catch(e){message.textContent=e.message}finally{busy=false;ready();refresh()}
+ }
+ el('master').onchange=()=>save({action:'set',key:'enabled',value:el('master').checked});
+ el('form').onsubmit=e=>{e.preventDefault();if(selected)save({action:'bind',channel:selected.id,phrase:el('phrase').value},true)};
+ window.addEventListener('pepisos:tab',e=>{if(['voce','iptv'].includes(e.detail))refresh()});
+ setInterval(()=>{if(!document.hidden&&['#voce','#iptv/canali'].includes(location.hash))refresh()},2500);refresh();
+});
+</script>
+<section class="plate wide" data-panel="iptv"><h2>IPTV</h2><div class="iptv-tabs" role="tablist" aria-label="Sezioni IPTV"><button type="button" role="tab" id="iptv-tab-playlist" aria-controls="iptv-pane-playlist" aria-selected="true" tabindex="0">Playlist</button><button type="button" role="tab" id="iptv-tab-bouquet" aria-controls="iptv-pane-bouquet" aria-selected="false" tabindex="-1">Bouquet</button><button type="button" role="tab" id="iptv-tab-canali" aria-controls="iptv-pane-canali" aria-selected="false" tabindex="-1">Parole dei canali</button></div><p id="iptv-message" role="alert"></p><div class="iptv-block" role="tabpanel" id="iptv-pane-playlist" aria-labelledby="iptv-tab-playlist"><h3>Playlist M3U</h3><p>Importa da indirizzo o carica un file. La lista viene conservata sul PepisOs e aggiornata soltanto quando lo richiedi da questa linguetta.</p><div id="iptv-sources"></div><form id="iptv-urlform"><label for="iptv-url">Nuovo indirizzo HTTP / HTTPS</label><input type="text" inputmode="url" spellcheck="false" id="iptv-url" placeholder="https://…" autocomplete="off" required><button class="iptv-import" type="submit">Scarica e sostituisci</button></form><p><button class="iptv-import" id="iptv-refresh">Aggiorna dall’indirizzo salvato</button></p><hr><form id="iptv-fileform"><label for="iptv-file">File M3U / M3U8 (fino a 4 GiB)</label><p><input id="iptv-file" type="file" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl" required></p><button class="iptv-import">Carica e sostituisci</button></form><progress id="iptv-transfer" hidden max="100"></progress><p id="iptv-progress" role="status"></p><small class="muted">Durante l’importazione la lista precedente rimane utilizzabile.</small></div>
+<div class="iptv-block" role="tabpanel" id="iptv-pane-bouquet" aria-labelledby="iptv-tab-bouquet" hidden><h3>Bouquet disponibili sullo schermo</h3><p>Abilita i bouquet che vuoi vedere nell’applicazione. I preferiti si scelgono sullo schermo del PepisOs o con il telecomando.</p><input id="iptv-search" type="search" placeholder="Cerca bouquet…" aria-label="Cerca bouquet"><div id="iptv-groups"></div><div class="row"><button id="iptv-prev">← Precedenti</button><span id="iptv-page"></span><button id="iptv-next">Successivi →</button></div></div><div class="iptv-block" role="tabpanel" id="iptv-pane-canali" aria-labelledby="iptv-tab-canali" hidden><h3>Parole dei canali</h3><p>Pronuncia una frase salvata dalla console o da IPTV per riprodurre subito il canale.</p>
+<form id="voice-form"><label for="voice-search">Cerca un canale nei bouquet abilitati</label>
+<input id="voice-search" type="search" autocomplete="off" maxlength="128" placeholder="Digita il nome del canale"><div id="voice-results" aria-live="polite"></div><p id="voice-selection" aria-live="polite"></p>
+<label for="voice-phrase">Parole o frasi, separate da virgole</label><input id="voice-phrase" type="text" required maxlength="600" placeholder="Ad esempio: cinema, serata cinema"><button id="voice-add" type="submit" disabled>Aggiungi associazione</button></form>
+<p id="voice-alias-msg" role="status"></p><div id="voice-aliases"></div></div></section>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+const root=document.querySelector('[data-panel="iptv"]');
+
+let sourceStamp='';
+function hideSources(){
+ sourceStamp='';document.getElementById('iptv-sources').replaceChildren();
+}
+function showSources(s){
+ const host=document.getElementById('iptv-sources'),visible=!root.hidden&&!document.getElementById('iptv-pane-playlist').hidden;
+ if(!visible){hideSources();return}
+ const stamp=JSON.stringify([s.sources,s.updated,s.busy,s.configured]);
+ if(stamp===sourceStamp)return;
+ sourceStamp=stamp;host.replaceChildren();
+ for(const [kind,title] of [['active','URL della playlist attiva'],['pending','URL in attesa di importazione']]){
+  const preview=s.sources?.[kind];
+  if(!preview){
+   if(kind==='active'){const line=document.createElement('p');line.textContent=s.configured?'Playlist attiva caricata da file · nessun URL salvato.':'Nessun URL attivo.';host.append(line)}
+   continue;
+  }
+  const label=document.createElement('label'),field=document.createElement('input'),buttons=document.createElement('div'),show=document.createElement('button'),copy=document.createElement('button'),note=document.createElement('small');
+  label.textContent=title;field.type='text';field.readOnly=true;field.autocomplete='off';field.value=preview;field.id='iptv-source-'+kind;label.htmlFor=field.id;
+  buttons.className='row';show.type=copy.type='button';show.textContent='Mostra URL';copy.textContent='Copia URL';note.role='status';
+  let revealed=false;
+  async function reveal(){
+   const data=await api('source',{kind});
+   if(!field.isConnected)return null;
+   field.value=data.url;revealed=true;show.textContent='Nascondi URL';return data.url;
+  }
+  show.onclick=async()=>{try{if(revealed){field.value=preview;revealed=false;show.textContent='Mostra URL'}else await reveal()}catch(e){note.textContent=e.message}};
+  copy.onclick=async()=>{try{
+   const url=(await api('source',{kind})).url;if(!field.isConnected)return;
+   try{await navigator.clipboard.writeText(url)}
+   catch{field.value=url;field.focus();field.select();if(!document.execCommand('copy')){revealed=true;show.textContent='Nascondi URL';note.textContent='URL selezionato. Usa Copia sul dispositivo.';return}if(!revealed)field.value=preview}
+   note.textContent='URL copiato.';
+  }catch(e){note.textContent=e.message}};
+  buttons.append(show,copy);host.append(label,field,buttons,note);
+ }
+}
+window.addEventListener('pepisos:tab',()=>{if(root.hidden||document.getElementById('iptv-pane-playlist').hidden)hideSources()});
+let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElementById('iptv-'+id);async function api(path,data){const r=await fetch('/api/iptv/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}function error(e){$('message').textContent=e.message}async function groups(){try{const r=await fetch('/api/iptv/bouquets?q='+encodeURIComponent($('search').value)+'&offset='+offset);const j=await r.json();$('groups').replaceChildren();for(const g of j.bouquets){const label=document.createElement('label');label.className='bouquet';const input=document.createElement('input');input.type='checkbox';input.checked=!!g.enabled;input.onchange=async()=>{input.disabled=true;try{await api('bouquet',{id:g.id,enabled:input.checked})}catch(e){input.checked=!input.checked;error(e)}finally{input.disabled=false}};const text=document.createElement('span');text.textContent=g.name+' · '+g.count.toLocaleString('it')+' canali';label.append(input,text);$('groups').append(label)}if(!j.bouquets.length)$('groups').textContent='Nessun bouquet. Importa una lista o modifica la ricerca.';$('prev').disabled=offset===0;$('next').disabled=!j.more;$('page').textContent='Pagina '+(offset/100+1)}catch(e){error(e)}}async function status(){try{const j=await(await fetch('/api/iptv/status')).json();showSources(j);root.querySelectorAll('.iptv-import').forEach(b=>b.disabled=j.busy||uploading);$('refresh').disabled=j.busy||uploading||!j.url_saved;$('progress').textContent=(j.busy?'⏳ ':'')+(j.message||'')+(j.busy&&Math.max(j.started_at||0,j.last_activity||0)>0?' · '+Math.max(0,Math.floor(Date.now()/1000-Math.max(j.started_at||0,j.last_activity||0)))+' s dall’ultimo avanzamento':'')+(j.bytes?' · '+(j.bytes/1048576).toFixed(1)+' MiB':'')+(j.channels?' · '+Number(j.channels).toLocaleString('it')+' canali':'')+(j.updated?' · '+new Date(j.updated*1000).toLocaleString('it'):'');if(j.error)$('message').textContent=j.error;else $('message').textContent='';if(lastUpdated!==String(j.updated)){lastUpdated=String(j.updated);groups()}}catch(e){error(e)}}$('urlform').onsubmit=async e=>{e.preventDefault();$('message').textContent='';try{await api('import',{url:$('url').value.replace(/[\r\n\t ]+/g,'')});$('url').value='';status()}catch(e){error(e)}};$('refresh').onclick=async()=>{try{await api('import',{});status()}catch(e){error(e)}};$('fileform').onsubmit=e=>{e.preventDefault();const f=$('file').files[0];if(!f)return;if(f.size>4294967296){error(Error('Il limite è 4 GiB'));return}uploading=true;$('message').textContent='';const xhr=new XMLHttpRequest();xhr.open('POST','/api/iptv/upload');xhr.setRequestHeader('Content-Type','application/octet-stream');$('transfer').hidden=false;xhr.upload.onprogress=e=>{if(e.lengthComputable)$('transfer').value=e.loaded/e.total*100};xhr.onload=()=>{uploading=false;$('transfer').hidden=true;try{const j=JSON.parse(xhr.responseText);if(xhr.status!==202)throw Error(j.error);$('file').value='';status()}catch(e){error(e)}};xhr.onerror=()=>{uploading=false;error(Error('Connessione interrotta durante il caricamento'));$('transfer').hidden=true};xhr.send(f);status()};$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{offset=0;groups()},250)};$('prev').onclick=()=>{offset=Math.max(0,offset-100);groups()};$('next').onclick=()=>{offset+=100;groups()};window.addEventListener('pepisos:tab',e=>{if(e.detail==='iptv')status()});if(!root.hidden)status();setInterval(()=>{if(!root.hidden||uploading)status()},1500);
+
+});
+</script>
+
+
+<section class="plate wide" data-panel="cast"><h2>⚙ Il telegrafo senza fili</h2><p class="lead">Audio, video e duplicazione dello schermo</p><p id="cast-status" role="status">Ricezione non attiva</p><div class="actions"><button id="cast-airplay">Apri AirPlay</button><button id="cast-dlna">Apri Android / DLNA</button><button id="cast-android">Prepara duplicazione Android</button><button id="cast-exit">Esci alla console</button></div><p class="note">Apri la ricezione dalla console o da qui. Se è aperto un gioco, IPTV o Chrome, torna prima alla console: la richiesta resta in attesa. Si riceve da un protocollo alla volta. Nome visibile: <strong>PepisOs · Telegrafo</strong>. Telefono e PepisOs devono essere sulla stessa rete locale; Internet non serve per i contenuti locali. Audio: cuffie Bluetooth → HDMI → altoparlanti.</p><h3>iPhone, iPad e Mac · AirPlay</h3><p>Apri AirPlay, poi sul dispositivo Apple scegli <strong>Centro di Controllo → Duplica schermo → PepisOs · Telegrafo</strong>. Per la sola musica scegli PepisOs tra le uscite AirPlay. Per inviare un video direttamente dall’app YouTube su iPhone o iPad, tocca <strong>Trasmetti → AirPlay e Bluetooth → PepisOs · Telegrafo</strong>. Per mostrare le altre app usa Duplica schermo (icona con due rettangoli sovrapposti). I contenuti protetti DRM possono mostrare uno schermo nero.</p><h3>Android · Invia musica e video</h3><p>Apri Android / DLNA. In un’app compatibile DLNA/UPnP, come BubbleUPnP, scegli PepisOs · Telegrafo come dispositivo di riproduzione e invia il contenuto. DLNA invia contenuti multimediali, non duplica l’intero schermo. Il ricevitore non è un Chromecast e non compare necessariamente nel pulsante Cast delle app Google.</p><h3>Android · Duplica lo schermo con audio</h3><p>Android 11 o successivo: abilita <strong>Opzioni sviluppatore → Debug wireless</strong>. Apri <strong>Abbina dispositivo con codice</strong>; inserisci qui IP, porta di abbinamento e codice a 6 cifre. Il codice è usato solo per l’abbinamento e non viene salvato. La chiave del dispositivo viene conservata sul PepisOs. Dopo l’abbinamento usa la <strong>porta di connessione</strong> mostrata nella schermata principale del Debug wireless: è diversa dalla porta di abbinamento e può cambiare.</p><div class="romtools"><input id="cast-pair-address" placeholder="IP:porta di abbinamento" aria-label="IP e porta di abbinamento Android" autocomplete="off"><input id="cast-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre" aria-label="Codice di abbinamento Android" autocomplete="off"><button id="cast-pair">Abbina Android</button></div><div class="romtools"><input id="cast-address" placeholder="IP:porta di connessione" aria-label="IP e porta di connessione Android" autocomplete="off"><button id="cast-connect">Duplica Android</button></div><p class="note">Prima premi Prepara duplicazione Android. L’audio richiede Android 11+; su Android 11 lascia il telefono sbloccato all’avvio. App protette possono impedire la cattura. Non viene richiesto accesso al microfono del telefono. La ricezione termina con Esc, Ctrl+Alt+Q o Esci alla console; il telefono resta abbinato finché non revochi PepisOs nelle impostazioni Debug wireless.</p></section>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['sistema','Sistema']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
+const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','Collega la macchina':'rete','Rotte memorizzate':'rete','Strumentazione':'stato','Nuova rotta':'rete','Alimentazione':'sistema'};
+for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
+const host=by('settings-tabs');document.querySelector('main header').after(host);
+for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===active);selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+active).focus()}};host.append(b)}
+const iptvSections=['playlist','bouquet','canali'];
+let iptvSection='playlist';
+function showIptvSection(key){
+ iptvSection=iptvSections.includes(key)?key:'playlist';
+ for(const item of iptvSections){
+  const selected=item===iptvSection,b=by('iptv-tab-'+item);
+  b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;
+  by('iptv-pane-'+item).hidden=!selected;
+ }
+}
+function selectTab(route,addHistory=false){
+ const [id,sub]=route.split('/');
+ active=tabs.some(t=>t[0]===id)?id:'stato';
+ if(active==='iptv')showIptvSection(sub||iptvSection);
+ for(const s of document.querySelectorAll('section[data-panel]')){
+  s.hidden=s.dataset.panel!==active;s.role='tabpanel';s.setAttribute('aria-labelledby','tab-'+s.dataset.panel);
+ }
+ for(const b of host.children){
+  const selected=b.id==='tab-'+active;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;
+ }
+ const hash='#'+active+(active==='iptv'?'/'+iptvSection:'');
+ if(hash!==location.hash)history[addHistory?'pushState':'replaceState'](null,'',hash);
+ if(active==='rom')loadRoms();
+ window.dispatchEvent(new CustomEvent('pepisos:tab',{detail:active}));
+}
+iptvSections.forEach((key,i)=>{
+ const b=by('iptv-tab-'+key);
+ b.onclick=()=>selectTab('iptv/'+key,true);
+ b.onkeydown=e=>{
+  const n=iptvSections.length,idx={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+  if(idx===undefined)return;e.preventDefault();
+  selectTab('iptv/'+iptvSections[idx],true);by('iptv-tab-'+iptvSections[idx]).focus();
+ };
+});
+window.addEventListener('hashchange',()=>selectTab(location.hash.slice(1)||'stato'));
+function rowButton(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+async function read(path){const r=await fetch(path,{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}
+async function command(path,data){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');if(j.message)notice(j.message);return j}
+function caught(fn){return async()=>{try{await fn()}catch(e){notice(e.message)}}}
+by('av-volume').onchange=caught(()=>command('controls',{action:'volume',value:Number(by('av-volume').value)}));by('av-mute').onclick=caught(()=>command('controls',{action:'mute'}));by('bt-scan').onclick=caught(()=>command('bluetooth',{action:'scan'}));by('bt-cancel').onclick=caught(()=>command('bluetooth',{action:'cancel'}));
+async function bluetooth(action,address){await command('bluetooth',{action,address});lastDevices='';await pollAV()}
+async function pollAV(){try{const s=await read('/api/av');by('output-label').textContent='Audio: '+(s.audio?.label||'In aggiornamento');by('display-label').textContent='Video: '+(s.display?.label||'In aggiornamento')+(s.display?.connector?' · '+s.display.connector:'');by('bt-message').textContent=s.message||'';by('bt-scan').disabled=!s.available||s.busy||s.scanning;by('bt-scan').textContent=s.scanning?'Ricerca in corso…':'Cerca dispositivi';by('bt-cancel').hidden=!s.busy;const state=JSON.stringify([s.devices,s.busy]);if(state!==lastDevices){lastDevices=state;by('bt-devices').replaceChildren();for(const d of s.devices||[]){const r=document.createElement('div');r.className='row';const text=document.createElement('div');text.className='name';text.textContent=d.name;const small=document.createElement('small');small.textContent=(d.connected?'Collegato':d.paired?'Abbinato':'Da abbinare')+(d.battery!=null?' · batteria '+d.battery+'%':'');text.append(small);const actions=document.createElement('div');actions.className='actions';actions.append(rowButton(d.connected?'Scollega':d.paired?'Connetti':'Abbina',caught(()=>bluetooth(d.connected?'disconnect':d.paired?'connect':'pair',d.address))));if(d.paired)actions.append(rowButton('Dimentica',caught(async()=>{if(confirm('Dimenticare '+d.name+'?'))await bluetooth('forget',d.address)})));for(const b of actions.children)b.disabled=!!s.busy;r.append(text,actions);by('bt-devices').append(r)}if(!(s.devices||[]).length)by('bt-devices').textContent='Nessun dispositivo rilevato. Avvia la ricerca.'}const promptState=JSON.stringify(s.prompt);if(promptState!==lastPrompt){lastPrompt=promptState;const box=by('bt-prompt');box.replaceChildren();box.hidden=!s.prompt;if(s.prompt){const label=document.createElement('p');label.textContent=s.prompt.kind==='confirm'?'Conferma che il codice sul dispositivo sia '+s.prompt.code:s.prompt.kind==='display'?'Inserisci sul dispositivo questo codice: '+s.prompt.code:'Inserisci il codice richiesto dal dispositivo';box.append(label);if(s.prompt.kind==='confirm')box.append(rowButton('Conferma',caught(()=>command('bluetooth',{action:'confirm',accept:true}))),rowButton('Rifiuta',caught(()=>command('bluetooth',{action:'confirm',accept:false}))));else if(s.prompt.kind!=='display'){const input=document.createElement('input');input.autocomplete='off';input.maxLength=s.prompt.kind==='passkey'?6:16;input.setAttribute('aria-label','Codice Bluetooth');box.append(input,rowButton('Invia codice',caught(async()=>{await command('bluetooth',{action:'pin',pin:input.value});input.value=''})))}}}if(document.activeElement!==by('av-volume')&&snapshot.volume!=null)by('av-volume').value=snapshot.volume}catch(e){by('bt-message').textContent='Servizio audio/Bluetooth in avvio o non raggiungibile.'}}
+const system=()=>by('rom-system').value;
+const params=extra=>new URLSearchParams({system:system(),path:romPath,...extra});
+function bytes(n){return n==null?'':n>=1024**3?(n/1024**3).toFixed(2)+' GiB':(n/1024**2).toFixed(1)+' MiB'}
+async function loadSystems(){const s=await read('/api/roms/systems');for(const item of s.systems){const option=document.createElement('option');option.value=item.id;option.textContent=item.name;by('rom-system').append(option)}if(s.systems.some(s=>s.id==='mame-mame4all'))by('rom-system').value='mame-mame4all'}
+async function romAction(action,data){await command('roms/'+action,{system:system(),path:romPath,...data});await loadRoms()}
+async function loadRoms(){if(!system())return;try{const s=await read('/api/roms/list?'+params({q:by('rom-search').value,offset:romOffset}));romTotal=s.total;by('rom-path').textContent='/'+romPath;by('rom-up').disabled=!romPath;by('rom-space').textContent='Spazio disponibile: '+bytes(s.free_bytes);by('rom-count').textContent=(romTotal?romOffset+1:0)+'–'+Math.min(romOffset+100,romTotal)+' / '+romTotal;by('rom-prev').disabled=romOffset===0;by('rom-next').disabled=romOffset+100>=romTotal;by('rom-index').textContent=s.index.busy?'Aggiornamento catalogo in corso…':s.index.message||'';by('rom-list').replaceChildren();for(const item of s.items){const row=document.createElement('div');row.className='rom-row';const name=document.createElement('div'),title=document.createElement('strong'),small=document.createElement('small');title.textContent=(item.folder?'📁 ':'')+item.title;small.textContent=item.name+(item.folder?'':' · '+bytes(item.bytes))+(item.playing?' · IN ESECUZIONE':!item.visible?' · nascosto nel menu':'');name.append(title,small);const actions=document.createElement('div');actions.className='actions';if(item.folder)actions.append(rowButton('Apri',()=>{romPath=item.path;romOffset=0;loadRoms()}));else{const a=document.createElement('a');a.textContent='Scarica';a.href='/api/roms/download?'+params({path:item.path});a.download=item.name;actions.append(a,rowButton(item.visible?'Nascondi':'Mostra',caught(()=>romAction('visible',{path:item.path,visible:!item.visible}))),rowButton(['mame-mame4all','arcade'].includes(system())?'Titolo':'Rinomina',caught(async()=>{if(['mame-mame4all','arcade'].includes(system())){const title=prompt('Titolo da mostrare nel menu (lo ZIP non cambia nome)',item.title);if(title)await romAction('title',{path:item.path,title})}else{const n=prompt('Nuovo nome completo (mantieni l’estensione). I riferimenti CUE/M3U vanno aggiornati separatamente.',item.name);if(n&&n!==item.name)await romAction('rename',{path:item.path,destination:(romPath?romPath+'/':'')+n})}})))}actions.append(rowButton('Rimuovi',caught(async()=>{if(confirm('Rimuovere definitivamente '+item.name+' dal PepisOs?'+(item.folder?' La cartella deve essere vuota.':'')))await romAction('delete',{path:item.path,confirm:true})})));for(const b of actions.querySelectorAll('button'))b.disabled=item.playing;row.append(name,actions);by('rom-list').append(row)}if(!s.items.length)by('rom-list').textContent='Nessun file in questa cartella.'}catch(e){notice(e.message)}}
+by('rom-system').onchange=()=>{romPath='';romOffset=0;loadRoms()};by('rom-search-button').onclick=()=>{romOffset=0;loadRoms()};by('rom-search').onkeydown=e=>{if(e.key==='Enter'){romOffset=0;loadRoms()}};by('rom-up').onclick=()=>{romPath=romPath.split('/').slice(0,-1).join('/');romOffset=0;loadRoms()};by('rom-prev').onclick=()=>{romOffset=Math.max(0,romOffset-100);loadRoms()};by('rom-next').onclick=()=>{romOffset+=100;loadRoms()};by('rom-refresh').onclick=caught(()=>romAction('refresh',{path:''}));by('rom-mkdir').onclick=caught(async()=>{const name=prompt('Nome della nuova cartella');if(name)await romAction('mkdir',{path:(romPath?romPath+'/':'')+name})});
+by('rom-cancel').onclick=()=>{cancelUpload=true;if(uploadRequest)uploadRequest.abort()};by('rom-upload').onclick=caught(async()=>{const files=[...by('rom-files').files];if(!files.length){notice('Seleziona i file da caricare.');return}cancelUpload=false;let failures=0,done=0;by('rom-upload').disabled=true;by('rom-cancel').hidden=false;by('rom-progress').hidden=false;by('rom-system').disabled=true;const destSystem=system(),destPath=romPath;try{for(const file of files){if(cancelUpload)break;by('rom-upload-status').textContent='Caricamento '+(done+failures+1)+'/'+files.length+': '+file.name;try{await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();uploadRequest=xhr;xhr.open('POST','/api/roms/upload?'+new URLSearchParams({system:destSystem,path:(destPath?destPath+'/':'')+file.name}));xhr.setRequestHeader('Content-Type','application/octet-stream');xhr.upload.onprogress=e=>{if(e.lengthComputable)by('rom-progress').value=e.loaded/e.total*100};xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(Error('Caricamento non riuscito: '+file.name));xhr.onerror=()=>reject(Error('Connessione interrotta'));xhr.onabort=()=>reject(Error('Caricamento annullato'));xhr.send(file)});done++}catch(e){if(!cancelUpload){failures++;notice(e.message)}}}by('rom-upload-status').textContent=done+' file caricati'+(failures?' · '+failures+' non caricati':'')+(cancelUpload?' · operazione annullata':'')+'.';await loadRoms()}finally{uploadRequest=null;by('rom-upload').disabled=false;by('rom-system').disabled=false;by('rom-cancel').hidden=true;by('rom-progress').hidden=true}});
+
+by('cast-airplay').onclick=caught(()=>command('cast',{action:'open',mode:'airplay'}));
+by('cast-dlna').onclick=caught(()=>command('cast',{action:'open',mode:'dlna'}));
+by('cast-android').onclick=caught(()=>command('cast',{action:'open',mode:'android'}));
+by('cast-exit').onclick=caught(()=>command('cast',{action:'exit'}));
+by('cast-pair').onclick=caught(async()=>{const code=by('cast-code').value;by('cast-code').value='';await command('cast',{action:'pair',address:by('cast-pair-address').value,code})});
+by('cast-connect').onclick=caught(()=>command('cast',{action:'android',address:by('cast-address').value}));
+async function pollCast(){try{const s=await read('/api/cast');by('cast-status').textContent=(s.active?'Ricezione '+({airplay:'AirPlay',dlna:'DLNA',android:'Android'}[s.mode]||'in avvio'):'Ricezione non attiva')+(s.message?' · '+s.message:'');by('cast-pair').disabled=s.pairing;by('cast-connect').disabled=!s.active}catch(e){by('cast-status').textContent='Servizio in aggiornamento…'}}
+pollCast();setInterval(()=>{if(active==='cast')pollCast()},2000);
+
+
+let touchpadSaving=false;
+async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}
+async function saveTouchpad(){touchpadSaving=true;by('touchpad-tap').disabled=true;by('touchpad-natural').disabled=true;try{await command('touchpad',{tap:by('touchpad-tap').checked,natural_scroll:by('touchpad-natural').checked});by('touchpad-status').textContent='Impostazioni salvate e applicate'}catch(e){by('touchpad-status').textContent=e.message}finally{touchpadSaving=false;by('touchpad-tap').disabled=false;by('touchpad-natural').disabled=false;loadTouchpad()}}
+let otaState={};
+function paintOta(){
+ const s=otaState,ver=s.available;
+ const checking=s.checking;
+ let line=ver?'Disponibile la ver. '+ver:'Nessuna nuova versione rilevata';
+ if(s.phase==='waiting')line+=' · in attesa della console libera';
+ if(s.phase==='installing')line='Installazione in corso…';
+ if(s.deadline && s.phase==='countdown')line+=' · aggiornamento tra '+Math.max(0,Math.ceil(s.deadline-Date.now()/1000))+' s';
+ if(ver && s.deferred_until>Date.now()/1000)line+=' · rimandato fino al '+new Date(s.deferred_until*1000).toLocaleString();
+ if(s.checked)line+=' · ultimo controllo '+new Date(s.checked*1000).toLocaleString();
+ by('ota-info').textContent=checking?'Verifica GitHub in corso…':line+(s.error?' · '+s.error:'');
+ by('ota-auto').checked=!!s.auto;
+ by('ota-install').hidden=!ver||s.phase==='installing';
+ by('ota-defer').hidden=!ver||(!s.auto&&!s.manual)||s.phase==='installing';
+}
+async function requestOta(data){otaState=await command('ota',data);paintOta()}
+by('ota-check').onclick=caught(()=>requestOta({action:'check'}));
+by('ota-install').onclick=caught(()=>requestOta({action:'install'}));
+by('ota-defer').onclick=caught(()=>requestOta({action:'defer'}));
+by('ota-auto').onchange=caught(()=>requestOta({action:'mode',auto:by('ota-auto').checked}));
+async function pollOta(){try{otaState=await read('/api/ota');paintOta()}catch(e){by('ota-info').textContent='Attendo la connessione al pannello…'}}
+pollOta();setInterval(()=>{if(!document.hidden && active==='sistema')pollOta()},1000);
+by('chrome-reset').onclick=async function(){
+ if(!window.confirm('Azzerare definitivamente il profilo Chrome su questo PepisOs? I dati locali del browser saranno eliminati.'))return;
+ const status=by('chrome-reset-status');
+ this.disabled=true;
+ status.textContent='Azzeramento in corso…';
+ try{
+  await command('browser/reset-profile',{confirm:true});
+  status.textContent='Profilo azzerato. Al prossimo avvio Chrome creerà un profilo nuovo.';
+ }catch(error){status.textContent=error.message}
+ finally{this.disabled=false}
+};
+by('touchpad-tap').onchange=saveTouchpad;by('touchpad-natural').onchange=saveTouchpad;loadTouchpad();window.addEventListener('pepisos:tab',e=>{if(e.detail==='sistema')loadTouchpad()});
+
+selectTab(location.hash.slice(1)||'stato');loadSystems().then(()=>{if(active==='rom')loadRoms()}).catch(e=>notice(e.message));pollAV();setInterval(pollAV,2000);setInterval(async()=>{if(active==='rom'){try{const s=await read('/api/roms/systems');by('rom-index').textContent=s.index.busy?'Aggiornamento catalogo in corso…':s.index.message||''}catch(e){}}},3000);
+});
+</script>

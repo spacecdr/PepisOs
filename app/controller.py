@@ -1,0 +1,562 @@
+#!/usr/bin/python3
+"""PepisOs appliance controller: network, local controls and unauthenticated LAN portal."""
+import base64, configparser, glob, http.server, json, math, os, pathlib, queue, re, socket, subprocess, threading, time, urllib.request, urllib.parse, uuid
+import av_manager,rom_http,browser_http,cast_http
+import ota_common,ota_http,language
+import energy as energy_profiles
+import touchpad
+import instruments
+from voice import Voice
+import microphone
+voice=None
+av=None
+ROOT=pathlib.Path('/opt/pepisos')
+RELEASE=(ROOT/'RELEASE').read_text(encoding='ascii').strip()
+DATA=pathlib.Path('/var/lib/pepisos')
+AP='PepisOs-Setup'; AP_ID='pepisos-ap'; AP_IP='10.42.0.1'
+lock=threading.RLock(); netlock=threading.Lock(); jobs=queue.Queue(); ap_hold_until=0
+state={'mode':'starting','internet':False,'ssid':'','ip':'','gateway':'','saved':[],'networks':[],'message':'Avvio dei sistemi…','busy':False,'mic_level':0,'mic_peak':0,'mic_available':False,'mic_status':'Inizializzazione'}
+def run(args, timeout=15):
+    try:
+        p=subprocess.run(args,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,env={**os.environ,'LC_ALL':'C'})
+        return p.returncode,p.stdout.rstrip('\n')
+    except (OSError,subprocess.TimeoutExpired): return 1,''
+def nm(*args,timeout=15): return run(['nmcli','-w','12',*args],timeout)
+def update(**kw):
+    with lock: state.update(kw)
+def read(p,default=''):
+    try:return pathlib.Path(p).read_text().strip()
+    except OSError:return default
+def atomic(p,text,mode=0o600):
+    p=pathlib.Path(p); p.parent.mkdir(parents=True,exist_ok=True)
+    temp=p.with_suffix('.tmp'); fd=os.open(temp,os.O_WRONLY|os.O_CREAT|os.O_TRUNC,mode)
+    with os.fdopen(fd,'w') as f:f.write(text)
+    os.replace(temp,p)
+def splitrow(line):
+    return re.split(r'(?<!\\):',line.replace('\\\\','\x00'))
+def fields(line): return [v.replace('\\:',':').replace('\x00','\\') for v in splitrow(line)]
+def profiles():
+    result=[]
+    for line in nm('-t','-f','UUID,NAME,TYPE','connection','show')[1].splitlines():
+        r=fields(line)
+        if len(r)==3 and r[2]=='802-11-wireless' and r[1]!=AP_ID:
+            ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',r[0])[1]
+            result.append({'uuid':r[0],'ssid':ssid})
+    return result
+def wifi_interface():
+    candidates=[]
+    for line in nm('-t','-f','DEVICE,TYPE,STATE','device','status')[1].splitlines():
+        row=fields(line)
+        if len(row)==3 and row[1]=='wifi' and row[0]!='cbscan' and row[2]!='unmanaged':
+            candidates.append((0 if row[2].startswith('connected') else 2 if row[2]=='unavailable' else 1,row[0]))
+    return min(candidates)[1] if candidates else None
+
+def scan():
+    iface=wifi_interface()
+    if not iface:
+        update(networks=[],scan_error='Scheda Wi-Fi non rilevata')
+        return []
+    found={};ap=nm('-g','GENERAL.CONNECTION','device','show',iface)[1]==AP_ID
+    if ap:
+        # ath10k supports AP+station. A separate, unmanaged MAC lets us scan
+        # while the main interface continues serving DHCP/HTTP.
+        output='';code=1
+        try:
+            if pathlib.Path('/sys/class/net/cbscan').exists():run(['iw','dev','cbscan','del'])
+            phy=(pathlib.Path('/sys/class/net')/iface/'phy80211').resolve(strict=True).name
+            code,_=run(['iw','phy',phy,'interface','add','cbscan','type','managed'])
+            if code:raise RuntimeError('scan interface')
+            mac=[int(x,16) for x in read(pathlib.Path('/sys/class/net')/iface/'address').split(':')]
+            mac[0]=(mac[0]|2)&254;mac[-1]^=128
+            run(['ip','link','set','cbscan','address',':'.join(f'{v:02x}' for v in mac)])
+            code,_=run(['ip','link','set','cbscan','up'])
+            if code:raise RuntimeError('scan link')
+            code,output=run(['iw','dev','cbscan','scan'],timeout=18)
+        except Exception:code=1
+        finally:
+            run(['ip','link','set','cbscan','down']);run(['iw','dev','cbscan','del'])
+        if code:
+            update(scan_error='Scansione temporaneamente non disponibile; elenco precedente conservato.')
+            return state['networks']
+        for block in re.split(r'(?m)^BSS ',output)[1:]:
+            name=re.search(r'(?m)^\s*SSID: (.*)$',block);sig=re.search(r'signal: ([-.0-9]+) dBm',block)
+            if not name or not sig:continue
+            ssid=name[1]
+            # iw escapes non-printable octets.
+            raw=re.sub(rb'\\x([0-9a-fA-F]{2})',lambda m:bytes([int(m[1],16)]),ssid.encode())
+            ssid=raw.decode('utf-8',errors='replace')
+            if not ssid or ssid==AP:continue
+            security='OPEN'
+            if 'RSN:' in block:security='WPA3' if 'SAE' in block and 'PSK' not in block else 'WPA2'
+            elif 'WPA:' in block:security='WPA'
+            elif 'Privacy' in block:security='WEP'
+            if 'IEEE 802.1X' in block or '802.1X' in block:security+=' ENTERPRISE'
+            signal=max(0,min(100,round(2*(float(sig[1])+100))))
+            entry={'ssid':ssid,'signal':signal,'security':security}
+            if ssid not in found or signal>found[ssid]['signal']:found[ssid]=entry
+    else:
+        nm('device','wifi','rescan','ifname',iface);time.sleep(1)
+        rows=nm('-t','-f','SSID,SIGNAL,SECURITY','device','wifi','list','ifname',iface,'--rescan','no')[1]
+        for line in rows.splitlines():
+            r=fields(line)
+            if len(r)!=3 or not r[0] or r[0]==AP:continue
+            try:signal=int(r[1])
+            except ValueError:continue
+            entry={'ssid':r[0],'signal':signal,'security':r[2] or 'OPEN'}
+            if r[0] not in found or signal>found[r[0]]['signal']:found[r[0]]=entry
+    result=sorted(found.values(),key=lambda x:-x['signal'])
+    update(networks=result,scan_time=time.time(),scan_error='');return result
+
+def start_ap(manual=False):
+    global ap_hold_until
+    iface=wifi_interface()
+    if not iface:
+        update(message="Scheda Wi-Fi non rilevata")
+        return False
+    ap_hold_until=time.monotonic()+(300 if manual else 20)
+    update(message='Apertura rete di configurazione…',internet=False)
+    code,_=nm('connection','up',AP_ID,'ifname',iface,timeout=25)
+    if code:update(message='Errore access point: riprovo tra pochi secondi')
+    else:update(mode='ap',ip=AP_IP,ssid=AP,message='Collegati a PepisOs-Setup e apri http://10.42.0.1')
+    return code==0
+
+def activate(uid,rollback_uid=None):
+    iface=wifi_interface()
+    if not iface:
+        update(message='Scheda Wi-Fi non rilevata')
+        return False
+    update(busy=True,internet=False,message='Connessione in corso: il Wi-Fi di configurazione può interrompersi…')
+    nm('connection','down',AP_ID)
+    code,_=nm('connection','up','uuid',uid,'ifname',iface,timeout=30)
+    if code:
+        if rollback_uid and rollback_uid!=uid:
+            restored=nm('connection','up','uuid',rollback_uid,'ifname',iface,timeout=30)[0]==0
+        else:restored=False
+        if not restored:start_ap()
+        update(message='Connessione non riuscita. Nessuna nuova rete salvata. Controlla password e segnale e riprova.')
+    else:
+        addresses=nm('-g','IP4.ADDRESS','device','show',iface)[1].splitlines()
+        ip=addresses[0].split('/')[0] if addresses else ''
+        update(mode='connected',ip=ip,ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',uid)[1],gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1],message='Rete collegata. Verifica Internet in corso…')
+    update(busy=False)
+    return code==0
+
+def validate_profile(ssid,password,security='wpa-psk'):
+    if not isinstance(ssid,str) or not 1<=len(ssid.encode())<=32 or any(ord(c)<32 for c in ssid):raise ValueError('Nome rete non valido (1–32 byte).')
+    if security not in ('wpa-psk','sae','open'):raise ValueError('Sicurezza non supportata: usare WPA2, WPA3 o rete aperta.')
+    if not isinstance(password,str) or any(ord(c)<32 for c in password):raise ValueError('Password non valida.')
+    if security!='open' and not (8<=len(password)<=63 or (len(password)==64 and re.fullmatch('[0-9a-fA-F]+',password))):raise ValueError('Password Wi-Fi: da 8 a 63 caratteri oppure 64 cifre esadecimali.')
+
+def make_profile(ssid,password,security='wpa-psk',hidden=False,uid=None,temporary=False):
+    if not isinstance(ssid,str) or not 1<=len(ssid.encode())<=32 or any(ord(c)<32 for c in ssid):raise ValueError('Nome rete non valido (1–32 byte).')
+    if security not in ('wpa-psk','sae','open'):raise ValueError('Sicurezza non supportata: usare WPA2, WPA3 o rete aperta.')
+    if security!='open' and (not isinstance(password,str) or not (8<=len(password)<=63 or (len(password)==64 and re.fullmatch('[0-9a-fA-F]+',password)))):raise ValueError('Password Wi-Fi: da 8 a 63 caratteri oppure 64 cifre esadecimali.')
+    if any(ord(c)<32 for c in password):raise ValueError('Password non valida.')
+    uid=uid or str(uuid.uuid4())
+    c=configparser.ConfigParser(interpolation=None)
+    c['connection']={'id':'PepisOs '+ssid,'uuid':uid,'type':'wifi','autoconnect':'false' if temporary else 'true','autoconnect-priority':'10','autoconnect-retries':'2'}
+    c['wifi']={'mode':'infrastructure','ssid':';'.join(str(b) for b in ssid.encode())+';','hidden':str(bool(hidden)).lower(),'powersave':'2','cloned-mac-address':'permanent'}
+    if security!='open':c['wifi-security']={'key-mgmt':security,'psk':password,'psk-flags':'0'}
+    c['ipv4']={'method':'auto'};c['ipv6']={'method':'auto','addr-gen-mode':'default'}
+    import io
+    for section in c.sections():
+        for key,value in c[section].items():
+            c[section][key]=value.replace('\\','\\\\').replace('\t','\\t').replace(' ','\\s')
+    buf=io.StringIO();c.write(buf,space_around_delimiters=False)
+    path=(pathlib.Path('/run/NetworkManager/system-connections')/('pepisos-trial-'+uid+'.nmconnection') if temporary else pathlib.Path('/etc/NetworkManager/system-connections')/(uid+'.nmconnection'))
+    atomic(path,buf.getvalue()); nm('connection','load',str(path)); return uid
+
+def connect_candidate(data):
+    iface=wifi_interface()
+    if not iface:raise ValueError("Scheda Wi-Fi non rilevata")
+    previous=nm('-g','GENERAL.CON-UUID','device','show',iface)[1]
+    saved=profiles();rollback=previous if previous in {p['uuid'] for p in saved} else None
+    old=next((p['uuid'] for p in saved if p['ssid']==data['ssid']),None)
+    uid=make_profile(data['ssid'],data.get('password',''),data.get('security','wpa-psk'),data.get('hidden',False),temporary=True)
+    trial=pathlib.Path('/run/NetworkManager/system-connections')/('pepisos-trial-'+uid+'.nmconnection')
+    try:
+        if activate(uid,rollback):
+            permanent=pathlib.Path('/etc/NetworkManager/system-connections')/(uid+'.nmconnection')
+            atomic(permanent,trial.read_text().replace('autoconnect=false','autoconnect=true'))
+            if nm('connection','load',str(permanent))[0]:raise RuntimeError('Salvataggio rete non riuscito')
+            trial.unlink(missing_ok=True)
+            if old and old!=uid:nm('connection','delete','uuid',old)
+            update(message='Rete collegata e conservata. Tutte le altre reti salvate sono mantenute.')
+        else:nm('connection','delete','uuid',uid)
+    except Exception:
+        nm('connection','delete','uuid',uid);raise
+    finally:trial.unlink(missing_ok=True);update(saved=profiles())
+
+def internet_reachable():
+    for url,expected in [('http://network-test.debian.org/nm',b'NetworkManager is online'),('https://connectivitycheck.gstatic.com/generate_204',None)]:
+        try:
+            with urllib.request.urlopen(url,timeout=4) as response:
+                if (response.status==204 if expected is None else response.read(128).strip()==expected):
+                    return True
+        except OSError:pass
+    return False
+
+def network_loop():
+    started=time.monotonic(); last_good=started; last_scan=0; retry_after={}; last_internet=0
+    while True:
+        try:
+            iface=wifi_interface()
+            primary=instruments.interface()
+            wired=primary and not (primary/'wireless').exists() and not (primary/'phy80211').exists()
+            if wired:
+                routes=json.loads(run(['ip','-j','-4','route','show','default','dev',primary.name])[1] or '[]')
+                addresses=json.loads(run(['ip','-j','-4','addr','show','dev',primary.name])[1] or '[]')
+                ip=next((a['local'] for n in addresses for a in n['addr_info'] if a['scope']=='global'),'')
+                if ip and routes:
+                    now=time.monotonic()
+                    update(mode='connected',ssid='Ethernet',ip=ip,gateway=routes[0].get('gateway',''),saved=profiles(),message='Ethernet')
+                    if now-last_internet>15:
+                        update(internet=internet_reachable());last_internet=now
+                    time.sleep(3)
+                    continue
+            if not iface:
+                update(mode='no_wifi',internet=False,ip='',ssid='',gateway='',networks=[],message='Scheda Wi-Fi non rilevata')
+                time.sleep(3)
+                continue
+            with netlock:
+                active=nm('-g','GENERAL.CONNECTION','device','show',iface)[1]
+                ip=nm('-g','IP4.ADDRESS','device','show',iface)[1].splitlines()
+                gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1]
+                ip=ip[0].split('/')[0] if ip else ''
+                saved=profiles(); is_ap=active==AP_ID; connected=bool(ip and not is_ap)
+                update(mode='ap' if is_ap else 'connected' if connected else 'searching',ssid=AP if is_ap else nm('--escape','no','-g','802-11-wireless.ssid','connection','show',active)[1] if connected else '',ip=ip,gateway=gateway,saved=saved)
+                now=time.monotonic()
+                if connected:
+                    last_good=now
+                    if now-last_internet>15:
+                        update(internet=internet_reachable()); last_internet=now
+                else:update(internet=False)
+                if connected and state['message'] in ('Avvio dei sistemi…','Scheda Wi-Fi non rilevata'):update(message='Connessione automatica alla rete salvata riuscita.')
+                if now-last_scan>35:
+                    networks=scan(); last_scan=now
+                else:networks=state['networks']
+                if not connected and not is_ap and now-last_good>25:start_ap()
+                if is_ap and jobs.empty() and now>ap_hold_until and not run(['iw','dev',iface,'station','dump'])[1]:
+                    visible={r['ssid'] for r in networks}
+                    for p in saved:
+                        if p['ssid'] in visible and now>retry_after.get(p['uuid'],0):
+                            retry_after[p['uuid']]=now+180;activate(p['uuid']);break
+        except Exception as e:
+            print('Network loop:',type(e).__name__,flush=True)
+        time.sleep(3)
+
+def worker():
+    while True:
+        action,data=jobs.get()
+        try:
+            with netlock:
+                update(busy=True)
+                if action=='scan':scan()
+                elif action=='connect':activate(data)
+                elif action=='connect_new':connect_candidate(data)
+                elif action=='ap':start_ap(manual=True)
+                elif action=='forget':nm('connection','delete','uuid',data)
+        except Exception as e:update(message='Operazione fallita: '+type(e).__name__)
+        finally:update(busy=False);jobs.task_done()
+
+mic_suspended=pathlib.Path('/run/pepisos-browser.json').exists() or pathlib.Path('/run/pepisos-cast.json').exists() or pathlib.Path('/run/pepisos-retro.json').exists() or pathlib.Path('/run/pepisos-iptv.sock').exists()
+settings={'volume':45,'muted':False,'mic_enabled':True}
+try:settings.update(json.loads(read(DATA/'settings.json','{}')))
+except Exception:pass
+control_lock=threading.Lock(); mixer=None
+
+def audio_control():
+    global mixer
+    for card in sorted(pathlib.Path('/proc/asound').glob('card[0-9]*')):
+        card=card.name[4:]
+        out=run(['amixer','-c',card,'scontrols'])[1]
+        controls=re.findall("Simple mixer control '([^']+)'",out)
+        for name in ['Master','DAC','PCM','Speaker','Headphone','DAC1']:
+            if name in controls:
+                val=run(['amixer','-c',card,'sget',name])[1]
+                if 'pvolume' in val:
+                    mixer=(card,name);return
+    mixer=None
+
+def volume_set():
+    shared=av_manager.set_volume(settings['volume'],settings['muted'])
+    if mixer and (not shared or read('/proc/asound/card'+mixer[0]+'/id')=='sofessx8336'):
+        run(['amixer','-q','-M','-c',mixer[0],'sset',mixer[1],str(100 if shared else settings['volume'])+'%'])
+        # ES8336 DAC has no mute switch: route mute to the output switches.
+        for output in ('Headphone','Speaker') if read('/proc/asound/card'+mixer[0]+'/id')=='sofessx8336' else ():
+            run(['amixer','-q','-c',mixer[0],'sset',output,'mute' if settings['muted'] else 'unmute'])
+
+def number(path):
+    try:return int(read(path))
+    except ValueError:return None
+
+def backlights():
+    priority={'raw':0,'platform':1,'firmware':2}
+    return sorted((p for p in pathlib.Path('/sys/class/backlight').glob('*') if (number(p/'max_brightness') or 0)>0),
+                  key=lambda p:(priority.get(read(p/'type'),3),p.name))
+
+def battery_data(estimators):
+    result=dict(battery=None,battery_status='',battery_minutes=None,battery_watts=None,battery_watts_average=None,battery_estimate_ready=False,ac_online=False)
+    batteries=[]
+    for p in sorted(pathlib.Path('/sys/class/power_supply').glob('*')):
+        if read(p/'scope')=='Device':continue
+        if read(p/'type')!='Battery':
+            result['ac_online'] |= read(p/'online')=='1'
+        elif read(p/'present')!='0':batteries.append(p)
+    for p in batteries:
+        capacity=number(p/'capacity')
+        energy,full,power=(number(p/k) for k in ('energy_now','energy_full','power_now'))
+        charge,charge_full,current=(number(p/k) for k in ('charge_now','charge_full','current_now'))
+        if capacity is None:
+            now,top=(energy,full) if full else (charge,charge_full)
+            if now is not None and top:capacity=round(100*now/top)
+        if capacity is None:continue
+        voltage=number(p/'voltage_now') or number(p/'voltage_min_design')
+        if voltage:
+            if energy is None and charge is not None:energy=charge*voltage/1e6
+            if full is None and charge_full:full=charge_full*voltage/1e6
+            if power is None and current is not None:power=abs(current)*voltage/1e6
+        mode=read(p/'status')
+        result.update(battery=max(0,min(100,capacity)),battery_status=mode,battery_watts=round(abs(power)/1e6,1) if power else None)
+        if energy is not None and full and power:
+            result.update(estimators.setdefault(p,BatteryEstimator()).sample(mode,energy,full,abs(power)))
+        break
+    return result
+
+def controls(action,value=None):
+    global mic_suspended
+    if action=='mic_suspend':mic_suspended=bool(value);return
+    with control_lock:
+        if action in ('mic_mute','mic_enabled'):
+            was_enabled=settings['mic_enabled']
+            settings['mic_enabled']=not settings['mic_enabled'] if action=='mic_mute' else bool(value)
+            if settings['mic_enabled'] and not was_enabled:microphone.request_probe()
+            label='Microfono';shown='ATTIVO' if settings['mic_enabled'] else 'DISATTIVATO'
+            update(mic_enabled=settings['mic_enabled'])
+        elif action.startswith('brightness'):
+            for p in backlights():
+                try:
+                    maximum=int(read(p/'max_brightness'));cur=int(read(p/'brightness'))
+                    val=int(value) if action=='brightness' else round(cur/maximum*100)+(5 if action.endswith('up') else -5)
+                    val=max(5,min(100,val));(p/'brightness').write_text(str(max(1,round(maximum*val/100))))
+                except (OSError,ValueError):continue
+                settings['brightness']=val;update(brightness=val);label='Luminosità';shown=str(val)+'%'
+                break
+            else:
+                update(osd={'label':'Luminosità','text':'Controllo schermo non disponibile','time':time.time()})
+                return
+        else:
+            if action=='mute':settings['muted']=not settings['muted']
+            elif action in ('volume','volume_up','volume_down','voice_up','voice_down'):
+                settings['volume']=max(0,min(100,int(value) if action=='volume' else settings['volume']+({'volume_up':5,'volume_down':-5,'voice_up':10,'voice_down':-10}[action])));settings['muted']=False
+            else:raise ValueError('Comando sconosciuto')
+            volume_set();update(volume=settings['volume'],muted=settings['muted']);label='Volume';shown='MUTO' if settings['muted'] else str(settings['volume'])+'%'
+        atomic(DATA/'settings.json',json.dumps(settings));update(osd={'label':label,'text':shown,'time':time.time()})
+
+class BatteryEstimator:
+    """Smooth ACPI power over ~one minute; restart on power-state changes."""
+    def __init__(self):
+        self.mode=None;self.average=None;self.last=None;self.started=None
+    def sample(self,mode,energy,full,power,now=None):
+        now=time.monotonic() if now is None else now
+        if mode!=self.mode or mode not in ('Charging','Discharging') or power<=0:
+            self.mode=mode;self.average=None;self.last=None;self.started=None
+        if mode not in ('Charging','Discharging') or power<=0:
+            return {'battery_minutes':None,'battery_watts_average':None,'battery_estimate_ready':False}
+        if self.average is None:
+            self.average=float(power);self.started=now
+        else:
+            weight=1-math.exp(-max(0,now-self.last)/60)
+            self.average+=weight*(power-self.average)
+        self.last=now
+        remaining=max(0,full-energy) if mode=='Charging' else max(0,energy)
+        minutes=round(remaining/self.average*60)
+        return {'battery_minutes':minutes,'battery_watts_average':round(self.average/1e6,2),'battery_estimate_ready':now-self.started>=60}
+
+def hardware_loop():
+    count=0;estimators={}
+    while True:
+        try:
+            if count%10==0:
+                previous=mixer;audio_control()
+                if mixer and (count==0 or mixer!=previous):volume_set()
+            options=energy_profiles.choices();current=settings.get('energy_profile');update(energy_profiles=options,energy_profile=current,energy_label=next((p['name'] for p in options if p['id']==current),'Non disponibile'))
+            hw={'volume':settings['volume'],'muted':settings['muted'],'audio_available':bool(mixer),'brightness':None}
+            if mixer:
+                out=run(['amixer','-M','-c',mixer[0],'sget',mixer[1]])[1]
+                values=re.findall(r'\[(\d+)%\]',out)
+                if values and not (av and av.snapshot()['audio'].get('available')):hw['volume']=int(values[0])
+                hw['muted']=settings['muted']
+            for p in backlights():
+                current=number(p/'actual_brightness')
+                if current is None:current=number(p/'brightness')
+                if current is not None:
+                    hw['brightness']=round(100*current/int(read(p/'max_brightness')))
+                    break
+            hw.update(battery_data(estimators))
+            if av and av.snapshot()['audio'].get('available'):hw['audio_available']=True
+            update(**hw)
+        except Exception as e:print('Hardware:',type(e).__name__,flush=True)
+        count+=1;time.sleep(1)
+
+def spoken(action,app):
+    if action in ('up','down','mute'):
+        controls('mute' if action=='mute' else 'voice_'+action)
+    elif action in ('poweroff','reboot'):
+        update(osd={'label':'Alimentazione','text':'Spegnimento' if action=='poweroff' else 'Riavvio','time':time.time()})
+        power.request(action)
+    elif app=='home' and action.startswith('tune:'):
+        try:iptv_http.play_shortcut(action[5:],state.get('internet'),mic_suspended)
+        except (ValueError,OSError) as exc:
+            update(osd={'label':'IPTV','text':str(exc),'time':time.time()})
+            return False
+    elif app=='home' and action in ('retro','games','iptv'):
+        if mic_suspended:return False
+        if action=='iptv' and not state.get('internet'):return False
+        pathlib.Path('/run/pepisos-'+('iptv' if action=='iptv' else 'retro')+'-launch').touch()
+    elif app=='iptv' and (action in ('next','previous','exit','stop') or action.startswith('tune:')):
+        iptv_http.send_local('exit' if action=='stop' else action)
+    elif app=='browser' and action=='exit':
+        import browser_control
+        browser_control.command('exit')
+    elif app=='retro' and action=='exit':
+        pathlib.Path('/run/pepisos-retro-exit').touch()
+    else:return False
+    return True
+
+def mic_loop():
+    microphone.monitor(lambda: settings['mic_enabled'], voice, update)
+
+import iptv_http, power
+
+class Handler(http.server.BaseHTTPRequestHandler):
+    server_version='PepisOs/'+RELEASE
+    def log_message(self,*args):pass
+    def send(self,code,body,ctype='application/json'):
+        if isinstance(body,(dict,list)):body=json.dumps(body,ensure_ascii=False).encode()
+        if isinstance(body,str):body=body.encode()
+        if ctype.startswith('text/html'):
+            body=body.replace(b'{{PEPISOS_RELEASE}}',RELEASE.encode('ascii'))
+        self.send_response(code);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(body)))
+        self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','SAMEORIGIN' if urllib.parse.urlsplit(self.path).path in ('/browser',) else 'DENY');self.end_headers()
+        try:self.wfile.write(body)
+        except (BrokenPipeError,ConnectionResetError):pass
+    def do_GET(self):
+        path=urllib.parse.urlsplit(self.path).path
+        if path=='/language.js':return self.send(200,(ROOT/'language.js').read_bytes(),'application/javascript; charset=utf-8')
+        if path=='/api/language':
+            header=self.headers.get('Accept-Language','').strip()
+            code=language.selected()
+            if header and not language.PREF.exists():
+                code=language.set_language(language.detect(header),initial=True)
+            return self.send(200,{'language':code,'strings':language.catalog() if code=='en' else {}})
+        if path=='/fonts/steamwreck.css':
+            font_file=ROOT/'fonts/steamwreck/Steamwreck.otf'
+            if not font_file.exists():font_file=ROOT/'fonts/pirataone/PirataOne-Regular.ttf'
+            face=base64.b64encode(font_file.read_bytes()).decode('ascii')
+            css="@font-face{font-family:Steamwreck;src:url(data:font/otf;base64,"+face+");font-weight:400;font-style:normal;font-display:swap}"
+            css+='h1,h2,[data-panel="iptv"] h3{text-shadow:.025em .045em 0 #61412c,.035em .085em .025em #100b08}'
+            return self.send(200,css,'text/css; charset=utf-8')
+        if rom_http.get(self,path):return
+        if iptv_http.get(self,path):return
+        if browser_http.get(self,path):return
+        if cast_http.get(self,path):return
+        if path=='/api/voice':return self.send(200,voice.snapshot())
+        if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
+        if path=='/api/av':return self.send(200,av.snapshot() if av else {})
+        if path=='/api/ota':return self.send(200,ota_common.snapshot())
+        if path=='/api/ota/active':return self.send(200,{'busy':bool(state.get('busy') or iptv_http.store.lock.locked() or rom_http.index_state['busy'] or any((rom_http.ROOT/'incoming').glob('*.part')))})
+        if path=='/api/version':return self.send(200,{'name':'PepisOs','version':RELEASE,'release':RELEASE})
+        if path=='/api/status':
+            with lock:return self.send(200,dict(state,version=RELEASE,release=RELEASE,ota=ota_common.snapshot(),language=language.selected()))
+        if path=='/api/captive':return self.send(200,{'captive':not state['internet'],'user-portal-url':'http://'+AP_IP+'/'})
+        if state['internet'] and path in ('/generate_204','/gen_204'):return self.send(204,b'')
+        if state['internet'] and path=='/hotspot-detect.html':return self.send(200,'<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>','text/html')
+        if state['internet'] and path=='/connecttest.txt':return self.send(200,'Microsoft Connect Test','text/plain')
+        if path.startswith('/api/'):return self.send(404,{'error':'Endpoint sconosciuto'})
+        return self.send(200,(ROOT/'portal.html').read_bytes(),'text/html; charset=utf-8')
+    def do_POST(self):
+        try:
+            with ota_common.locked(ota_common.GATE,exclusive=False,wait=False):
+                return self.handle_post()
+        except BlockingIOError:return self.send(503,{'error':'Aggiornamento in corso. Riprova tra poco.'})
+    def handle_post(self):
+        origin=self.headers.get('Origin')
+        if origin and urllib.parse.urlsplit(origin).netloc!=self.headers.get('Host'):return self.send(403,{'error':'Origine non autorizzata'})
+        if urllib.parse.urlsplit(self.path).path=='/api/iptv/upload':return iptv_http.upload(self)
+        if urllib.parse.urlsplit(self.path).path=='/api/roms/upload':return rom_http.upload(self)
+        if self.headers.get('Content-Type','').split(';')[0]!='application/json':return self.send(415,{'error':'JSON richiesto'})
+        try:
+            length=int(self.headers.get('Content-Length','0'))
+            if not 0<length<8192:raise ValueError('Richiesta non valida')
+            data=json.loads(self.rfile.read(length));path=urllib.parse.urlsplit(self.path).path
+            if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
+            if path=='/api/ota':return ota_http.post(self,data)
+            if path=='/api/iptv/play-shortcut':
+                try:iptv_http.play_shortcut(data.get('channel'),state.get('internet'),mic_suspended)
+                except (ValueError,OSError) as exc:return self.send(409,{'error':str(exc) or 'Lettore non disponibile'})
+                return self.send(200,{'ok':True})
+            if path=='/api/voice':
+                try:return self.send(200,voice.configure(data))
+                except ValueError as err:return self.send(400,{'error':str(err)})
+            if browser_http.post(self,path,data):return
+            if cast_http.post(self,path,data):return
+            if path=='/api/touchpad':
+                with control_lock:
+                    settings['touchpad']=touchpad.apply(data);atomic(DATA/'settings.json',json.dumps(settings));update(touchpad=settings['touchpad'])
+                return self.send(200,{'ok':True})
+            if path=='/api/energy':
+                with control_lock:
+                    options=energy_profiles.choices();names=[p['id'] for p in options];current=settings.get('energy_profile','normal')
+                    desired=data.get('profile')
+                    if data.get('action')=='next' and names:desired=names[(names.index(current)+1)%len(names)] if current in names else names[0]
+                    if desired not in names:return self.send(400,{'error':'Profilo energetico non disponibile'})
+                    settings['energy_profile']=energy_profiles.apply(desired);atomic(DATA/'settings.json',json.dumps(settings))
+                    label=next(p['name'] for p in options if p['id']==desired);update(energy_profile=desired,energy_profiles=options,energy_label=label,osd={'label':'Energia','text':label,'time':time.time()})
+                return self.send(200,{'ok':True})
+            if path=='/api/power':
+                power.request(data['action']);return self.send(202,{'ok':True})
+            if rom_http.post(self,path,data):return
+            if iptv_http.post(self,path,data):return
+            if path=='/api/bluetooth':
+                try:return self.send(202,av.request(data))
+                except ValueError as error:return self.send(400,{'error':str(error)})
+            if path=='/api/controls':controls(data['action'],data.get('value'));return self.send(200,{'ok':True})
+            if state['busy'] or not jobs.empty():return self.send(409,{'error':'Operazione di rete in corso. Attendi.'})
+            if path=='/api/scan':jobs.put(('scan',None))
+            elif path=='/api/ap':jobs.put(('ap',None))
+            elif path=='/api/connect':
+                if data.get('uuid'):
+                    uid=data['uuid']
+                    if uid not in {p['uuid'] for p in state['saved']}:raise ValueError('Rete sconosciuta')
+                    jobs.put(('connect',uid))
+                else:
+                    validate_profile(data.get('ssid'),data.get('password',''),data.get('security','wpa-psk'))
+                    jobs.put(('connect_new',{'ssid':data['ssid'],'password':data.get('password',''),'security':data.get('security','wpa-psk'),'hidden':bool(data.get('hidden',False))}))
+            elif path=='/api/forget':
+                uid=data.get('uuid')
+                if uid not in {p['uuid'] for p in state['saved']}:raise ValueError('Rete sconosciuta')
+                jobs.put(('forget',uid))
+            else:return self.send(404,{'error':'Endpoint sconosciuto'})
+            self.send(202,{'ok':True,'message':'Richiesta accettata. Se cambi rete, riconnettiti al PepisOs.'})
+        except (ValueError,KeyError,TypeError):self.send(400,{'error':'Dati non validi. Verifica SSID, sicurezza e password (8–63 caratteri).'})
+        except Exception:self.send(500,{'error':'Operazione non riuscita'})
+
+def main():
+    global av,voice
+    try:settings['energy_profile']=energy_profiles.apply(settings.get('energy_profile','normal'))
+    except (OSError,ValueError) as err:print('Profilo energia:',err,flush=True)
+    settings['touchpad']=touchpad.options(settings)
+    try:touchpad.apply(settings['touchpad'])
+    except (OSError,ValueError,subprocess.SubprocessError) as err:print('Touchpad:',err,flush=True)
+    update(touchpad=settings['touchpad'])
+    av=av_manager.Manager(settings);av.start();rom_http.start()
+    DATA.mkdir(parents=True,exist_ok=True)
+    for trial in pathlib.Path('/run/NetworkManager/system-connections').glob('pepisos-trial-*.nmconnection'):
+        nm('connection','delete','uuid',trial.stem.removeprefix('pepisos-trial-'));trial.unlink(missing_ok=True)
+    if 'brightness' in settings:controls('brightness',settings['brightness'])
+    threading.Thread(target=instruments.monitor,args=(update,),daemon=True).start()
+    voice=Voice(iptv_http.store,spoken,update)
+    for fn in (worker,network_loop,hardware_loop,voice.run,mic_loop):threading.Thread(target=fn,daemon=True).start()
+    server=http.server.ThreadingHTTPServer(('0.0.0.0',80),Handler);server.daemon_threads=True;server.serve_forever()
+if __name__=='__main__':main()

@@ -1,0 +1,40 @@
+<theme>
+ <formatVersion>6</formatVersion>
+ <view name="system,basic,detailed">
+  <text name="officinaShadow" extra="true"><text>PepisOs / SALA GIOCHI</text><pos>0.044 0.061</pos><size>0.90 0.055</size><fontPath>/opt/pepisos/fonts/steamwreck/Steamwreck.otf</fontPath><fontSize>0.035</fontSize><color>61412c</color><zIndex>14</zIndex></text>
+  <text name="officina" extra="true"><text>PepisOs / SALA GIOCHI</text><pos>0.043 0.058</pos><size>0.90 0.055</size><fontPath>/opt/pepisos/fonts/steamwreck/Steamwreck.otf</fontPath><fontSize>0.035</fontSize><color>e8c788</color><zIndex>15</zIndex></text>
+  <helpsystem name="help"><pos>0.043 0.947</pos><textColor>ba9456</textColor><iconColor>ba9456</iconColor><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.018</fontSize></helpsystem>
+ </view>
+ <view name="system">
+  <image name="background" extra="true"><path>./background-system.svg</path><pos>0 0</pos><size>1 1</size><zIndex>0</zIndex></image>
+  <text name="intro" extra="true"><text>SCEGLI LA TUA COLLEZIONE</text><pos>0.043 0.135</pos><size>0.9 0.04</size><fontSize>0.022</fontSize><color>a3aa9f</color><zIndex>12</zIndex></text>
+  <carousel name="systemcarousel"><type>horizontal</type><pos>0 0.26</pos><size>1 0.44</size><color>10171900</color><logoScale>1.08</logoScale><logoSize>0.32 0.34</logoSize><maxLogoCount>3</maxLogoCount><zIndex>20</zIndex></carousel>
+  <text name="logoText"><fontPath>/opt/pepisos/fonts/steamwreck/Steamwreck.otf</fontPath><fontSize>0.044</fontSize><color>e8c788</color></text>
+  <text name="systemInfo"><pos>0.13 0.77</pos><size>0.74 0.055</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.025</fontSize><color>7dcea8</color><backgroundColor>101719</backgroundColor></text>
+  <text name="guida" extra="true"><text>FRECCE: scegli collezione   ·   INVIO: apri   ·   F1: menu   ·   F4: console</text><pos>0.043 0.865</pos><size>0.92 0.035</size><fontSize>0.020</fontSize><color>a3aa9f</color><zIndex>30</zIndex></text>
+ </view>
+ <view name="basic,detailed">
+  <image name="background" extra="true"><path>./background-list.svg</path><pos>0 0</pos><size>1 1</size><zIndex>0</zIndex></image>
+  <text name="logoShadow" extra="true"><pos>0.044 0.136</pos><size>0.9 0.048</size><fontPath>/opt/pepisos/fonts/steamwreck/Steamwreck.otf</fontPath><fontSize>0.030</fontSize><color>61412c</color><alignment>left</alignment><zIndex>49</zIndex></text>
+  <text name="logoText"><pos>0.043 0.133</pos><size>0.9 0.048</size><fontPath>/opt/pepisos/fonts/steamwreck/Steamwreck.otf</fontPath><fontSize>0.030</fontSize><color>ba9456</color><alignment>left</alignment></text>
+  <textlist name="gamelist"><pos>0.052 0.256</pos><size>0.535 0.567</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.025</fontSize><primaryColor>f3e7ce</primaryColor><secondaryColor>a3aa9f</secondaryColor><selectedColor>101719</selectedColor><selectorColor>e8c788</selectorColor><selectorHeight>0.036</selectorHeight><alignment>left</alignment><horizontalMargin>0.014</horizontalMargin><lineSpacing>1.45</lineSpacing><favoriteIconPath>./star.svg</favoriteIconPath><favoriteIconColor>9b613d</favoriteIconColor><zIndex>20</zIndex></textlist>
+  <text name="scheda" extra="true"><text>SCHEDA DEL GIOCO</text><pos>0.649 0.254</pos><size>0.286 0.03</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.017</fontSize><color>ba9456</color><zIndex>12</zIndex></text>
+  <image name="emblem" extra="true"><path>./emblem.svg</path><pos>0.795 0.49</pos><maxSize>0.12 0.22</maxSize><origin>0.5 0.5</origin><zIndex>5</zIndex></image>
+  <text name="quickhelp" extra="true"><text>Y: aggiungi / togli dai preferiti</text><pos>0.649 0.79</pos><size>0.29 0.035</size><fontSize>0.017</fontSize><color>e8c788</color><zIndex>12</zIndex></text>
+  <text name="guida" extra="true"><text>INVIO: gioca  ·  ESC: indietro  ·  PAG SU / GIU: pagina  ·  F2: lettera, filtri e ordine  ·  F4: console</text><pos>0.043 0.865</pos><size>0.92 0.035</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.0185</fontSize><color>a3aa9f</color><zIndex>30</zIndex></text>
+ </view>
+ <view name="detailed">
+  <text name="md_name"><pos>0.649 0.30</pos><size>0.287 0.12</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf</fontPath><fontSize>0.028</fontSize><color>e8c788</color><lineSpacing>1.15</lineSpacing><visible>true</visible><zIndex>25</zIndex></text>
+  <image name="md_image"><pos>0.795 0.505</pos><maxSize>0.26 0.22</maxSize><origin>0.5 0.5</origin><visible>true</visible><zIndex>15</zIndex></image>
+  <image name="md_thumbnail"><visible>false</visible></image><image name="md_marquee"><visible>false</visible></image>
+  <text name="md_lbl_rating md_lbl_releasedate md_lbl_developer md_lbl_publisher md_lbl_genre md_lbl_players"><visible>false</visible></text>
+  <rating name="md_rating"><visible>false</visible></rating>
+  <datetime name="md_releasedate"><visible>false</visible></datetime>
+  <text name="md_developer md_publisher md_genre md_players"><visible>false</visible></text>
+  <text name="md_lbl_lastplayed"><text>Ultima partita</text><pos>0.649 0.65</pos><size>0.29 0.027</size><fontSize>0.017</fontSize><color>a3aa9f</color><visible>true</visible></text>
+  <datetime name="md_lastplayed"><pos>0.649 0.68</pos><size>0.29 0.03</size><fontPath>/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf</fontPath><fontSize>0.021</fontSize><color>f3e7ce</color><displayRelative>true</displayRelative><visible>true</visible></datetime>
+  <text name="md_lbl_playcount"><text>Partite giocate</text><pos>0.649 0.725</pos><size>0.18 0.027</size><fontSize>0.017</fontSize><color>a3aa9f</color><visible>true</visible></text>
+  <text name="md_playcount"><pos>0.84 0.722</pos><size>0.09 0.03</size><fontSize>0.021</fontSize><color>7dcea8</color><visible>true</visible></text>
+  <text name="md_description"><visible>false</visible></text>
+ </view>
+</theme>

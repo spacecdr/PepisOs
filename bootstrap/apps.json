@@ -1,0 +1,38 @@
+{
+  "retro": {
+    "command": [
+      "/usr/bin/python3",
+      "/opt/pepisos/retro_launcher.py"
+    ],
+    "cwd": "/var/lib/pepisos/retro"
+  },
+  "iptv": {
+    "command": [
+      "/usr/bin/python3",
+      "/opt/pepisos/iptv_app.py"
+    ],
+    "cwd": "/opt/pepisos"
+  },
+  "browser": {
+    "command": [
+      "/usr/bin/python3",
+      "/opt/pepisos/browser_launcher.py"
+    ],
+    "cwd": "/opt/pepisos"
+  },
+  "cast": {
+    "command": [
+      "/usr/bin/python3",
+      "/opt/pepisos/cast_launcher.py"
+    ],
+    "cwd": "/opt/pepisos"
+  },
+  "installer": {
+    "command": [
+      "/usr/bin/systemctl",
+      "start",
+      "pepisos-installer.service"
+    ],
+    "cwd": "/opt/pepisos"
+  }
+}

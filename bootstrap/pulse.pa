@@ -1,0 +1,10 @@
+#!/usr/bin/pulseaudio -nF
+.fail
+load-module module-native-protocol-unix socket=/run/pepisos-audio/native auth-anonymous=1
+load-module module-device-restore
+load-module module-stream-restore restore_device=false restore_volume=false
+load-module module-suspend-on-idle timeout=3
+.nofail
+.include /run/pepisos-audio-profile.pa
+load-module module-bluetooth-policy auto_switch=0
+load-module module-bluetooth-discover

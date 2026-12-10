@@ -1,0 +1,4 @@
+#!/bin/sh
+case "$2" in
+  up|vpn-up) systemctl start --no-block pepisos-ota-network.service ;;
+esac

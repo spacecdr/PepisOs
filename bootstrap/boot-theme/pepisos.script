@@ -1,0 +1,50 @@
+Window.SetBackgroundTopColor(0.063,0.09,0.098);
+Window.SetBackgroundBottomColor(0.063,0.09,0.098);
+background_image = Image("background.png");
+background = Sprite(background_image.Scale(Window.GetWidth(),Window.GetHeight()));
+background.SetZ(-100);
+gear_image = Image("gear.png");
+gear_sprite = Sprite(gear_image);
+gear_sprite.SetZ(10);
+track_image = Image("track.png");
+track = Sprite(track_image);
+fill_image = Image("fill.png");
+fill = Sprite(fill_image.Scale(1,8));
+text_image = Image.Text("ACCENSIONE DEGLI INGRANAGGI",0.91,0.78,0.53,1,"Sans 18");
+text_sprite = Sprite(text_image);
+message_sprite = Sprite();
+progress = 0;
+angle = 0;
+fun layout() {
+ width = Window.GetWidth(); height = Window.GetHeight();
+ gear_sprite.SetX(width/2-120);gear_sprite.SetY(height*0.43-10);
+ track.SetX(width/2-300);track.SetY(height*0.78);
+ fill.SetX(width/2-300);fill.SetY(height*0.78);
+ text_sprite.SetX(width/2-text_image.GetWidth()/2);text_sprite.SetY(height*0.69);
+}
+fun refresh() {
+ angle += 0.025;
+ gear_sprite.SetImage(gear_image.Rotate(angle));
+ layout();
+}
+fun boot_progress(duration,value) {
+ progress=value;
+ if(progress<0.002) progress=0.002;
+ if(progress>1) progress=1;
+ fill.SetImage(fill_image.Scale(600*progress,8));
+}
+fun message(text) {
+ image=Image.Text(text,0.91,0.78,0.53,1,"Sans 14");
+ message_sprite.SetImage(image);
+ message_sprite.SetX(Window.GetWidth()/2-image.GetWidth()/2);
+ message_sprite.SetY(Window.GetHeight()*0.85);
+}
+# Preserve boot-time prompts (fsck/initramfs) without hiding the requested text.
+fun question(prompt,entry) {message(prompt+" "+entry);}
+fun password(prompt,bullets) {message(prompt+" [inserimento password]");}
+Plymouth.SetRefreshFunction(refresh);
+Plymouth.SetBootProgressFunction(boot_progress);
+Plymouth.SetDisplayMessageFunction(message);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetDisplayPasswordFunction(password);
+layout();

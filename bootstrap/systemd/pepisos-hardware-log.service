@@ -1,0 +1,8 @@
+[Unit]
+Description=PepisOs inventario hardware locale
+After=pepisos-dashboard.service NetworkManager.service
+[Service]
+Type=oneshot
+ExecStart=/opt/pepisos/portable-hardware-log.sh
+[Install]
+WantedBy=multi-user.target

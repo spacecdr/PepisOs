@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=PepisOs · La macchina del tempo
+Description=Steampunk brass and copper boot screen
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pepisos
+ScriptFile=/usr/share/plymouth/themes/pepisos/pepisos.script

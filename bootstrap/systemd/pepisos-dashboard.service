@@ -1,0 +1,23 @@
+[Unit]
+Description=PepisOs steampunk framebuffer console
+After=pepisos-controller.service pepisos-display.service pepisos-audio.service
+Wants=pepisos-controller.service pepisos-display.service pepisos-audio.service
+Conflicts=getty@tty1.service
+StartLimitIntervalSec=0
+[Service]
+Type=simple
+ExecStartPre=/opt/pepisos/wait-display.sh
+ExecStartPre=/usr/bin/python3 /opt/pepisos/display_session.py
+ExecStart=/usr/bin/python3 -u /opt/pepisos/dashboard.py
+Restart=always
+RestartSec=2
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=no
+TTYVHangup=no
+TTYVTDisallocate=no
+Environment=PYTHONUNBUFFERED=1
+[Install]
+WantedBy=multi-user.target

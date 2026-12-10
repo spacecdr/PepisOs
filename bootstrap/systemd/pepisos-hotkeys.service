@@ -1,0 +1,10 @@
+[Unit]
+Description=PepisOs global brightness and audio keys
+After=pepisos-controller.service
+Wants=pepisos-controller.service
+[Service]
+ExecStart=/usr/bin/python3 -u /opt/pepisos/hotkeys.py
+Restart=always
+RestartSec=2
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=PepisOs OTA recover
+Before=pepisos-controller.service pepisos-dashboard.service
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=5min
+ExecStart=/usr/bin/python3 /opt/pepisos/ota_worker.py recover
+
+[Install]
+WantedBy=multi-user.target

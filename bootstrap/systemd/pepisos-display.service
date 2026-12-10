@@ -1,0 +1,22 @@
+[Unit]
+Description=PepisOs minimal GPU compositor for HDMI hotplug
+After=seatd.service
+Requires=seatd.service
+Before=pepisos-dashboard.service
+StartLimitIntervalSec=0
+[Service]
+User=pepisos-display
+Group=video
+SupplementaryGroups=render input
+RuntimeDirectory=pepisos-wayland
+RuntimeDirectoryMode=0755
+Environment=XDG_RUNTIME_DIR=/run/pepisos-wayland
+Environment=LIBSEAT_BACKEND=seatd
+Environment=WLR_NO_HARDWARE_CURSORS=1
+Environment=WLR_RENDERER=gles2
+ExecStart=/usr/bin/sway -c /etc/pepisos/sway.conf
+Restart=always
+RestartSec=3
+UMask=0022
+[Install]
+WantedBy=multi-user.target

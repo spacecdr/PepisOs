@@ -1,0 +1,11 @@
+[Unit]
+Description=PepisOs · Console grafica tty1
+Before=pepisos-display.service
+PartOf=pepisos-display.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /opt/pepisos/graphics_vt.py start
+ExecStopPost=/usr/bin/python3 /opt/pepisos/graphics_vt.py stop
+[Install]
+WantedBy=pepisos-display.service

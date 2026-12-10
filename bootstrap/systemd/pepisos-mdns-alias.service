@@ -1,0 +1,15 @@
+[Unit]
+Description=PepisOs nome multicast aggiuntivo pepisos.local
+Requires=avahi-daemon.service
+After=avahi-daemon.service
+PartOf=avahi-daemon.service
+
+[Service]
+ExecStart=/usr/bin/python3 -B /opt/pepisos/mdns_alias.py
+User=pepisos-mdns
+NoNewPrivileges=yes
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=multi-user.target

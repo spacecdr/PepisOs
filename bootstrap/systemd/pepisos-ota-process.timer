@@ -1,0 +1,10 @@
+[Unit]
+Description=PepisOs OTA process
+
+[Timer]
+OnBootSec=55s
+OnUnitInactiveSec=5s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=PepisOs · Installatore locale
+After=pepisos-display.service
+[Service]
+Type=oneshot
+TimeoutStartSec=infinity
+ExecStart=/usr/bin/python3 /opt/pepisos/installer.py window

@@ -1,0 +1,7 @@
+[Unit]
+Description=PepisOs · Copia del sistema su destinazione confermata
+[Service]
+Type=exec
+PrivateMounts=yes
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/pepisos/installer.py copy

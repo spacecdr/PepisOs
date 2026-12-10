@@ -1,0 +1,10 @@
+[Unit]
+Description=PepisOs OTA network
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=1d
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,47 @@
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#101719"
+terminal-font: "DejaVu Sans Regular 18"
+terminal-left: "18%"
+terminal-top: "40%"
+terminal-width: "64%"
+terminal-height: "36%"
++ boot_menu {
+ left = 22%
+ top = 43%
+ width = 56%
+ height = 25%
+ item_font = "DejaVu Sans Regular 22"
+ selected_item_font = "DejaVu Sans Bold 22"
+ item_color = "#a3aa9f"
+ selected_item_color = "#e8c788"
+ item_height = 48
+ item_padding = 8
+ item_spacing = 10
+ icon_width = 0
+ icon_height = 0
+}
++ progress_bar {
+ id = "__timeout__"
+ left = 27%
+ top = 77%
+ width = 46%
+ height = 32
+ font = "DejaVu Sans Regular 18"
+ text = "Avvio della macchina tra %d secondi"
+ fg_color = "#9b613d"
+ bg_color = "#192326"
+ border_color = "#ba9456"
+ text_color = "#f3e7ce"
+}
++ label {
+ left = 15%
+ top = 84%
+ width = 70%
+ height = 30
+ align = "center"
+ text = "Frecce: scegli  ·  Invio: avvia  ·  e: modifica  ·  c: console GRUB"
+ font = "DejaVu Sans Regular 18"
+ color = "#a3aa9f"
+}

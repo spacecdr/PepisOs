@@ -1,0 +1,8 @@
+# Third-party components
+
+- [DietPi](https://github.com/MichaIng/DietPi) and [Debian packages and source](https://sources.debian.org/). The image includes package-specific notices under `/usr/share/doc`.
+- [EmulationStation](https://github.com/RetroPie/EmulationStation) and [RetroArch](https://github.com/libretro/RetroArch). Joypad profiles come from [retroarch-joypad-autoconfig](https://github.com/libretro/retroarch-joypad-autoconfig).
+- Additional [Libretro cores](https://github.com/libretro) include MAME 2000, MAME 2003, FinalBurn Neo, Beetle PSX and PCE Fast, Mupen64Plus-Next, PPSSPP, Stella and DOSBox Pure. Game and BIOS content is supplied by the owner.
+- [GParted Live](https://gparted.org/livecd.php) provides the optional boot menu entry for the live partition editor.
+- [Vosk API](https://github.com/alphacep/vosk-api) and [Italian and English offline models](https://alphacephei.com/vosk/models).
+- [Pirata One](https://fonts.google.com/specimen/Pirata+One) is distributed with the SIL Open Font License in the bootstrap font directory.

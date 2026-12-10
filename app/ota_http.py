@@ -1,0 +1,35 @@
+import subprocess
+import time
+from ota_common import state, snapshot
+
+def wake(unit):
+    subprocess.run(['systemctl','start','--no-block','pepisos-ota-'+unit+'.service'],check=True,timeout=4)
+
+def post(handler,data):
+    action=data.get('action')
+    command=None
+    with state() as s:
+        if action=='mode' and type(data.get('auto')) is bool:
+            s['auto']=data['auto']
+            if not s['auto']:
+                s['deadline']=0
+                if s.get('phase')=='countdown':s['phase']='available'
+            else:command='process'
+        elif action=='check':
+            s['checking']=True
+            command='check'
+        elif action in ('install','defer'):
+            if not s.get('available') or s.get('phase')=='installing':
+                handler.send(409,{'error':'Nessun aggiornamento disponibile per questa operazione.'})
+                return
+            s['deadline']=0
+            if action=='defer':
+                s.update(manual=False,deferred_until=time.time()+86400,phase='deferred')
+            else:
+                s.update(manual=True,deferred_until=0,phase='waiting')
+                command='process'
+        else:
+            handler.send(400,{'error':'Operazione non valida'})
+            return
+    if command:wake(command)
+    handler.send(200,snapshot())

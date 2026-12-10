@@ -1,0 +1,11 @@
+[Unit]
+Description=PepisOs · Terminale locale
+After=pepisos-display.service
+[Service]
+User=dietpi
+SupplementaryGroups=video
+RuntimeDirectory=pepisos-terminal
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/pepisos-terminal
+Environment=GDK_BACKEND=wayland
+ExecStart=/usr/bin/python3 /opt/pepisos/terminal_overlay.py

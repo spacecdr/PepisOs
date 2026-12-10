@@ -1,0 +1,12 @@
+[Unit]
+Description=PepisOs disable automatic display blanking
+After=systemd-vconsole-setup.service
+Before=pepisos-dashboard.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/pepisos/keep-awake.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
