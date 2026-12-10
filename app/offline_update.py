@@ -92,6 +92,8 @@ def update(root,expected):
                 link=inside(root,'etc/systemd/system/'+family+'.wants')/name
                 link.parent.mkdir(parents=True,exist_ok=True)
                 if not link.is_symlink():link.symlink_to('../'+name)
+            from ota_worker import retire_gparted
+            retire_gparted(root)
             os.sync();finish(tx)
         except Exception:
             restore(app,tx)

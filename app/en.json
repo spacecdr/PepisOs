@@ -924,5 +924,17 @@
  "Salva impostazioni": "Save settings",
  "Impostazioni salvaschermo non disponibili": "Screensaver settings are unavailable",
  "Scegli un intervallo da 1 a 240 minuti": "Choose an interval from 1 to 240 minutes",
- "Impostazioni salvaschermo non valide": "Invalid screensaver settings"
+ "Impostazioni salvaschermo non valide": "Invalid screensaver settings",
+ "Riduci e affianca": "Shrink and install alongside",
+ "Spazio per PepisOs (GiB)": "Space for PepisOs (GiB)",
+ "Modalità di installazione": "Installation mode",
+ "Riduce {part} da {old:.1f} a {new:.1f} GiB e crea una partizione da {size} GiB per PepisOs. Conserva i dati e i loader EFI esistenti su {efi}.": "Shrinks {part} from {old:.1f} to {new:.1f} GiB and creates a {size} GiB partition for PepisOs. Keeps existing data and EFI loaders on {efi}.",
+ "Riduzione del filesystem ext4": "Shrinking the ext4 filesystem",
+ "Creazione della nuova partizione PepisOs": "Creating the new PepisOs partition",
+ "Verifica del filesystem esistente": "Checking the existing filesystem",
+ "Servono un disco GPT esterno al sistema avviato, una partizione dati ext4, NTFS o FAT16/32 pulita e una EFI FAT. Tutte le partizioni del disco devono essere smontate. Il limite tiene conto dei dati da copiare e dello spazio da lasciare al sistema esistente.": "Choose a GPT disk other than the boot disk with a clean ext4, NTFS or FAT16/32 data partition and a FAT EFI partition. Unmount every partition on that disk. The range allows for the selected content and working space on the existing filesystem.",
+ "Installa da Debian gli strumenti FAT e NTFS disponibili via Internet?": "Download and install the FAT and NTFS tools from Debian?",
+ "Installa strumenti FAT e NTFS": "Install FAT and NTFS tools",
+ "Installazione strumenti FAT e NTFS": "Installing FAT and NTFS tools",
+ "Riduzione del filesystem": "Shrinking filesystem"
 }

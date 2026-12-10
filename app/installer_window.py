@@ -88,7 +88,8 @@ class InstallerWindow(Gtk.Window):
 
     def scan(self):
         try:
-            self.targets=self.backend.update_choices(self.content) if self.mode=='upgrade' else self.backend.choices(self.content)
+            scan={'upgrade':self.backend.update_choices,'resize':self.backend.resize_choices}.get(self.mode,self.backend.choices)
+            self.targets=scan(self.content)
         except (OSError,ValueError,subprocess.CalledProcessError) as exc:
             self.result('Lettura dei dischi non riuscita. '+str(exc),retry=True)
             return
@@ -105,7 +106,7 @@ class InstallerWindow(Gtk.Window):
         modes=Gtk.Box(spacing=8)
         self.panel.pack_start(modes,False,False,0)
         previous=None
-        for value,text in [('disk','Disco intero'),('part','Singola partizione'),('upgrade','Aggiorna PepisOs')]:
+        for value,text in [('disk','Disco intero'),('part','Singola partizione'),('resize','Riduci e affianca'),('upgrade','Aggiorna PepisOs')]:
             radio=Gtk.RadioButton.new_with_label_from_widget(previous,tr(text))
             previous=radio
             radio.set_active(value==mode)
@@ -120,19 +121,28 @@ class InstallerWindow(Gtk.Window):
             check.connect('toggled',self.change_content,key)
             self.options[key]=check
             options.attach(check,index%2,index//2,1,1)
-        candidates=self.targets if mode=='upgrade' else [p for p in self.targets if bool(p['root'])==(mode=='part')]
+        candidates=self.targets if mode in ('upgrade','resize') else [p for p in self.targets if bool(p['root'])==(mode=='part')]
         hint=('Il disco selezionato verrà cancellato e ripartizionato.'
               if mode=='disk' else
               'Serve una partizione dati e una EFI FAT sullo stesso disco, entrambe smontate. '
               'Verrà formattata la partizione dati scelta.')
+        if mode=='resize':hint=self.backend.RESIZE_HINT
         if mode=='upgrade':hint='Seleziona un’installazione PepisOs da aggiornare conservando i dati.'
         self.panel.pack_start(label(hint,'muted'),False,False,0)
         self.button(self.footer,'Esci',self.destroy)
         self.button(self.footer,'Aggiorna',self.scan)
+        if mode=='resize' and self.backend.resize_packages_missing():
+            self.button(self.footer,'Installa strumenti FAT e NTFS',self.packages)
         proceed=self.button(self.footer,'Riepilogo',self.confirm,end=True)
         proceed.set_sensitive(False)
         if not candidates:
             self.panel.pack_start(label('Nessuna destinazione disponibile in questa modalità.'),False,False,12)
+        if mode=='resize' and candidates:
+            size_box=Gtk.Box(spacing=8)
+            size_box.pack_start(label('Spazio per PepisOs (GiB)'),False,False,0)
+            self.amount=Gtk.SpinButton.new_with_range(1,2,1)
+            size_box.pack_start(self.amount,False,False,0)
+            self.panel.pack_start(size_box,False,False,0)
         devices=Gtk.ListBox()
         devices.set_selection_mode(Gtk.SelectionMode.SINGLE)
         devices.set_activate_on_single_click(False)
@@ -144,6 +154,9 @@ class InstallerWindow(Gtk.Window):
         def selected(_,row):
             if self.page!='select':return
             self.plan=row.plan if row else None
+            if row and mode=='resize':
+                self.amount.set_range(row.plan['minimum'],row.plan['maximum'])
+                self.amount.set_value(row.plan['minimum'])
             proceed.set_sensitive(row is not None)
         devices.connect('row-selected',selected)
         devices.connect('row-activated',lambda *_:self.confirm())
@@ -157,6 +170,18 @@ class InstallerWindow(Gtk.Window):
             devices.select_row(first)
             first.grab_focus()
 
+    def packages(self):
+        import threading
+        self.reset('packages','Installazione strumenti FAT e NTFS')
+        self.show_all()
+        def install():
+            try:self.backend.install_resize_packages()
+            except (OSError,subprocess.CalledProcessError) as exc:
+                GLib.idle_add(self.result,str(exc),True)
+                return
+            GLib.idle_add(self.scan)
+        threading.Thread(target=install,daemon=True).start()
+
     def change_content(self,button,key):
         self.content[key]=button.get_active()
         self.scan()
@@ -165,6 +190,9 @@ class InstallerWindow(Gtk.Window):
 
     def confirm(self):
         if self.plan is None:return
+        if self.mode=='resize':
+            self.amount.update()
+            self.plan=self.backend.resize_selected(self.plan,self.amount.get_value_as_int())
         self.reset('confirm','Riepilogo installazione')
         scroll=Gtk.ScrolledWindow()
         scroll.set_policy(Gtk.PolicyType.NEVER,Gtk.PolicyType.AUTOMATIC)

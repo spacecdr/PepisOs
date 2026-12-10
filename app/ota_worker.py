@@ -161,7 +161,34 @@ def due(s):
     return s.get('manual') or (s.get('auto') and 0<s.get('deadline',0)<=time.time()
                               and s.get('deferred_until',0)<=time.time())
 
+def retire_gparted(root=Path('/')):
+    """Remove only the packaged rescue entry, keeping other GRUB entries intact."""
+    from offline_update import inside
+    hook=inside(root,'etc/grub.d/12_pepisos_gparted')
+    iso=inside(root,'boot/live/gparted.iso')
+    if not hook.exists() and not iso.exists():return
+    cfg=inside(root,'boot/grub/grub.cfg')
+    text=cfg.read_text()
+    marker='/etc/grub.d/12_pepisos_gparted'
+    clean=re.sub(r'^### BEGIN '+re.escape(marker)+r' ###\n.*?^### END '+re.escape(marker)+r' ###\n','',text,flags=re.M|re.S)
+    if 'gparted.iso' in clean or 'pepisos-gparted' in clean:
+        raise ValueError('Configurazione GRUB personalizzata: verificare GParted Live')
+    if clean!=text:
+        if 'menuentry ' not in clean or 'initrd' not in clean:raise ValueError('Menu GRUB incompleto')
+        with tempfile.TemporaryDirectory(dir=cfg.parent) as tmp:
+            candidate=Path(tmp)/'grub.cfg'
+            candidate.write_text(clean)
+            shutil.copymode(cfg,candidate)
+            sp.run(['grub-script-check',candidate],check=True)
+            copy_atomic(candidate,cfg)
+            sync_dir(cfg.parent)
+    hook.unlink(missing_ok=True)
+    iso.unlink(missing_ok=True)
+
+
 def process():
+    if Path('/etc/grub.d/12_pepisos_gparted').exists() or Path('/boot/live/gparted.iso').exists():
+        with locked(GATE,wait=False):retire_gparted()
     s=snapshot()
     if not s.get('available'):return
     if version(s['available'])<=version((APP/'RELEASE').read_text().strip()):
