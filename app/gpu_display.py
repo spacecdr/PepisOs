@@ -82,6 +82,8 @@ class GPUDisplay:
         self.check(self.SDL_RenderCopy(self.renderer,self.scene,None,None),'scene copy')
         rect=Rect(round(cursor[0])-(8 if interactive else 1),round(cursor[1])-1,24,30)
         self.check(self.SDL_RenderCopy(self.renderer,self.hand if interactive else self.pointer,None,c.byref(rect)),'pointer copy')
+        self.finish(screenshot)
+    def finish(self,screenshot=None):
         if screenshot:
             buffer=c.create_string_buffer(self.width*self.height*4)
             self.check(self.SDL_RenderReadPixels(self.renderer,None,RGBA32,buffer,self.width*4),'screenshot')
@@ -94,3 +96,109 @@ class GPUDisplay:
         if self.renderer:self.SDL_DestroyRenderer(self.renderer);self.renderer=None
         if self.window:self.SDL_DestroyWindow(self.window);self.window=None
         if self.initialized:self.SDL_QuitSubSystem(0x20|0x4000);self.initialized=False
+
+# Deriva uses the existing console renderer. Each site of a staggered lattice
+# carries a tapered streak whose direction follows a slowly evolving flow field.
+class DriftField:
+    background=(9,17,18)
+    palette=((55,113,107),(108,170,151),(222,193,137),(183,112,70),(101,58,43))
+    def __init__(self,width=1280,height=720):
+        import math
+        self.width,self.height=width,height
+        step=18
+        self.sites=[(x+(row%2)*step/2,y) for row,y in enumerate(range(-54,height+55,step))
+                    for x in range(-54,width+55,step)]
+        self.phase=int.from_bytes(os.urandom(2),'little')/65536*math.tau
+        self.clock_minute=None
+        self.clock_image=None
+
+    def streaks(self,t):
+        from math import sin,cos
+        t=t*.12+self.phase
+        for x,y in self.sites:
+            u=x/self.height;v=y/self.height
+            a=4.2*u+1.6*v+t
+            b=4.6*v-2*u-t*.71
+            flow=2.3*sin(a+.84*sin(b))+1.85*cos(b+.9*cos(a))+.45*sin(6*u-3*v+t*.48)
+            ca,sa=cos(flow),sin(flow)
+            band=.5+.5*sin(a+.95*cos(b)+.45*sin(flow))
+            length=9+42*band
+            radius=.64+1.25*band
+            hue=(.5+.49*sin(b*.72+1.2*sin(a*.74)+t*.13))*(len(self.palette)-1)
+            i=int(hue);f=hue-i
+            rgb=tuple(int((p+(q-p)*f)*(.38+.62*band)) for p,q in zip(self.palette[i],self.palette[i+1]))
+            yield x,y,ca*length,sa*length,-sa*radius,ca*radius,rgb
+
+    def clock(self,elapsed):
+        import time
+        minute=time.strftime('%H:%M')
+        if minute!=self.clock_minute:
+            from dashboard import font
+            face=font(68,'serif')
+            image=Image.new('RGBA',(230,100))
+            draw=ImageDraw.Draw(image)
+            draw.text((115,53),minute,font=face,anchor='mm',fill=(245,223,174),stroke_width=2,stroke_fill=(25,28,25))
+            self.clock_minute=minute;self.clock_image=image
+        cycle=elapsed%36
+        opacity=max(0,min(1,cycle/4,(29-cycle)/5))
+        opacity=opacity*opacity*(3-2*opacity)
+        positions=((.76,.72),(.13,.21),(.68,.24),(.22,.71))
+        x,y=positions[int(elapsed//36)%len(positions)]
+        return self.clock_image,round((self.width-230)*x),round((self.height-100)*y),round(opacity*242)
+
+    def framebuffer(self,elapsed):
+        # The same field at half resolution keeps the direct fb0 fallback light.
+        im=Image.new('RGB',(self.width//2,self.height//2),self.background);d=ImageDraw.Draw(im)
+        for x,y,dx,dy,nx,ny,col in self.streaks(elapsed):
+            for i in range(3):
+                f=(i+1)/3
+                shade=tuple(int(bg+(ch-bg)*f) for bg,ch in zip(self.background,col))
+                d.line(((x+dx*i/3)/2,(y+dy*i/3)/2,(x+dx*f)/2,(y+dy*f)/2),fill=shade,width=1+int(i==2))
+        im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
+        clock,x,y,alpha=self.clock(elapsed)
+        if alpha:im.paste(clock,(x,y),clock.getchannel('A').point(lambda a:a*alpha//255))
+        return im
+
+class DriftRenderer:
+    """One indexed SDL geometry batch per frame, plus a cached clock texture."""
+    def __init__(self,display,field):
+        import struct
+        self.field=field;self.display=display;self.minute=None
+        self.vertex=struct.Struct('=ff4Bff')
+        n=len(field.sites);self.buffer=c.create_string_buffer(n*4*self.vertex.size)
+        self.indices=(c.c_int*(6*n))(*(j*4+k for j in range(n) for k in (0,1,2,2,1,3)))
+        lib=display.sdl
+        lib.SDL_RenderGeometryRaw.argtypes=[c.c_void_p,c.c_void_p,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_int,c.c_void_p,c.c_int,c.c_int]
+        lib.SDL_SetRenderDrawBlendMode.argtypes=[c.c_void_p,c.c_int]
+        lib.SDL_SetTextureAlphaMod.argtypes=[c.c_void_p,c.c_uint8]
+        self.texture=display.SDL_CreateTexture(display.renderer,RGBA32,0,230,100)
+        if not self.texture:raise RuntimeError(display.error('clock texture'))
+        display.SDL_SetTextureBlendMode(self.texture,1)
+
+    def present(self,elapsed,screenshot=None):
+        d=self.display;lib=d.sdl
+        while d.SDL_PollEvent(c.byref(d.events)):pass
+        d.SDL_SetRenderDrawColor(d.renderer,*self.field.background,255);d.SDL_RenderClear(d.renderer)
+        lib.SDL_SetRenderDrawBlendMode(d.renderer,1)
+        stride=self.vertex.size;offset=0
+        for x,y,dx,dy,nx,ny,col in self.field.streaks(elapsed):
+            for px,py,alpha in ((x+nx*.3,y+ny*.3,0),(x-nx*.3,y-ny*.3,0),
+                                (x+dx+nx,y+dy+ny,245),(x+dx-nx,y+dy-ny,245)):
+                self.vertex.pack_into(self.buffer,offset,px,py,*col,alpha,0.,0.)
+                offset+=stride
+        address=c.addressof(self.buffer)
+        d.check(lib.SDL_RenderGeometryRaw(d.renderer,None,address,stride,address+8,stride,None,0,
+                                          offset//stride,self.indices,len(self.indices),4),'drift geometry')
+        clock,x,y,alpha=self.field.clock(elapsed)
+        if alpha:
+            if self.minute!=self.field.clock_minute:
+                d.check(d.SDL_UpdateTexture(self.texture,None,c.c_char_p(clock.tobytes()),230*4),'clock pixels')
+                self.minute=self.field.clock_minute
+            lib.SDL_SetTextureAlphaMod(self.texture,alpha)
+            rect=Rect(x,y,230,100)
+            d.check(d.SDL_RenderCopy(d.renderer,self.texture,None,c.byref(rect)),'clock')
+        d.finish(screenshot)
+        d.SDL_SetRenderDrawColor(d.renderer,16,23,25,255)
+
+    def close(self):
+        self.display.SDL_DestroyTexture(self.texture)

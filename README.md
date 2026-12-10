@@ -18,6 +18,10 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
+## Salvaschermo Deriva
+
+Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde petrolio accompagnano un orologio che appare e scompare in dissolvenza. In **Telegrafo → Sistema → Salvaschermo Deriva** puoi disattivarlo o scegliere l’intervallo. Giochi, IPTV e browser mantengono lo schermo durante l’uso. L’animazione riprende il linguaggio visivo di [LinuxDrift](https://github.com/spacecdr/LinuxDrift).
+
 ## Dal telefono
 
 **Il Telegrafo** è il pannello web per reti, Bluetooth, ROM, playlist, lingua e aggiornamenti. Il **telecomando** ha frecce, cambio canale, preferiti, volume e uscita da IPTV. Entrambi funzionano dal browser sulla stessa rete.

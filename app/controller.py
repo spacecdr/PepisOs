@@ -263,6 +263,17 @@ mic_suspended=pathlib.Path('/run/pepisos-browser.json').exists() or pathlib.Path
 settings={'volume':45,'muted':False,'mic_enabled':True}
 try:settings.update(json.loads(read(DATA/'settings.json','{}')))
 except Exception:pass
+def screensaver_options(value):
+    if not isinstance(value,dict) or type(value.get('enabled')) is not bool:
+        raise ValueError('Impostazioni salvaschermo non valide')
+    minutes=value.get('minutes')
+    if type(minutes) is not int or not 1<=minutes<=240:
+        raise ValueError('Scegli un intervallo da 1 a 240 minuti')
+    return {'enabled':value['enabled'],'minutes':minutes}
+
+try:saver=screensaver_options(settings.get('screensaver'))
+except ValueError:saver={'enabled':True,'minutes':5}
+update(screensaver=saver)
 control_lock=threading.Lock(); mixer=None
 
 def audio_control():
@@ -462,6 +473,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if browser_http.get(self,path):return
         if cast_http.get(self,path):return
         if path=='/api/voice':return self.send(200,voice.snapshot())
+        if path=='/api/screensaver':return self.send(200,state['screensaver'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
         if path=='/api/ota':return self.send(200,ota_common.snapshot())
@@ -501,6 +513,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 except ValueError as err:return self.send(400,{'error':str(err)})
             if browser_http.post(self,path,data):return
             if cast_http.post(self,path,data):return
+            if path=='/api/screensaver':
+                try:options=screensaver_options(data)
+                except ValueError as error:return self.send(400,{'error':str(error)})
+                with control_lock:
+                    atomic(DATA/'settings.json',json.dumps({**settings,'screensaver':options}))
+                    settings['screensaver']=options
+                    update(screensaver=options)
+                return self.send(200,options)
             if path=='/api/touchpad':
                 with control_lock:
                     settings['touchpad']=touchpad.apply(data);atomic(DATA/'settings.json',json.dumps(settings));update(touchpad=settings['touchpad'])

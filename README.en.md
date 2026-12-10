@@ -16,6 +16,10 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive.
 
+## Drift screensaver
+
+After five minutes on the idle home console, copper, brass and patinated-green streaks drift across the screen while the clock fades in and out. Under **System → Drift screensaver**, enable or disable it and choose a delay from 1 to 240 minutes. Games, IPTV and the browser keep control of the display.
+
 ## Components and source
 
 The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation, Vosk and GParted Live. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).

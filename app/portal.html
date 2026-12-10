@@ -22,6 +22,12 @@
 <p>Azzerando il profilo elimini dal PepisOs cookie, accessi salvati, cronologia, preferiti ed estensioni di Chrome. Se è aperto, Chrome verrà chiuso.</p>
 <button type="button" id="chrome-reset">Azzera profilo Chrome</button>
 <p id="chrome-reset-status" role="status"></p></section>
+<section class="plate wide" data-panel="sistema"><h2>Salvaschermo Deriva</h2>
+<form id="drift-form"><fieldset style="border:0;padding:0;margin:0" disabled>
+<label class="touchpad-option"><input id="drift-enabled" type="checkbox"> Attiva Deriva sulla console inattiva</label>
+<label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
+<button type="submit">Salva impostazioni</button></fieldset></form>
+<p class="note" role="status" id="drift-status"></p></section>
 <section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
 <div id="settings-tabs" class="tabs" role="tablist" aria-label="Impostazioni PepisOs"></div>
 <section class="plate wide" data-panel="audio"><h2>Audio e Bluetooth</h2><p class="lead" id="output-label">Uscita audio in aggiornamento…</p><p class="note">Uscita automatica: cuffie Bluetooth collegate → TV/monitor HDMI → altoparlanti PepisOs. Tutti i giochi e IPTV seguono questa uscita.</p><label for="av-volume">Volume dell’uscita attuale</label><input type="range" id="av-volume" min="0" max="100" step="5"><button id="av-mute">Audio / muto</button><p id="display-label" class="note"></p><p class="note">Collegando HDMI, video e audio passano al display esterno. Scollegandolo torna lo schermo interno. Le cuffie collegate mantengono la precedenza per l’audio.</p><hr><h3>Cuffie e dispositivi Bluetooth</h3><p class="note">Metti le cuffie in modalità abbinamento, cerca i dispositivi e premi Abbina. Le associazioni riuscite vengono ricordate.</p><button id="bt-scan">Cerca dispositivi</button><button id="bt-cancel" hidden>Annulla operazione</button><p id="bt-message" role="status"></p><div id="bt-prompt" hidden></div><div id="bt-devices"></div></section>
@@ -247,6 +253,24 @@ by('cast-connect').onclick=caught(()=>command('cast',{action:'android',address:b
 async function pollCast(){try{const s=await read('/api/cast');by('cast-status').textContent=(s.active?'Ricezione '+({airplay:'AirPlay',dlna:'DLNA',android:'Android'}[s.mode]||'in avvio'):'Ricezione non attiva')+(s.message?' · '+s.message:'');by('cast-pair').disabled=s.pairing;by('cast-connect').disabled=!s.active}catch(e){by('cast-status').textContent='Servizio in aggiornamento…'}}
 pollCast();setInterval(()=>{if(active==='cast')pollCast()},2000);
 
+
+const driftForm=by('drift-form'), driftFields=driftForm.querySelector('fieldset');
+async function loadDrift(){
+ try{
+  const s=await read('/api/screensaver');
+  by('drift-enabled').checked=s.enabled;by('drift-minutes').value=s.minutes;
+  driftFields.disabled=false;
+ }catch(e){by('drift-status').textContent='Impostazioni salvaschermo non disponibili'}
+}
+driftForm.onsubmit=async e=>{
+ e.preventDefault();const settings={enabled:by('drift-enabled').checked,minutes:by('drift-minutes').valueAsNumber};
+ driftFields.disabled=true;
+ try{await command('screensaver',settings);by('drift-status').textContent='Impostazioni salvate e applicate'}
+ catch(err){by('drift-status').textContent=err.message}
+ finally{driftFields.disabled=false}
+};
+loadDrift();
+window.addEventListener('pepisos:tab',e=>{if(e.detail==='sistema'&&!driftFields.disabled)loadDrift()});
 
 let touchpadSaving=false;
 async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}

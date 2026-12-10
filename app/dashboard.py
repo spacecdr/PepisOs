@@ -72,6 +72,13 @@ class Dashboard:
     def __init__(self,framebuffer=True):
         self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
         self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(994,32,1048,83)),('installer',(1058,32,1112,83)),('cast',(1122,32,1176,83)),('power',(1186,32,1240,83))]
+        self.last_activity=time.monotonic()
+        self.drift=None
+        self.drift_renderer=None
+        self.drift_started=0
+        self.wake_keys=set()
+        self.wake_contacts=set()
+        self.saver_options=None
         self.screens={}
         self.ignored_inputs={}
         self.keyboard_navigation=False
@@ -103,7 +110,7 @@ class Dashboard:
     def scene_worker(self):
         view=copy.copy(self);sequence=0
         while self.running:
-            if self.scene_paused:time.sleep(.05);continue
+            if self.scene_paused or self.drift is not None:time.sleep(.05);continue
             started=time.perf_counter()
             try:
                 for key in ('s','focus','modal','modal_focus','osd','keyboard_navigation'):setattr(view,key,getattr(self,key))
@@ -157,7 +164,70 @@ class Dashboard:
                 self.devices[path]=dev;print('Input:',dev.name,path,flush=True)
             except OSError:
                 if dev:dev.close()
+    def wake_console(self):
+        self.last_activity=time.monotonic()
+        if self.drift is not None:
+            if self.drift_renderer:self.drift_renderer.close()
+            self.drift_renderer=None
+            self.drift=None
+            self.scene_event.set()
+
+    def console_input(self,dev,ev):
+        # Consume the wake gesture through release, including a touch device's
+        # multi-event tap. A held Enter must not launch the focused application.
+        key=(dev.path,ev.code)
+        if ev.type==E.EV_KEY and key in self.wake_keys:
+            if ev.value==0:self.wake_keys.discard(key)
+            self.last_activity=time.monotonic()
+            return
+        if dev.path in self.wake_contacts:
+            if ev.type==E.EV_KEY and ev.code in (E.BTN_TOUCH,E.BTN_TOOL_FINGER) and not ev.value:
+                self.wake_contacts.discard(dev.path)
+            elif ev.type==E.EV_ABS and ev.code==E.ABS_MT_TRACKING_ID and ev.value<0:
+                self.wake_contacts.discard(dev.path)
+            return
+        touch_start=ev.type==E.EV_ABS and ev.code==E.ABS_MT_TRACKING_ID and ev.value>=0
+        motion=ev.type==E.EV_REL and ev.value!=0
+        activity=motion or touch_start or (ev.type==E.EV_KEY and ev.value in (1,2))
+        if self.drift is not None:
+            if activity:
+                if touch_start or (ev.type==E.EV_KEY and ev.code in (E.BTN_TOUCH,E.BTN_TOOL_FINGER)):
+                    self.wake_contacts.add(dev.path)
+                elif ev.type==E.EV_KEY:self.wake_keys.add(key)
+                self.wake_console()
+            return
+        if activity or (ev.type==E.EV_ABS and (self.touch.get(dev.path,{}).get('touch') or
+                                                getattr(self.screens.get(dev.path),'active',False))):
+            self.last_activity=time.monotonic()
+        self.event(dev,ev)
+
+    def update_drift(self,now):
+        cfg=self.s.get('screensaver')
+        if cfg!=self.saver_options:
+            self.saver_options=cfg
+            self.wake_console()
+            return
+        if not cfg or not cfg['enabled'] or self.modal or terminal_open():
+            self.wake_console()
+            return
+        if now-self.last_activity < cfg['minutes']*60:return
+        # Foreground VT and app markers also cover launches outside the home UI.
+        if now>=getattr(self,'next_foreground_check',0):
+            self.next_foreground_check=now+.25
+            from voice import context
+            try:on_console=pathlib.Path('/sys/class/tty/tty0/active').read_text().strip()=='tty1'
+            except OSError:on_console=False
+            if not on_console or context()!='home':
+                self.wake_console()
+                return
+        if self.drift is None:
+            from gpu_display import DriftField,DriftRenderer
+            self.drift=DriftField(W,H)
+            self.drift_started=now
+            if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
+
     def activate(self,name):
+        self.wake_console()
         try:
             with ota_common.locked(ota_common.GATE,exclusive=False,wait=False):
                 return self.activate_ready(name)
@@ -193,6 +263,7 @@ class Dashboard:
                 if self.scene_thread:
                     from gpu_display import GPUDisplay
                     self.gpu=GPUDisplay(self.width,self.height)
+            self.wake_console();self.wake_keys.clear();self.wake_contacts.clear()
             self.scene_paused=False;self.scene_event.set()
             self.input_devices();self.notify('PepisOs','Bentornato alla console')
     def release_inputs(self):
@@ -509,13 +580,21 @@ class Dashboard:
                                 clock=time.monotonic() if self.input_clocks.get(dev.path)=='mono' else time.time()
                                 delay=(clock-ev.timestamp())*1000
                                 if 0<=delay<10000:self.input_delays.append(delay)
-                            if not terminal_open():self.event(dev,ev)
+                            if not terminal_open():self.console_input(dev,ev)
                             if ev.type==E.EV_KEY and ev.value==1:self.scene_event.set()
                     except OSError:
                         self.devices.pop(dev.path,None)
                         try:dev.close()
                         except OSError:pass
-                if self.gpu:
+                now=time.monotonic()
+                self.update_drift(now)
+                if self.drift_renderer:
+                    request=pathlib.Path('/run/pepisos-screenshot.request')
+                    shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
+                    self.drift_renderer.present(now-self.drift_started,shot)
+                    if shot:request.unlink(missing_ok=True)
+                    time.sleep(max(0,1/30-(time.monotonic()-now)))
+                elif self.gpu:
                     frame=self.pending_frame
                     if frame:
                         if frame[0]!=sequence or not self.gpu.loaded:self.gpu.upload(frame[1]);sequence=frame[0]
@@ -524,7 +603,7 @@ class Dashboard:
                         if screenshot:pathlib.Path('/run/pepisos-screenshot.request').unlink(missing_ok=True)
                     else:time.sleep(.005)
                 else:
-                    im=self.render()
+                    im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
                     if self.framebuffer:
                         if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
                         raw=im.tobytes('raw','BGRX')
@@ -536,7 +615,7 @@ class Dashboard:
                             try:fcntl.ioctl(self.fd,0x4606,self.fbinfo)
                             except OSError as e:print('Framebuffer refresh:',e,flush=True)
                             self.refresh_pending=False
-                    time.sleep(.005)
+                    time.sleep(max(.005,1/18-(time.monotonic()-now)) if self.drift else .005)
                 stamp=time.perf_counter();frames+=1
                 if last_present:self.frame_times.append((stamp-last_present)*1000)
                 last_present=stamp
@@ -544,7 +623,7 @@ class Dashboard:
                     def percentile(values,p):
                         rows=sorted(values)
                         return round(rows[min(len(rows)-1,int((len(rows)-1)*p))],2) if rows else None
-                    report={'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
+                    report={'screensaver':self.drift is not None,'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
                     pathlib.Path('/run/pepisos-ui.json').write_text(json.dumps(report))
                     stats={'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
                     pathlib.Path('/run/pepisos-render.json').write_text(json.dumps(stats));last_report=now
@@ -553,6 +632,7 @@ class Dashboard:
             self.running=False;self.scene_event.set()
             if self.scene_thread:self.scene_thread.join(timeout=1)
             self.release_inputs()
+            if self.drift_renderer:self.drift_renderer.close()
             if self.gpu:self.gpu.close()
             if self.framebuffer:tty_mode(self.tty,0);self.fb.close();os.close(self.fd);os.close(self.tty)
 if __name__=='__main__':

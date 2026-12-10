@@ -418,7 +418,7 @@
  "Impostazione salvata.": "Setting saved.",
  "Impostazioni PepisOs": "PepisOs Settings",
  "Impostazioni RetroArch": "RetroArch Settings",
- "Impostazioni salvate e applicate": "Save and apply Settings",
+ "Impostazioni salvate e applicate": "Settings saved and applied",
  "Impostazioni touchpad non disponibili": "Touchpad settings not available",
  "Impostazioni touchpad non valide": "invalid touchpad settings",
  "In aggiornamento": "In update",
@@ -917,5 +917,12 @@
  "ATTESA": "WAITING",
  "GIÀ AGGIORNATO": "UP TO DATE",
  "Accedi": "Connect",
- "Gioca": "Play"
+ "Gioca": "Play",
+ "Salvaschermo Deriva": "Drift screensaver",
+ "Attiva Deriva sulla console inattiva": "Enable Drift when the console is idle",
+ "Minuti di inattività": "Idle time in minutes",
+ "Salva impostazioni": "Save settings",
+ "Impostazioni salvaschermo non disponibili": "Screensaver settings are unavailable",
+ "Scegli un intervallo da 1 a 240 minuti": "Choose an interval from 1 to 240 minutes",
+ "Impostazioni salvaschermo non valide": "Invalid screensaver settings"
 }
