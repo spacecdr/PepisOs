@@ -1,0 +1,21 @@
+# PepisOs
+
+[Italiano](README.md) · [Project gallery](https://spacecdr.github.io/PepisOs/)
+
+PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
+
+## Download and start
+
+Download the compressed disk image and its checksum from [Releases](https://github.com/spacecdr/PepisOs/releases). Verify with `sha256sum -c SHA256SUMS`, then decompress the image with `zstd -d`. Write the resulting **whole-disk image** to a USB drive of at least 8 GiB using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+
+Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
+
+## Language, microphone and updates
+
+The first browser to open a PepisOs page supplies its preferred language. The system currently supports Italian and English. Choose **Sistema → Lingua** or **System → Language** to override it for the appliance. The microphone meter works independently of voice recognition. Spoken commands are processed locally.
+
+The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive.
+
+## Components and source
+
+The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation, Vosk and GParted Live. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PepisOs · La macchina del tempo</title>
+  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scopri PepisOs e guarda le schermate della versione 2.4.">
+  <meta property="og:title" content="PepisOs · La macchina del tempo">
+  <meta property="og:description" content="Giochi offline, IPTV e browser su un PC avviato da USB. Il telefono diventa il telecomando.">
+  <meta property="og:image" content="https://spacecdr.github.io/PepisOs/images/officina.jpg">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header><nav aria-label="Navigazione principale"><a class="wordmark" href="#contenuto">PepisOs</a><div><a href="#console">Console</a><a href="#telefono">Dal telefono</a><a href="#avvio">Primo avvio</a><a href="https://github.com/spacecdr/PepisOs">GitHub ↗</a></div></nav></header>
+<main id="contenuto">
+  <img class="cover" src="images/officina.jpg" width="1600" height="571" fetchpriority="high" alt="Illustrazione dell’officina di PepisOs con targa in ottone, leva arcade e manometro">
+  <section class="intro">
+    <div><h1>La macchina del tempo</h1><p>Un PC, una chiavetta USB e il televisore di casa. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
+    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/latest">Scarica PepisOs <span aria-hidden="true">↓</span></a><small>Ver. 2.4 · x86-64 UEFI · 1,97 GB</small></div>
+  </section>
+  <section class="console" id="console">
+    <div class="copy"><h2>La console di bordo</h2><dl>
+      <dt>Retrogaming</dt><dd>Apri EmulationStation, scegli una ROM e gioca anche offline con RetroArch. Usa la tastiera o un joypad USB o Bluetooth compatibile.</dd>
+      <dt>IPTV</dt><dd>Importa la tua M3U, scegli i bouquet e apri un canale a schermo intero. Premi Invio o Esc per richiamare la lista, F4 per tornare alla console.</dd>
+      <dt>Browser</dt><dd>Chromium conserva accessi e cookie. Quando chiudi l’ultima finestra ritrovi i giochi, i canali e gli strumenti di bordo.</dd>
+    </dl></div>
+    <figure><a href="images/console.png"><img src="images/console.png" width="1280" height="800" alt="La console mostra retrogaming, IPTV e browser a sinistra e gli strumenti a destra"></a><figcaption>La ver. 2.4 avviata da USB virtuale. Sotto Rete trovi CPU, traffico in entrata e uscita e livello del microfono.</figcaption></figure>
+  </section>
+  <section id="telefono"><h2>Dal telefono</h2><p class="lead">Apri il Telegrafo per configurare il computer. Durante la visione passa al telecomando per cambiare canale, segnare un preferito o regolare il volume.</p>
+    <div class="gallery">
+      <figure><a href="images/telegrafo.png"><img loading="lazy" src="images/telegrafo.png" width="1120" height="1200" alt="Nel Telegrafo, la linguetta IPTV consente di scegliere Cinema e Documentari tra i bouquet dimostrativi"></a><figcaption><strong>Il Telegrafo</strong> · Reti, ROM, Bluetooth, voce e impostazioni IPTV. Qui la selezione dei bouquet di una playlist dimostrativa.</figcaption></figure>
+      <figure><a href="images/telecomando.png"><img loading="lazy" src="images/telecomando.png" width="405" height="1010" alt="I tasti grandi del telecomando IPTV nel browser di un telefono"></a><figcaption><strong>Telecomando IPTV</strong> · Frecce e tasto centrale per navigare dal divano.</figcaption></figure>
+    </div>
+  </section>
+  <section class="details"><div><h3>Voce e audio</h3><p>Vosk riconosce i comandi sul dispositivo, in italiano o in inglese. Anche a voce spenta puoi vedere il livello del microfono. L’audio segue le cuffie Bluetooth, l’HDMI o gli altoparlanti disponibili.</p></div>
+    <div><h3>Aggiornamenti firmati</h3><p>Il Telegrafo segnala le nuove release. Puoi installarle a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
+    <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. GRUB offre PepisOs e GParted Live in RAM. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser e reti Wi-Fi su un’altra unità.</p></div>
+  </section>
+  <section id="avvio"><h2>Primo avvio da USB</h2><ol>
+    <li><strong>Scarica e verifica.</strong> Trovi l’immagine compressa e il checksum nella release. Dopo la decompressione servono 8 GiB. Una chiavetta da 16 GB offre spazio sufficiente.</li>
+    <li><strong>Scrivi e avvia.</strong> Scrivi la <code>.img</code> sull’intera unità USB. L’operazione cancella il suo contenuto. Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
+    <li><strong>Collega la rete.</strong> Usa Ethernet o scegli il Wi-Fi dalla console. In modalità configurazione, collegati a <code>PepisOs-Setup</code> e apri <code>http://10.42.0.1/</code>.</li>
+  </ol><p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>
+  <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/latest">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
+</main>
+<footer><span>Officina PepisOs</span><div><a href="https://github.com/spacecdr/PepisOs/blob/main/README.en.md" lang="en">English guide</a><a href="https://github.com/spacecdr/PepisOs/blob/main/THIRD-PARTY.md">Componenti e licenze</a></div></footer>
+</body></html>

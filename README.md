@@ -1,19 +1,50 @@
-# PepisOs
+![Illustrazione dell’officina di PepisOs, con targa in ottone, joystick e manometro](docs/images/officina.jpg)
 
-PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
+# PepisOs · La macchina del tempo
 
-## Download and start
+PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare con te su USB. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
 
-Download the compressed disk image and its checksum from [Releases](https://github.com/spacecdr/PepisOs/releases). Verify with `sha256sum -c SHA256SUMS`, then decompress the image with `zstd -d`. Write the resulting **whole-disk image** to a USB drive of at least 8 GiB using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+**[Scarica PepisOs](https://github.com/spacecdr/PepisOs/releases/latest)** · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
 
-Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
+![Console di bordo di PepisOs con i tre lanciatori, i quadranti e gli strumenti di rete](docs/images/console.png)
 
-## Language, microphone and updates
+## Sullo schermo
 
-The first browser to open a PepisOs page supplies its preferred language. The system currently supports Italian and English. Choose **Sistema → Lingua** or **System → Language** to override it for the appliance. The microphone meter works independently of voice recognition. Spoken commands are processed locally.
+| | Cosa puoi fare |
+| --- | --- |
+| **Retrogaming** | Sfoglia giochi, recenti e preferiti in EmulationStation e gioca offline con RetroArch. Usa tastiera o joypad compatibili USB e Bluetooth. Nei giochi arcade premi **2** per la monetina, **1** per Start ed **Esc** per uscire. Carica le tue ROM dal pannello web. |
+| **IPTV** | Importa una playlist M3U da file o indirizzo web e scegli i bouquet da mostrare. Sul televisore hai canali e preferiti, riproduzione a schermo intero e menu in sovrimpressione. **Invio** o **Esc** richiama la lista durante la visione. **F4** torna alla console. |
+| **Browser** | Chromium si apre con i suoi controlli nativi. Il profilo conserva accessi e cookie. Chiudi l’ultima finestra per tornare alla schermata principale. |
+| **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
+| **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive.
+## Dal telefono
 
-## Components and source
+**Il Telegrafo** è il pannello web per reti, Bluetooth, ROM, playlist, lingua e aggiornamenti. Il **telecomando** ha frecce, cambio canale, preferiti, volume e uscita da IPTV. Entrambi funzionano dal browser sulla stessa rete.
 
-The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation, Vosk and GParted Live. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).
+| Il Telegrafo su computer | Il telecomando su telefono |
+| --- | --- |
+| [![Il pannello IPTV mostra i bouquet di esempio con le caselle di selezione](docs/images/telegrafo.png)](docs/images/telegrafo.png) | [<img src="docs/images/telecomando.png" width="215" alt="Telecomando mobile con frecce, tasti canale, volume e uscita">](docs/images/telecomando.png) |
+
+*Schermate della ver. 2.4 avviata in macchina virtuale. I bouquet sono dimostrativi. La copertina è un’illustrazione.*
+
+## Primo avvio
+
+1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI** e il file **SHA256SUMS**. La ver. 2.4 pesa circa **1,97 GB** compressa e occupa **8 GiB** dopo la decompressione. Una chiavetta commerciale da **16 GB** offre spazio sufficiente. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
+2. **Scrivi l’immagine.** Su Linux puoi verificare il download con `sha256sum -c SHA256SUMS`. Decomprimi il file con `zstd -d` seguito dal nome del file e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
+3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
+4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
+
+Sulla stessa LAN apri **`http://pepisos.local/telegrafo`** per il pannello o **`http://telecomando.local/telecomando`** per il telecomando. Se il dispositivo non risolve i nomi locali, usa l’IP mostrato nella console. Il pannello è accessibile senza login a chi può raggiungerlo sulla rete.
+
+## Lingua, aggiornamenti e installazione
+
+Il primo browser suggerisce la lingua del sistema. Puoi cambiarla per l’intero dispositivo da **Telegrafo → Sistema → Lingua**.
+
+PepisOs controlla le release firmate quando si collega alla rete. L’installazione è manuale per impostazione iniziale. Se abiliti gli aggiornamenti automatici, PepisOs attende che la console sia libera e mostra un **conto alla rovescia di 60 secondi**. Puoi installare subito o rimandare di 24 ore. Gli aggiornamenti applicativi conservano librerie e impostazioni.
+
+L’installatore grafico e il comando `pepisos-installa` permettono di copiare il sistema con il bootloader su un altro disco o su una partizione idonea. Puoi scegliere separatamente ROM, IPTV, profilo browser e reti Wi-Fi. Per un’installazione PepisOs già presente è disponibile l’aggiornamento.
+
+## Sotto la scocca
+
+DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e SDL la grafica, PulseAudio le uscite audio. L’immagine include anche GParted Live avviabile in RAM dal menu di boot. [Codice delle applicazioni](app/) · [Configurazione del sistema](bootstrap/) · [Componenti e licenze](THIRD-PARTY.md)
