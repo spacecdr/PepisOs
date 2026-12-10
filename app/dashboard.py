@@ -418,9 +418,8 @@ class Dashboard:
         txt(d,(851,72),time.strftime('%d . %m . %Y'),13,'dim')
         d.line((40,116,1240,116),fill=C['brass'],width=2)
         # Three destinations, all reachable with mouse and keyboard.
-        for name,x,title,tag in [('retro',40,'RETROGAMING',''),('iptv',356,'IPTV','STREAMING'),('browser',672,'CHROME','ESPLORA IL WEB')]:
+        for name,x,title in [('retro',40,'RETROGAMING'),('iptv',356,'IPTV'),('browser',672,'CHROME')]:
             panel(d,(x,145,x+304,408),self.actions[self.focus][0]==name and not self.modal)
-            d.line((x+23,355,x+279,355),fill='#4e4c3b')
             d.rounded_rectangle((x+18,208,x+143,278),11,fill='#101c1d',outline='#66573e',width=2)
             gear(d,x+266,194,23)
             txt(d,(x+22,168),{'retro':'01 / ARCADE','iptv':'02 / VISIONE','browser':'03 / ESPLORATORE'}[name],12,'brass','mono')
@@ -433,7 +432,8 @@ class Dashboard:
             else:
                 d.ellipse((x+36,207,x+106,277),outline=C['gold'],width=3);d.ellipse((x+58,207,x+84,277),outline=C['brass'],width=2);d.line((x+36,242,x+106,242),fill=C['brass'],width=2)
             txt(d,(x+22,278),title,68,'gold','serif',260)
-            if tag:txt(d,(x+22,365),tag,13,'green' if name=='retro' or s.get('internet') else 'gold','bold',208)
+            if name=='iptv' and not s.get('internet'):
+                txt(d,(x+22,365),'Internet assente',13,'gold','bold',208)
         for name,box in self.actions:
             if name not in HEADER_HELP:continue
             x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
@@ -479,8 +479,17 @@ class Dashboard:
                 cx,cy=(box[0]+box[2])//2,(box[1]+box[3])//2
                 d.line((cx-7,cy,cx+7,cy),fill=C['gold'],width=3)
                 if name.endswith('up'):d.line((cx,cy-7,cx,cy+7),fill=C['gold'],width=3)
-        charging=s.get('battery_status')=='Charging';full=s.get('battery_status')=='Full'
-        txt(d,(696,608),'IN RICARICA' if charging else 'CARICA COMPLETA' if full else 'ALIMENTATO' if s.get('ac_online') else 'A BATTERIA' if s.get('battery') is not None else 'NON RILEVATA',12,'green' if charging or full else 'gold','bold')
+        charging=s.get('battery_status')=='Charging'
+        if s.get('battery_status')=='Full':
+            # Brass battery shell, four lit cells and a check for completed charging.
+            d.rounded_rectangle((785,613,842,636),5,fill=C['dark'],outline=C['brass'],width=2)
+            d.rounded_rectangle((843,619,847,630),2,fill=C['brass'])
+            for x in (790,803,816,829):
+                d.rounded_rectangle((x,618,x+8,631),2,fill=C['green'])
+            d.line([(855,625),(860,630),(870,617)],fill=C['green'],width=3)
+        else:
+            status='IN RICARICA' if charging else 'ALIMENTATO' if s.get('ac_online') else 'A BATTERIA' if s.get('battery') is not None else 'NON RILEVATA'
+            txt(d,(696,608),status,12,'green' if charging else 'gold','bold')
         mins=s.get('battery_minutes');watts=s.get('battery_watts',0)
         detail=(('FINE ' if charging else 'AUT. ')+f'~{mins//60}h {mins%60:02d}m' if mins is not None else 'AUTONOMIA: IN CALCOLO' if s.get('battery_status')=='Discharging' else '')
         if watts and mins is not None:detail+=' · '+str(watts)+' W'
