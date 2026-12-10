@@ -53,15 +53,40 @@ def gear(d,x,y,r,angle=0):
     d.polygon(points,fill=C['dark'],outline=C['copper'])
     d.ellipse((x-r*.6,y-r*.6,x+r*.6,y+r*.6),outline=C['brass'],width=2)
     d.ellipse((x-5,y-5,x+5,y+5),fill=C['copper'])
+def bezel(d,box,selected=False):
+    x,y,r,b=box
+    d.rounded_rectangle(box,9,fill='#49372a',outline=C['gold' if selected else 'copper'],width=2)
+    d.rounded_rectangle((x+3,y+3,r-3,b-3),7,fill='#233330',outline='#a38c60' if selected else '#6f6045')
+    d.line((x+9,y+5,r-9,y+5),fill='#b29665' if selected else '#6c6953')
+    d.line((x+8,b-5,r-8,b-5),fill='#0a1112',width=2)
+
 def gauge(d,cx,cy,r,value,label,color='gold'):
-    d.ellipse((cx-r-5,cy-r-5,cx+r+5,cy+r+5),fill=C['dark'],outline=C['copper'],width=3)
-    for n in range(21):
-        a=math.radians(145+n*12.5);inner=r-12 if n%5==0 else r-7
-        d.line((cx+math.cos(a)*inner,cy+math.sin(a)*inner,cx+math.cos(a)*r,cy+math.sin(a)*r),fill=C['brass'],width=2)
-    v=max(0,min(100,value or 0));a=math.radians(145+v*2.5)
-    d.line((cx,cy,cx+math.cos(a)*(r-15),cy+math.sin(a)*(r-15)),fill=C.get(color,color),width=3)
-    d.ellipse((cx-5,cy-5,cx+5,cy+5),fill=C['gold'])
-    label=str(label);txt(d,(cx-d.textlength(label,font=font(19,'bold'))/2,cy+20),label,19,color,'bold')
+    def ring(radius):
+        return (cx-radius,cy-radius,cx+radius,cy+radius)
+    def mark(angle,length):
+        a=math.radians(angle)
+        return cx+length*math.cos(a),cy+length*math.sin(a)
+    for radius,fill in [(r+9,'#36291f'),(r+7,'#ad8555'),(r+4,'#42362a'),(r+2,'#ccb181'),(r,'#152424')]:
+        d.ellipse(ring(radius),fill=fill)
+    d.arc(ring(r+6),199,316,fill='#f0d7a2',width=2)
+    d.arc(ring(r-4),145,395,fill='#53665b',width=3)
+    v=max(0,min(100,value or 0))
+    if value is not None and v:
+        d.arc(ring(r-4),145,145+v*2.5,fill=C[color],width=3)
+    for n in range(41):
+        major=n%10==0;angle=145+n*6.25
+        d.line((mark(angle,r-9),mark(angle,r-(17 if major else 12))),fill=C['gold' if major else 'brass'],width=2 if major else 1)
+    if value is not None:
+        angle=145+v*2.5
+        d.polygon([mark(angle+180,7),mark(angle+90,3),mark(angle,r-12),mark(angle-90,3)],fill='#efaa74')
+    d.ellipse(ring(5),fill='#96724b',outline='#f4deb2')
+    d.ellipse(ring(2),fill='#263331')
+    if value is None:label='—'
+    d.rounded_rectangle((cx-33,cy+17,cx+33,cy+37),4,fill='#0b1516',outline='#69573e')
+    label=language.tr(str(label))
+    face=font(15,'bold')
+    d.text((cx,cy+27),label,anchor='mm',font=face,fill=C[color])
+
 def post(path,data):
     req=urllib.request.Request('http://127.0.0.1'+path,json.dumps(data).encode(),{'Content-Type':'application/json'})
     try:
@@ -384,9 +409,8 @@ class Dashboard:
         for y in range(0,H,5):d.line((0,y,W,y),fill='#121b1d')
         gear(d,1188,55,76,.15);gear(d,1260,129,49,-.1)
         d.rounded_rectangle((15,14,1265,707),18,outline=C['copper'],width=3)
-        txt(d,(42,14),'PepisOs',55,'gold','serif');txt(d,(43,77),'L A  M A C C H I N A  D E L  T E M P O',13,'dim')
-        txt(d,(520,28),'CONSOLE DI BORDO',27,'brass','serif')
-        txt(d,(520,67),'SISTEMI ONLINE' if s.get('internet') else 'FUNZIONAMENTO AUTONOMO',15,'green' if s.get('internet') else 'gold')
+        txt(d,(42,14),'PepisOs',55,'gold','serif')
+        txt(d,(43,77),'CONSOLE DI BORDO',16,'brass','bold')
         # Fixed digit centers keep the proportional clock steady as minutes change.
         for center,digit in zip((861,880,896,912,931),time.strftime('%H:%M')):
             left=round(center-font(50,'serif').getlength(digit)/2)
@@ -394,8 +418,10 @@ class Dashboard:
         txt(d,(851,72),time.strftime('%d . %m . %Y'),13,'dim')
         d.line((40,116,1240,116),fill=C['brass'],width=2)
         # Three destinations, all reachable with mouse and keyboard.
-        for name,x,title,tag in [('retro',40,'RETROGAMING','ANCHE OFFLINE'),('iptv',356,'IPTV','STREAMING'),('browser',672,'CHROME','ESPLORA IL WEB')]:
+        for name,x,title,tag in [('retro',40,'RETROGAMING',''),('iptv',356,'IPTV','STREAMING'),('browser',672,'CHROME','ESPLORA IL WEB')]:
             panel(d,(x,145,x+304,408),self.actions[self.focus][0]==name and not self.modal)
+            d.line((x+23,355,x+279,355),fill='#4e4c3b')
+            d.rounded_rectangle((x+18,208,x+143,278),11,fill='#101c1d',outline='#66573e',width=2)
             gear(d,x+266,194,23)
             txt(d,(x+22,168),{'retro':'01 / ARCADE','iptv':'02 / VISIONE','browser':'03 / ESPLORATORE'}[name],12,'brass','mono')
             if name=='retro':
@@ -407,12 +433,12 @@ class Dashboard:
             else:
                 d.ellipse((x+36,207,x+106,277),outline=C['gold'],width=3);d.ellipse((x+58,207,x+84,277),outline=C['brass'],width=2);d.line((x+36,242,x+106,242),fill=C['brass'],width=2)
             txt(d,(x+22,278),title,68,'gold','serif',260)
-            txt(d,(x+22,365),tag,13,'green' if name=='retro' or s.get('internet') else 'gold','bold',208)
+            if tag:txt(d,(x+22,365),tag,13,'green' if name=='retro' or s.get('internet') else 'gold','bold',208)
         for name,box in self.actions:
             if name not in HEADER_HELP:continue
             x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
             selected=self.actions[self.focus][0]==name and not self.modal
-            d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if selected else 'copper'],width=2)
+            bezel(d,box,selected)
             if name=='voice':
                 ink=C['green'] if s.get('voice_enabled') else C['dim']
                 d.rounded_rectangle((x-5,y-16,x+5,y+4),5,outline=ink,width=3)
@@ -441,7 +467,7 @@ class Dashboard:
         for name,box in self.actions[3:]:
             if name not in ('volume_down','mute','volume_up','brightness_down','brightness_up'):continue
             selected=self.actions[self.focus][0]==name and not self.modal
-            d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if selected else 'copper'],width=2)
+            bezel(d,box,selected)
             if name=='mute':
                 x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
                 ink=C['red' if s.get('muted') else 'gold']
@@ -450,7 +476,9 @@ class Dashboard:
                 d.line(slash,fill=C['dark'],width=6)
                 d.line(slash,fill=ink,width=2)
             else:
-                txt(d,(box[0]+17,box[1]+7),'−' if name.endswith('down') else '+',18,'gold','bold')
+                cx,cy=(box[0]+box[2])//2,(box[1]+box[3])//2
+                d.line((cx-7,cy,cx+7,cy),fill=C['gold'],width=3)
+                if name.endswith('up'):d.line((cx,cy-7,cx,cy+7),fill=C['gold'],width=3)
         charging=s.get('battery_status')=='Charging';full=s.get('battery_status')=='Full'
         txt(d,(696,608),'IN RICARICA' if charging else 'CARICA COMPLETA' if full else 'ALIMENTATO' if s.get('ac_online') else 'A BATTERIA' if s.get('battery') is not None else 'NON RILEVATA',12,'green' if charging or full else 'gold','bold')
         mins=s.get('battery_minutes');watts=s.get('battery_watts',0)
@@ -461,20 +489,22 @@ class Dashboard:
         selected=self.actions[self.focus][0]=='network' and not self.modal
         d.rounded_rectangle((1000,145,1240,370),9,fill=C['panel'],outline=C['gold' if selected else 'copper'],width=2 if selected else 1)
         ap=s.get('mode')=='ap'
-        txt(d,(1024,155),'RETE',13,'brass','bold')
+        instruments.heading(d,145,'RETE',txt)
         title='PepisOs-Setup' if ap else s.get('ssid') or ('Wi-Fi assente' if s.get('mode')=='no_wifi' else 'In connessione')
-        txt(d,(1024,179),title,17,'ink','bold',199,translate=ap or not s.get('ssid'))
-        txt(d,(1024,207),'Access point aperto' if ap else 'Internet disponibile' if s.get('internet') else 'Internet assente',13,'green' if s.get('internet') else 'gold',maxw=200)
-        txt(d,(1024,236),'PANNELLO WEB',10,'brass','bold')
-        txt(d,(1024,254),s.get('ip') or ('10.42.0.1' if ap else 'In attesa di IP'),16,'ink','mono',200)
+        txt(d,(1024,174),title,16,'ink','bold',198,translate=ap or not s.get('ssid'))
+        txt(d,(1024,195),'Access point aperto' if ap else 'Internet disponibile' if s.get('internet') else 'Internet assente',12,'green' if s.get('internet') else 'gold')
+        txt(d,(1024,218),'PANNELLO WEB',11,'brass','bold')
+        txt(d,(1024,235),s.get('ip') or ('10.42.0.1' if ap else 'In attesa di IP'),16,'ink','mono',200)
+        txt(d,(1024,256),'pepisos.local',13,'gold','mono',translate=False)
+        txt(d,(1024,276),'TELECOMANDO',10,'brass','bold')
+        txt(d,(1024,291),'telecomando.local',12,'ink','mono',translate=False)
         if ap:
-            txt(d,(1024,283),'Collegati a PepisOs-Setup',13,'ink',maxw=200)
-            txt(d,(1024,303),'e apri http://10.42.0.1',13,'ink',maxw=200)
+            txt(d,(1024,313),'Collegati a PepisOs-Setup',12,'dim',maxw=200)
         else:
-            txt(d,(1024,283),'Gateway  '+(s.get('gateway') or '—'),12,'dim',maxw=200)
-            txt(d,(1024,303),f"Reti salvate  {len(s.get('saved',[]))}",12,'dim')
-        d.line((1024,328,1224,328),fill=C['copper'])
-        txt(d,(1024,339),'Configura rete  →',15,'gold','bold')
+            txt(d,(1024,312),'Gateway  '+(s.get('gateway') or '—'),11,'dim',maxw=200)
+            txt(d,(1024,326),f"Reti salvate  {len(s.get('saved',[]))}",10,'dim')
+        d.line((1024,343,1216,343),fill=C['copper'])
+        txt(d,(1024,346),'Configura rete  →',13,'gold','bold')
         return im
     def render(self,draw_cursor=True):
         s=self.s

@@ -72,13 +72,17 @@ def rate(value):
         value /= 1024
 
 
+def heading(draw,top,title,txt):
+    txt(draw,(1024,top+8),title,13,'brass','bold')
+
+
 def draw(draw, status, mic_history, panel, txt, colors):
     info = status.get('instruments', {})
     # Right column, directly below network settings.
     left,right=1000,1240
     cpu=info.get('cpu')
     panel(draw,(left,380,right,438))
-    txt(draw,(1015,387),'CPU',12,'brass','bold')
+    heading(draw,380,'CPU',txt)
     txt(draw,(1181,387),'—' if cpu is None else f'{cpu}%',12,'ink','mono',48)
     for i in range(20):
         x=1016+i*10
@@ -86,8 +90,8 @@ def draw(draw, status, mic_history, panel, txt, colors):
         draw.rectangle((x,426-h,x+6,426),fill=colors['gold' if cpu is not None and cpu>i*5 else 'dark'])
 
     panel(draw,(left,448,right,566))
-    txt(draw,(1015,455),info.get('link','Rete'),13,'brass','bold')
-    txt(draw,(1082,456),info.get('device',''),11,'dim','mono',140,translate=False)
+    heading(draw,448,'TRAFFICO',txt)
+    txt(draw,(1110,457),' '.join(filter(None,[info.get('link'),info.get('device')])),11,'dim','mono',110,translate=False)
     rx,tx=info.get('rates') or (None,None)
     txt(draw,(1015,478),'IN  '+rate(rx),11,'green','mono',106)
     txt(draw,(1121,478),'OUT '+rate(tx),11,'gold','mono',110)
@@ -103,7 +107,7 @@ def draw(draw, status, mic_history, panel, txt, colors):
         if len(points)>1:draw.line(points,fill=colors[color],width=2)
 
     panel(draw,(left,576,right,674))
-    txt(draw,(1015,583),'MICROFONO',12,'brass','bold')
+    heading(draw,576,'MICROFONO',txt)
     available=status.get('mic_available')
     if available:
         reading=str(status.get('mic_db','—'))+' dBFS' if status.get('mic_signal') else 'IN ASCOLTO'

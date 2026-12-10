@@ -12,8 +12,6 @@
   });
  }
  if(language==='it')return;
- const nativeConfirm=window.confirm.bind(window);
- window.confirm=message=>nativeConfirm(translate(String(message)));
  function translate(s){
   const key=s.trim();if(!key)return s;
   if(Object.hasOwn(strings,key))return s.replace(key,strings[key]);
