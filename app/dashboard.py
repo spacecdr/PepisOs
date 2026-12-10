@@ -410,7 +410,7 @@ class Dashboard:
         gear(d,1188,55,76,.15);gear(d,1260,129,49,-.1)
         d.rounded_rectangle((15,14,1265,707),18,outline=C['copper'],width=3)
         txt(d,(42,14),'PepisOs',55,'gold','serif')
-        txt(d,(43,77),'CONSOLE DI BORDO',16,'brass','bold')
+        txt(d,(43,71),'CONSOLE DI BORDO',27,'brass','serif')
         # Fixed digit centers keep the proportional clock steady as minutes change.
         for center,digit in zip((861,880,896,912,931),time.strftime('%H:%M')):
             left=round(center-font(50,'serif').getlength(digit)/2)
@@ -487,24 +487,27 @@ class Dashboard:
         txt(d,(696,636),detail,12,'dim',maxw=252)
         # Compact network card. The entire card opens configuration.
         selected=self.actions[self.focus][0]=='network' and not self.modal
-        d.rounded_rectangle((1000,145,1240,370),9,fill=C['panel'],outline=C['gold' if selected else 'copper'],width=2 if selected else 1)
-        ap=s.get('mode')=='ap'
+        panel(d,(1000,145,1240,370),selected)
         instruments.heading(d,145,'RETE',txt)
+        ap=s.get('mode')=='ap'
+        ip=s.get('ip') or ('10.42.0.1' if ap else '')
+        internet=s.get('internet')
+        saved=f"{language.tr('Reti salvate')} · {len(s.get('saved',[]))}"
+        d.text((1216,155),saved,font=font(11),fill=C['dim'],anchor='rt')
         title='PepisOs-Setup' if ap else s.get('ssid') or ('Wi-Fi assente' if s.get('mode')=='no_wifi' else 'In connessione')
-        txt(d,(1024,174),title,16,'ink','bold',198,translate=ap or not s.get('ssid'))
-        txt(d,(1024,195),'Access point aperto' if ap else 'Internet disponibile' if s.get('internet') else 'Internet assente',12,'green' if s.get('internet') else 'gold')
-        txt(d,(1024,218),'PANNELLO WEB',11,'brass','bold')
-        txt(d,(1024,235),s.get('ip') or ('10.42.0.1' if ap else 'In attesa di IP'),16,'ink','mono',200)
-        txt(d,(1024,256),'pepisos.local',13,'gold','mono',translate=False)
-        txt(d,(1024,276),'TELECOMANDO',10,'brass','bold')
-        txt(d,(1024,291),'telecomando.local',12,'ink','mono',translate=False)
-        if ap:
-            txt(d,(1024,313),'Collegati a PepisOs-Setup',12,'dim',maxw=200)
-        else:
-            txt(d,(1024,312),'Gateway  '+(s.get('gateway') or '—'),11,'dim',maxw=200)
-            txt(d,(1024,326),f"Reti salvate  {len(s.get('saved',[]))}",10,'dim')
-        d.line((1024,343,1216,343),fill=C['copper'])
-        txt(d,(1024,346),'Configura rete  →',13,'gold','bold')
+        txt(d,(1024,176),title,18,'ink','bold',192,translate=not (ap or s.get('ssid')))
+        light=C['green' if internet and not ap else 'gold']
+        d.ellipse((1025,204,1031,210),fill=light)
+        status='Collegati a PepisOs-Setup' if ap else 'Internet disponibile' if internet else 'Internet assente'
+        txt(d,(1038,198),status,13,'dim',maxw=180)
+        d.rounded_rectangle((1014,222,1226,334),8,fill='#101b1c',outline='#49534a')
+        txt(d,(1024,228),'PANNELLO WEB',11,'brass','bold')
+        txt(d,(1024,244),'http://pepisos.local',16,'ink',translate=False)
+        txt(d,(1024,265),'http://'+ip if ip else 'In attesa di IP',13,'dim',maxw=192,translate=not ip)
+        d.line((1024,287,1216,287),fill='#485048')
+        txt(d,(1024,294),'TELECOMANDO',11,'brass','bold')
+        txt(d,(1024,310),'http://telecomando.local',14,'ink',translate=False)
+        txt(d,(1024,343),'Configura rete  →',13,'gold','bold')
         return im
     def render(self,draw_cursor=True):
         s=self.s

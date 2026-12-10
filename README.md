@@ -18,7 +18,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-La ver. **2.7** è un aggiornamento applicativo disponibile dal Telegrafo. Aggiorna i quadranti, i comandi e le conferme grafiche del pannello. Per una nuova USB usa l’immagine 2.6 e poi verifica gli aggiornamenti.
+La ver. **2.8** è un aggiornamento applicativo disponibile dal Telegrafo. La scheda Rete riunisce gli indirizzi HTTP del Telegrafo e del telecomando. Per una nuova USB usa l’immagine 2.6 e poi verifica gli aggiornamenti.
 
 ## Salvaschermo Deriva
 
