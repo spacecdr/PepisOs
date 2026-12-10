@@ -87,6 +87,91 @@ def gauge(d,cx,cy,r,value,label,color='gold'):
     face=font(15,'bold')
     d.text((cx,cy+27),label,anchor='mm',font=face,fill=C[color])
 
+def battery_instrument(d,s):
+    value=s.get('battery')
+    mode=s.get('battery_status')
+    online=s.get('ac_online')
+    charging=mode=='Charging' and online is not False
+    discharging=mode=='Discharging' or online is False
+    full=mode=='Full' and not discharging
+    gauge(d,824,534,52,value,f'{value}%' if value is not None else '—','green')
+    ink=C['red' if value is not None and value<=15 and discharging else 'green']
+    d.rounded_rectangle((785,610,842,633),5,fill=C['dark'],outline=C['brass'],width=2)
+    d.rounded_rectangle((843,616,847,627),2,fill=C['brass'])
+    for n in range(4):
+        x=790+n*13
+        d.rounded_rectangle((x,615,x+8,628),2,fill='#293835',outline='#546158')
+        fraction=1 if full else min(1,max(0,(value or 0)/25-n))
+        width=round(9*fraction)
+        if width:d.rounded_rectangle((x,615,x+width-1,628),min(width//2,2),fill=ink)
+    if discharging:
+        d.line((863,612,863,628),fill=ink,width=3)
+        d.line([(855,622),(863,630),(871,622)],fill=ink,width=3)
+    elif charging:
+        d.polygon([(865,609),(855,622),(862,622),(859,633),(871,618),(864,618)],fill=C['gold'])
+    elif full:
+        d.line([(855,622),(860,627),(870,614)],fill=ink,width=3)
+    elif online:
+        d.line((859,611,859,618),fill=C['gold'],width=2)
+        d.line((867,611,867,618),fill=C['gold'],width=2)
+        d.rounded_rectangle((856,617,870,626),3,fill=C['brass'])
+        d.line((863,626,863,632),fill=C['brass'],width=2)
+    else:
+        txt(d,(858,611),'?',14,'dim','bold')
+    mins=s.get('battery_minutes');watts=s.get('battery_watts')
+    detail=''
+    if mins is not None and (charging or discharging):
+        detail=language.tr('FINE' if charging else 'AUT.')+f' ~{mins//60}h {mins%60:02d}m'
+        if watts:detail+=f' · {watts} W'
+    elif discharging:detail=language.tr('AUTONOMIA: IN CALCOLO')
+    if detail:d.text((824,649),detail,anchor='mm',font=font(12),fill=C['dim'])
+
+
+def machine_instrument(d,s):
+    specs=s.get('machine_specs') or {}
+    # Processor package with copper pins and a patinated die.
+    for offset in range(0,39,9):
+        x=706+offset;y=492+offset
+        d.line((x,478,x,487),fill=C['brass'],width=3)
+        d.line((x,534,x,542),fill=C['brass'],width=3)
+        d.line((692,y,701,y),fill=C['brass'],width=3)
+        d.line((747,y,755,y),fill=C['brass'],width=3)
+    d.rounded_rectangle((699,485,748,536),6,fill='#34433c',outline=C['copper'],width=2)
+    d.rounded_rectangle((705,491,742,530),3,fill=C['dark'],outline=C['brass'])
+    d.text((724,511),'CPU',anchor='mm',font=font(13,'bold'),fill=C['gold'])
+    text=(specs.get('cpu') or '').strip() or '—'
+    first=''
+    words=text.split()
+    while words and d.textlength((first+' '+words[0]).strip(),font=font(15,'bold'))<=193:
+        first=(first+' '+words.pop(0)).strip()
+    txt(d,(764,482),first or words.pop(0),15,'ink','bold',193,translate=False)
+    if words:txt(d,(764,504),' '.join(words),14,'ink','sans',193,translate=False)
+    if specs.get('threads'):txt(d,(764,530),f"{specs['threads']} thread",13,'brass',translate=False)
+    for x,label,key in [(693,'RAM','ram_gib'),(832,'VOLUME SISTEMA','root_gib')]:
+        d.rounded_rectangle((x,557,x+131,622),7,fill=C['dark'],outline='#555440')
+        txt(d,(x+9,565),label,11,'brass','bold')
+        amount=specs.get(key)
+        txt(d,(x+9,586),f'{amount:g} GiB' if amount is not None else '—',17,'ink','bold',115)
+    txt(d,(695,638),'PROFILO ENERGIA',11,'brass','bold')
+    txt(d,(815,635),s.get('energy_label') or '—',15,'gold','bold',140)
+
+
+ENERGY_BOXES={
+    'previous':(230,393,292,485), 'next':(988,393,1050,485),
+    'apply':(622,517,1050,567), 'back':(230,517,448,567),
+}
+PROFILE_DETAILS={
+    'eco':'Privilegia il risparmio energetico.',
+    'low-power':'Privilegia il risparmio energetico.',
+    'balanced':'Bilancia consumi e prestazioni.',
+    'normal':'Bilancia consumi e prestazioni.',
+    'balanced-performance':'Bilancia i consumi dando priorità alle prestazioni.',
+    'performance':'Privilegia le prestazioni, con consumi maggiori.',
+    'quiet':'Privilegia il funzionamento silenzioso.',
+    'cool':'Privilegia una temperatura più bassa.',
+}
+
+
 def post(path,data):
     req=urllib.request.Request('http://127.0.0.1'+path,json.dumps(data).encode(),{'Content-Type':'application/json'})
     try:
@@ -95,7 +180,7 @@ def post(path,data):
 
 class Dashboard:
     def __init__(self,framebuffer=True):
-        self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
+        self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.energy_choice=None;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
         self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(994,32,1048,83)),('installer',(1058,32,1112,83)),('cast',(1122,32,1176,83)),('power',(1186,32,1240,83))]
         self.last_activity=time.monotonic()
         self.drift=None
@@ -138,7 +223,7 @@ class Dashboard:
             if self.scene_paused or self.drift is not None:time.sleep(.05);continue
             started=time.perf_counter()
             try:
-                for key in ('s','focus','modal','modal_focus','osd','keyboard_navigation'):setattr(view,key,getattr(self,key))
+                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation'):setattr(view,key,getattr(self,key))
                 frame=view.render(draw_cursor=False);pixels=frame.tobytes('raw','RGBX');sequence+=1
                 self.pending_frame=(sequence,pixels,round((time.perf_counter()-started)*1000,2))
             except Exception as e:print('Scene draw:',repr(e),flush=True)
@@ -259,7 +344,11 @@ class Dashboard:
         except BlockingIOError:self.notify('Aggiornamento','Attendi il ritorno alla console')
     def activate_ready(self,name):
         if name=='voice':self.work.put(('/api/voice',{'action':'toggle','key':'enabled'}));return
-        if name=='energy':self.work.put(('/api/energy',{'action':'next'}));return
+        if name=='energy':
+            self.modal='energy'
+            self.energy_choice=self.s.get('energy_profile')
+            self.modal_focus='apply' if self.s.get('energy_profiles') else 'back'
+            return
         if name=='power':self.modal='power';self.modal_focus=0;return
         if name in ('suspend','reboot','poweroff'):self.work.put(('/api/power',{'action':name}));self.modal=None;return
         if name in ('volume_up','volume_down','mute','brightness_up','brightness_down'):
@@ -296,10 +385,31 @@ class Dashboard:
             try:dev.ungrab();dev.close()
             except OSError:pass
         self.devices={}
+    def energy_selection(self):
+        options=self.s.get('energy_profiles') or []
+        index=next((i for i,p in enumerate(options) if p['id']==self.energy_choice),0)
+        return options,index
+    def energy_target(self):
+        x,y=self.cursor
+        options,index=self.energy_selection()
+        for name,(left,top,right,bottom) in ENERGY_BOXES.items():
+            if name in ('previous','next') and len(options)<2:continue
+            if name=='apply' and (not options or options[index]['id']==self.s.get('energy_profile')):continue
+            if left<=x<=right and top<=y<=bottom:return name
+    def energy_action(self,action):
+        options,index=self.energy_selection()
+        if action=='back':self.modal=None
+        elif action in ('previous','next') and options:
+            index=(index+(1 if action=='next' else -1))%len(options)
+            self.energy_choice=options[index]['id']
+            self.modal_focus='apply'
+        elif action=='apply' and options and options[index]['id']!=self.s.get('energy_profile'):
+            self.work.put(('/api/energy',{'profile':options[index]['id']}))
     def clickable(self):
         x,y=self.cursor
         inside=lambda b:b[0]<=x<=b[2] and b[1]<=y<=b[3]
         if self.modal=='ota':return any(inside(b) for b in [(230,530,600,580),(650,530,1050,580)])
+        if self.modal=='energy':return self.energy_target() is not None
         if self.modal=='network':return self.wifi.target(self) is not None
         if self.modal=='power':return any(inside(b) for b in [(230,530,420,580),(440,530,630,580),(650,530,840,580),(860,530,1050,580)])
         if self.modal:return inside((230,530,1050,580))
@@ -315,6 +425,7 @@ class Dashboard:
                     if 230<=x<=600:self.ota_choice('defer')
                     elif 650<=x<=1050:self.ota_choice('install')
                 return
+            if self.modal=='energy':self.energy_action(self.energy_target());return
             if self.modal=='network':self.wifi.click(self);return
             if self.modal=='power':
                 if 530<=y<=580:
@@ -390,6 +501,13 @@ class Dashboard:
                 if self.modal=='ota':self.ota_choice('defer')
                 else:self.modal=None
                 return
+            if self.modal=='energy':
+                if e.code in (E.KEY_LEFT,E.KEY_RIGHT):
+                    self.energy_action('previous' if e.code==E.KEY_LEFT else 'next')
+                elif e.code in (E.KEY_TAB,E.KEY_UP,E.KEY_DOWN):
+                    self.modal_focus='apply' if self.modal_focus=='back' and self.s.get('energy_profiles') else 'back'
+                elif e.code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_SPACE) and e.value==1:self.energy_action(self.modal_focus)
+                return
             if self.modal:
                 if e.code in (E.KEY_LEFT,E.KEY_RIGHT,E.KEY_UP,E.KEY_DOWN,E.KEY_TAB):self.modal_focus=(self.modal_focus+(-1 if e.code in (E.KEY_LEFT,E.KEY_UP) else 1))%(4 if self.modal=='power' else 2)
                 elif e.code in (E.KEY_ENTER,E.KEY_KPENTER):
@@ -460,10 +578,19 @@ class Dashboard:
                 d.line((x,y-17,x,y+1),fill=C['gold'],width=3)
         # Instrument panel
         for box in [(40,432,344,674),(356,432,660,674),(672,432,976,674)]:panel(d,box,self.actions[self.focus][0]=='energy' and box[0]==672 and not self.modal)
-        txt(d,(62,445),'VOLUME',13,'brass','bold');txt(d,(378,445),'LUMINOSITÀ',13,'brass','bold');txt(d,(694,445),'BATTERIA · '+s.get('energy_label','Normale').upper(),11,'brass','bold',208)
+        txt(d,(62,445),'VOLUME',13,'brass','bold');txt(d,(378,445),'LUMINOSITÀ',13,'brass','bold')
         gauge(d,192,534,52,s.get('volume'), 'MUTO' if s.get('muted') else str(s.get('volume','—'))+'%')
         gauge(d,508,534,52,s.get('brightness'),(str(s['brightness'])+'%' if s.get('brightness') is not None else '—'))
-        gauge(d,824,534,52,s.get('battery'),(str(s['battery'])+'%' if s.get('battery') is not None else '—'), 'green')
+        present=s.get('battery_present',True if s.get('battery') is not None else None)
+        if present:
+            txt(d,(694,445),'BATTERIA',13,'brass','bold')
+            battery_instrument(d,s)
+        elif present is False:
+            txt(d,(694,445),'SPECIFICHE HARDWARE',13,'brass','bold')
+            machine_instrument(d,s)
+        else:
+            txt(d,(694,445),'RILEVAMENTO HARDWARE',13,'brass','bold')
+        txt(d,(872,445),'Dettagli  ›',13,'gold','bold',85)
         for name,box in self.actions[3:]:
             if name not in ('volume_down','mute','volume_up','brightness_down','brightness_up'):continue
             selected=self.actions[self.focus][0]==name and not self.modal
@@ -479,21 +606,6 @@ class Dashboard:
                 cx,cy=(box[0]+box[2])//2,(box[1]+box[3])//2
                 d.line((cx-7,cy,cx+7,cy),fill=C['gold'],width=3)
                 if name.endswith('up'):d.line((cx,cy-7,cx,cy+7),fill=C['gold'],width=3)
-        charging=s.get('battery_status')=='Charging'
-        if s.get('battery_status')=='Full':
-            # Brass battery shell, four lit cells and a check for completed charging.
-            d.rounded_rectangle((785,613,842,636),5,fill=C['dark'],outline=C['brass'],width=2)
-            d.rounded_rectangle((843,619,847,630),2,fill=C['brass'])
-            for x in (790,803,816,829):
-                d.rounded_rectangle((x,618,x+8,631),2,fill=C['green'])
-            d.line([(855,625),(860,630),(870,617)],fill=C['green'],width=3)
-        else:
-            status='IN RICARICA' if charging else 'ALIMENTATO' if s.get('ac_online') else 'A BATTERIA' if s.get('battery') is not None else 'NON RILEVATA'
-            txt(d,(696,608),status,12,'green' if charging else 'gold','bold')
-        mins=s.get('battery_minutes');watts=s.get('battery_watts',0)
-        detail=(('FINE ' if charging else 'AUT. ')+f'~{mins//60}h {mins%60:02d}m' if mins is not None else 'AUTONOMIA: IN CALCOLO' if s.get('battery_status')=='Discharging' else '')
-        if watts and mins is not None:detail+=' · '+str(watts)+' W'
-        txt(d,(696,636),detail,12,'dim',maxw=252)
         # Compact network card. The entire card opens configuration.
         selected=self.actions[self.focus][0]=='network' and not self.modal
         panel(d,(1000,145,1240,370),selected)
@@ -552,10 +664,52 @@ class Dashboard:
             from gpu_display import pointer_image
             icon=pointer_image(self.clickable());im.paste(icon,(round(self.cursor[0])-(8 if self.clickable() else 1),round(self.cursor[1])-1),icon)
         return im
+    def draw_energy(self,d):
+        specs=self.s.get('machine_specs') or {}
+        txt(d,(230,179),'Specifiche hardware',34,'gold','serif')
+        txt(d,(230,232),specs.get('cpu') or '—',23,'ink','bold',820,translate=False)
+        for x,label,value in [(230,'PROCESSORI LOGICI',specs.get('threads')),
+                              (514,'RAM',specs.get('ram_gib')),(794,'VOLUME SISTEMA',specs.get('root_gib'))]:
+            d.line((x,282,x,325),fill=C['copper'],width=3)
+            txt(d,(x+12,281),label,12,'brass','bold')
+            metric='—' if value is None else str(value) if label=='PROCESSORI LOGICI' else f'{value:g} GiB'
+            txt(d,(x+12,300),metric,18,'ink','bold',235)
+        d.line((230,342,1050,342),fill='#5a5443')
+        txt(d,(230,351),'Profilo energetico',25,'gold','serif')
+        options,index=self.energy_selection()
+        current=self.s.get('energy_profile')
+        active=next((p['name'] for p in options if p['id']==current),None)
+        if active:
+            label=language.tr('In uso')+' · '+language.tr(active)
+            d.text((1050,370),label,anchor='rm',font=font(15,'bold'),fill=C['green'])
+        if options:
+            choice=options[index]
+            d.rounded_rectangle((304,393,976,485),8,fill=C['dark'],outline=C['brass'],width=2)
+            d.ellipse((328,413,377,462),fill='#22312e',outline=C['copper'],width=3)
+            gear(d,353,438,18)
+            txt(d,(396,402),choice['name'],23,'gold','bold',470)
+            txt(d,(396,444),PROFILE_DETAILS.get(choice['id'],'Profilo fornito dal firmware.'),15,'dim','sans',565)
+            d.text((957,413),f'{index+1} / {len(options)}',anchor='ra',font=font(13,'mono'),fill=C['brass'])
+            if len(options)>1:
+                for name,sign in [('previous',-1),('next',1)]:
+                    box=ENERGY_BOXES[name];bezel(d,box)
+                    x=(box[0]+box[2])//2
+                    d.line([(x-6*sign,426),(x+6*sign,439),(x-6*sign,452)],fill=C['gold'],width=3)
+            applied=choice['id']==current
+            bezel(d,ENERGY_BOXES['apply'],self.modal_focus=='apply' and not applied)
+            d.text((836,542),language.tr('✓  Profilo in uso' if applied else 'Applica profilo'),anchor='mm',
+                   font=font(18,'bold'),fill=C['green' if applied else 'gold'])
+        else:
+            txt(d,(230,421),'Questo computer non espone profili energetici regolabili.',19,'dim',maxw=810)
+        bezel(d,ENERGY_BOXES['back'],self.modal_focus=='back')
+        d.text((339,542),language.tr('Indietro'),anchor='mm',font=font(17,'bold'),fill=C['gold'])
+        if len(options)>1:txt(d,(230,577),'← →  scegli profilo     Invio  applica     Esc  indietro',12,'dim')
+
     def draw_modal(self,d,im):
         if self.modal=='network':self.wifi.draw(self,im);return
         overlay=Image.new('RGBA',(W,H),(0,0,0,175));im.paste(Image.alpha_composite(im.convert('RGBA'),overlay).convert('RGB'));d=ImageDraw.Draw(im)
         panel(d,(190,160,1090,605),True)
+        if self.modal=='energy':self.draw_energy(d);return
         title={'network':'CENTRALE DI COMUNICAZIONE','retro':'RETROGAMING','iptv':'IPTV','offline':'IPTV · SERVE INTERNET','power':'ALIMENTAZIONE','ota':'AGGIORNAMENTO PEPISOS'}[self.modal]
         txt(d,(230,190),title,27,'gold','serif')
         if self.modal=='ota':

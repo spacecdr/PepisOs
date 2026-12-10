@@ -306,14 +306,34 @@ def backlights():
     return sorted((p for p in pathlib.Path('/sys/class/backlight').glob('*') if (number(p/'max_brightness') or 0)>0),
                   key=lambda p:(priority.get(read(p/'type'),3),p.name))
 
+def machine_specs():
+    cpuinfo=read('/proc/cpuinfo')
+    model=re.search(r'^model name\s*:\s*(.+)$',cpuinfo,re.M)
+    cpu=model[1] if model else os.uname().machine
+    cpu=re.sub(r'\((?:R|TM)\)|\s+@\s+.*$','',cpu,flags=re.I)
+    cpu=' '.join(cpu.split())
+    memory=re.search(r'^MemTotal:\s*(\d+) kB',read('/proc/meminfo'),re.M)
+    try:
+        disk=os.statvfs('/')
+        root_gib=round(disk.f_blocks*disk.f_frsize/1024**3,1)
+    except OSError:root_gib=None
+    return dict(cpu=cpu,threads=os.cpu_count(),
+                ram_gib=round(int(memory[1])/1024**2,1) if memory else None,
+                root_gib=root_gib)
+
+
 def battery_data(estimators):
     result=dict(battery=None,battery_status='',battery_minutes=None,battery_watts=None,battery_watts_average=None,battery_estimate_ready=False,ac_online=False)
     batteries=[]
+    adapter_states=[]
     for p in sorted(pathlib.Path('/sys/class/power_supply').glob('*')):
         if read(p/'scope')=='Device':continue
         if read(p/'type')!='Battery':
-            result['ac_online'] |= read(p/'online')=='1'
+            online=read(p/'online')
+            if online in ('0','1'):adapter_states.append(online=='1')
         elif read(p/'present')!='0':batteries.append(p)
+    result['ac_online']=any(adapter_states) if adapter_states else None
+    result['battery_present']=bool(batteries)
     for p in batteries:
         capacity=number(p/'capacity')
         energy,full,power=(number(p/k) for k in ('energy_now','energy_full','power_now'))
@@ -386,12 +406,14 @@ class BatteryEstimator:
 
 def hardware_loop():
     count=0;estimators={}
+    last_battery=time.monotonic()
+    update(machine_specs=machine_specs())
     while True:
         try:
             if count%10==0:
                 previous=mixer;audio_control()
                 if mixer and (count==0 or mixer!=previous):volume_set()
-            options=energy_profiles.choices();current=settings.get('energy_profile');update(energy_profiles=options,energy_profile=current,energy_label=next((p['name'] for p in options if p['id']==current),'Non disponibile'))
+            options=energy_profiles.choices();current=read(energy_profiles.PLATFORM) or settings.get('energy_profile');update(energy_profiles=options,energy_profile=current,energy_label=next((p['name'] for p in options if p['id']==current),'Non disponibile'))
             hw={'volume':settings['volume'],'muted':settings['muted'],'audio_available':bool(mixer),'brightness':None}
             if mixer:
                 out=run(['amixer','-M','-c',mixer[0],'sget',mixer[1]])[1]
@@ -404,7 +426,14 @@ def hardware_loop():
                 if current is not None:
                     hw['brightness']=round(100*current/int(read(p/'max_brightness')))
                     break
-            hw.update(battery_data(estimators))
+            power=battery_data(estimators)
+            now=time.monotonic()
+            if power['battery_present']:
+                last_battery=now
+            elif now-last_battery<15:
+                # Keep the last reading across driver startup or a short re-probe.
+                power={}
+            hw.update(power)
             if av and av.snapshot()['audio'].get('available'):hw['audio_available']=True
             update(**hw)
         except Exception as e:print('Hardware:',type(e).__name__,flush=True)

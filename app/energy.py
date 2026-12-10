@@ -5,7 +5,7 @@ def policies():return sorted(pathlib.Path('/sys/devices/system/cpu/cpufreq').glo
 def choices():
  try:
   names=PLATFORM.with_name('platform_profile_choices').read_text().split()
-  if names:return [{'id':n,'name':{'performance':'Prestazioni','balanced':'Normale','low-power':'Eco','quiet':'Silenzioso','cool':'Fresco'}.get(n,n)} for n in names]
+  if names:return [{'id':n,'name':{'performance':'Prestazioni','balanced':'Normale','low-power':'Eco','quiet':'Silenzioso','cool':'Fresco','balanced-performance':'Bilanciato veloce','custom':'Personalizzato'}.get(n,n)} for n in names]
  except OSError:pass
  ps=policies()
  if not ps:return []

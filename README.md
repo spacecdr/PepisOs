@@ -18,7 +18,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-La ver. **2.9** è un aggiornamento applicativo disponibile dal Telegrafo. A carica completata, la console mostra una batteria piena con una spunta. Per una nuova USB usa l’immagine 2.6 e poi verifica gli aggiornamenti.
+La ver. **2.10** è disponibile dal Telegrafo. Sul portatile, la batteria mostra graficamente carica e scarica. Sul desktop, lo stesso riquadro mostra processore, RAM e capacità del volume di sistema. Apri il riquadro su entrambi per vedere le specifiche e scegliere il profilo energetico. Per una nuova USB usa l’immagine 2.6 e poi verifica gli aggiornamenti.
 
 ## Salvaschermo Deriva
 
