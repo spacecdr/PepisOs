@@ -1,6 +1,6 @@
 import subprocess
 import time
-from ota_common import state, snapshot
+from ota_common import state, public_snapshot
 
 def wake(unit):
     subprocess.run(['systemctl','start','--no-block','pepisos-ota-'+unit+'.service'],check=True,timeout=4)
@@ -32,4 +32,4 @@ def post(handler,data):
             handler.send(400,{'error':'Operazione non valida'})
             return
     if command:wake(command)
-    handler.send(200,snapshot())
+    handler.send(200,public_snapshot())

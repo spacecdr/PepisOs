@@ -24,6 +24,16 @@ retro_tool.py rom_http.py run_emulator.py screen_touch.py terminal_overlay.py to
 voice.py wifi_screen.py
 """.split())
 
+# Numeric tags and RELEASE are the transport ABI for already installed updaters.
+# Public names may differ when a release consolidates previously published builds.
+def public_version(build):
+    return {'2.11':'2.7'}.get(build,build)
+
+def public_snapshot():
+    info=snapshot()
+    if info.get('available'):info['available']=public_version(info['available'])
+    return info
+
 def version(value):
     if not re.fullmatch(r'(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})',value):
         raise ValueError('Versione non valida')

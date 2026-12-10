@@ -8,7 +8,7 @@ import collections, copy, fcntl, glob, json, math, mmap, os, pathlib, queue, sel
 from PIL import Image, ImageDraw, ImageFont
 from evdev import InputDevice, ecodes as E, list_devices
 BASE=pathlib.Path('/opt/pepisos'); W,H=1280,720
-RELEASE=(BASE/'RELEASE').read_text(encoding='ascii').strip()
+RELEASE=ota_common.public_version((BASE/'RELEASE').read_text(encoding='ascii').strip())
 FOOTER=f'DIETPI  /  OFFICINA PepisOs  ·  ver. {RELEASE}'
 C={'bg':'#101719','panel':'#192326','dark':'#0b1113','brass':'#ba9456','gold':'#e8c788','copper':'#9b613d','ink':'#f3e7ce','dim':'#9fa599','green':'#7dcea8','red':'#ec8a69'}
 HEADER_HELP={
@@ -53,6 +53,62 @@ def gear(d,x,y,r,angle=0):
     d.polygon(points,fill=C['dark'],outline=C['copper'])
     d.ellipse((x-r*.6,y-r*.6,x+r*.6,y+r*.6),outline=C['brass'],width=2)
     d.ellipse((x-5,y-5,x+5,y+5),fill=C['copper'])
+LAUNCH_TITLES={'retro':'RETROGAMING','iptv':'IPTV','browser':'CHROME'}
+
+def launch_card(d,box,name,selected,online):
+    left,top,right,bottom=box
+    width,height=right-left,bottom-top
+    panel(d,box,selected)
+    cx=(left+right)//2
+    cy=round(top+height*.36)
+    radius=round(min(width*.26,height*.26))
+    rim=C['gold' if selected else 'brass']
+    # The brass rails and medallion share an axis with the title.
+    for side in (-1,1):
+        for offset in (-5,5):
+            d.line((cx+side*(width//2-20),cy+offset,cx+side*radius,cy+offset),
+                   fill=C['copper'] if offset>0 else C['brass'],width=2)
+    for inset,color in [(0,'#6b4d35'),(2,'#c4a26a'),(4,'#352c24'),(7,'#8b7854'),(9,'#122223')]:
+        r=radius-inset
+        d.ellipse((cx-r,cy-r,cx+r,cy+r),fill=color)
+    for n in range(32):
+        angle=n*math.pi/16
+        ux,uy=math.cos(angle),math.sin(angle)
+        d.line((cx+(radius-13)*ux,cy+(radius-13)*uy,cx+(radius-10)*ux,cy+(radius-10)*uy),fill='#677063')
+    def pt(x,y):return (round(cx+x*radius),round(cy+y*radius))
+    def bounds(x,y,r,b):return (*pt(x,y),*pt(r,b))
+    brass=C['gold'];copper=C['copper']
+    if name=='retro':
+        d.polygon([pt(-.69,.2),pt(-.48,.02),pt(.48,.02),pt(.69,.2)],fill='#966745',outline=brass)
+        d.rounded_rectangle(bounds(-.69,.2,.69,.43),4,fill='#40352b',outline=brass,width=2)
+        d.ellipse(bounds(-.48,.06,-.13,.19),fill='#1d2625',outline=C['brass'])
+        d.line((pt(-.31,.1),pt(-.42,-.36)),fill=brass,width=6)
+        d.ellipse(bounds(-.6,-.61,-.23,-.24),fill='#ad6245',outline=brass,width=2)
+        d.ellipse(bounds(-.52,-.53,-.44,-.45),fill='#f9d1a0')
+        for x in (.12,.39):d.ellipse(bounds(x-.08,.05,x+.08,.14),fill=brass,outline=copper)
+    elif name=='iptv':
+        d.rounded_rectangle(bounds(-.69,-.45,.69,.39),8,fill='#4c4231',outline=brass,width=3)
+        d.rounded_rectangle(bounds(-.61,-.36,.41,.29),7,fill='#183131',outline=C['brass'],width=2)
+        d.polygon([pt(-.21,-.23),pt(-.21,.17),pt(.12,-.03)],fill=brass)
+        for y in (-.19,.04):d.ellipse(bounds(.47,y-.05,.58,y+.06),outline=brass,width=2)
+        for x in (-.43,.43):d.line((pt(x,.39),pt(x*1.12,.51)),fill=C['brass'],width=3)
+    else:
+        d.ellipse(bounds(-.58,-.58,.58,.58),fill='#182e30',outline=brass,width=3)
+        d.ellipse(bounds(-.27,-.57,.27,.57),outline=C['brass'],width=2)
+        for y,span in ((-.28,.5),(0,.57),(.28,.5)):
+            d.line((pt(-span,y),pt(span,y)),fill=C['brass'],width=2)
+        d.arc(bounds(-.68,-.68,.68,.68),20,145,fill=copper,width=3)
+    title=LAUNCH_TITLES[name]
+    size=round(height*.30)
+    while size>12 and font(size,'serif').getlength(title)>width*.85:size-=1
+    face=font(size,'serif')
+    l,t,r,b=face.getbbox(title)
+    x=round(cx-(l+r)/2);y=round(top+height*.77-(t+b)/2)
+    txt(d,(x,y),title,size,'gold','serif',translate=False)
+    if name=='iptv' and not online:
+        d.text((cx,round(top+height*.93)),language.tr('Internet assente'),anchor='mm',font=font(13,'bold'),fill=C['red'])
+
+
 def bezel(d,box,selected=False):
     x,y,r,b=box
     d.rounded_rectangle(box,9,fill='#49372a',outline=C['gold' if selected else 'copper'],width=2)
@@ -536,22 +592,9 @@ class Dashboard:
         txt(d,(851,72),time.strftime('%d . %m . %Y'),13,'dim')
         d.line((40,116,1240,116),fill=C['brass'],width=2)
         # Three destinations, all reachable with mouse and keyboard.
-        for name,x,title in [('retro',40,'RETROGAMING'),('iptv',356,'IPTV'),('browser',672,'CHROME')]:
-            panel(d,(x,145,x+304,408),self.actions[self.focus][0]==name and not self.modal)
-            d.rounded_rectangle((x+18,208,x+143,278),11,fill='#101c1d',outline='#66573e',width=2)
-            gear(d,x+266,194,23)
-            txt(d,(x+22,168),{'retro':'01 / ARCADE','iptv':'02 / VISIONE','browser':'03 / ESPLORATORE'}[name],12,'brass','mono')
-            if name=='retro':
-                d.rounded_rectangle((x+25,214,x+133,269),15,outline=C['gold'],width=3)
-                d.line((x+40,240,x+70,240),fill=C['gold'],width=4);d.line((x+55,226,x+55,254),fill=C['gold'],width=4)
-                d.ellipse((x+97,228,x+107,238),fill=C['copper']);d.ellipse((x+113,244,x+123,254),fill=C['gold'])
-            elif name=='iptv':
-                d.rounded_rectangle((x+25,214,x+133,272),6,outline=C['gold'],width=3);d.polygon([(x+69,225),(x+69,258),(x+96,242)],fill=C['gold'])
-            else:
-                d.ellipse((x+36,207,x+106,277),outline=C['gold'],width=3);d.ellipse((x+58,207,x+84,277),outline=C['brass'],width=2);d.line((x+36,242,x+106,242),fill=C['brass'],width=2)
-            txt(d,(x+22,278),title,68,'gold','serif',260)
-            if name=='iptv' and not s.get('internet'):
-                txt(d,(x+22,365),'Internet assente',13,'gold','bold',208)
+        for name,box in self.actions:
+            if name in LAUNCH_TITLES:
+                launch_card(d,box,name,self.actions[self.focus][0]==name and not self.modal,s.get('internet'))
         for name,box in self.actions:
             if name not in HEADER_HELP:continue
             x,y=(box[0]+box[2])//2,(box[1]+box[3])//2

@@ -453,7 +453,8 @@ def dialog(*args):
 
 
 def label(p):
-    if p.get('upgrade'):return f"{p['root']} · {p['model']} · PepisOs {p['upgrade'][1] or 'precedente'}"
+    from ota_common import public_version
+    if p.get('upgrade'):return f"{p['root']} · {p['model']} · PepisOs {public_version(p['upgrade'][1]) or 'precedente'}"
     if p.get('resize'):
         return f"{p['root']} · {p['model']} · {p['kind']} · {p['minimum']}–{p['maximum']} GiB"
     item = 'Partizione '+p['root']+' + EFI '+p['efi'] if p['root'] else 'Disco intero '+p['disk']
@@ -463,7 +464,8 @@ def label(p):
 def summary(p,content):
     validate_content(content)
     if p.get('upgrade'):
-        new=(Path(__file__).parent/'RELEASE').read_text().strip()
+        from ota_common import public_version
+        new=public_version((Path(__file__).parent/'RELEASE').read_text().strip())
         return label(p)+f'\n\nAggiorna il software PepisOs alla ver. {new}. Conserva partizioni, avvio, impostazioni, playlist e giochi.\n\nProcedere?'
     if p.get('resize'):
         from language import tr

@@ -11,7 +11,8 @@ import microphone
 voice=None
 av=None
 ROOT=pathlib.Path('/opt/pepisos')
-RELEASE=(ROOT/'RELEASE').read_text(encoding='ascii').strip()
+OTA_BUILD=(ROOT/'RELEASE').read_text(encoding='ascii').strip()
+RELEASE=ota_common.public_version(OTA_BUILD)
 DATA=pathlib.Path('/var/lib/pepisos')
 AP='PepisOs-Setup'; AP_ID='pepisos-ap'; AP_IP='10.42.0.1'
 lock=threading.RLock(); netlock=threading.Lock(); jobs=queue.Queue(); ap_hold_until=0
@@ -505,11 +506,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path=='/api/screensaver':return self.send(200,state['screensaver'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
-        if path=='/api/ota':return self.send(200,ota_common.snapshot())
+        if path=='/api/ota':return self.send(200,ota_common.public_snapshot())
         if path=='/api/ota/active':return self.send(200,{'busy':bool(state.get('busy') or iptv_http.store.lock.locked() or rom_http.index_state['busy'] or any((rom_http.ROOT/'incoming').glob('*.part')))})
-        if path=='/api/version':return self.send(200,{'name':'PepisOs','version':RELEASE,'release':RELEASE})
+        if path=='/api/version':return self.send(200,{'name':'PepisOs','version':RELEASE,'release':OTA_BUILD})
         if path=='/api/status':
-            with lock:return self.send(200,dict(state,version=RELEASE,release=RELEASE,ota=ota_common.snapshot(),language=language.selected()))
+            with lock:return self.send(200,dict(state,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
         if path=='/api/captive':return self.send(200,{'captive':not state['internet'],'user-portal-url':'http://'+AP_IP+'/'})
         if state['internet'] and path in ('/generate_204','/gen_204'):return self.send(204,b'')
         if state['internet'] and path=='/hotspot-detect.html':return self.send(200,'<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>','text/html')
