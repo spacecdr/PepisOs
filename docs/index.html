@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepisOs · Console di bordo</title>
-  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 2.7 e scopri come installarlo accanto a un sistema esistente.">
+  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.0 e scopri come installarlo accanto a un sistema esistente.">
   <meta property="og:title" content="PepisOs · Console di bordo">
   <meta property="og:description" content="Giochi offline, IPTV e browser su un PC avviato da USB. Il telefono diventa il telecomando.">
   <meta property="og:image" content="https://spacecdr.github.io/PepisOs/images/officina.jpg">
@@ -18,7 +18,7 @@
   <img class="cover" src="images/officina.jpg" width="1600" height="571" fetchpriority="high" alt="Illustrazione dell’officina di PepisOs con targa in ottone, leva arcade e manometro">
   <section class="intro">
     <div><h1>Console di bordo</h1><p>Un PC, una chiavetta USB e il televisore di casa. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
-    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v2.7.0/PepisOs-2.7-x86_64-UEFI.img.zip">Scarica PepisOs 2.7 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · ZIP da 1,468 GB</small></div>
+    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.0/PepisOs-3.0-x86_64-UEFI.img.zip">Scarica PepisOs 3.0 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · ZIP da 1,468 GB</small></div>
   </section>
   <section class="console" id="console">
     <div class="copy"><h2>La console di bordo</h2><dl>
@@ -34,13 +34,14 @@
       <figure><a href="images/telecomando.png"><img loading="lazy" src="images/telecomando.png" width="405" height="1010" alt="I tasti grandi del telecomando IPTV nel browser di un telefono"></a><figcaption><strong>Telecomando IPTV</strong> · Frecce e tasto centrale per navigare dal divano.</figcaption></figure>
     </div>
   </section>
+  <section><h2>Novità della 3.0</h2><p>Inizia ogni comando vocale con «Pepis», anche per i canali associati: «Pepis giochiamo», «Pepis esci», «Pepis cinema». Se un canale IPTV si interrompe o si blocca, il player tenta di riaprirlo tre volte, attende 30 secondi e riprova. Nel Telegrafo trovi un registro filtrabile per voce, sistema e applicazioni. Sui portatili compatibili la chiusura del coperchio sospende il sistema.</p></section>
   <section><h2>Deriva</h2><p class="lead">Quando la console riposa, scie color ottone, rame e verde petrolio si muovono sotto un orologio in dissolvenza. Il salvaschermo parte dopo cinque minuti. Puoi regolare il tempo o disattivarlo dal Telegrafo.</p><figure style="margin-top:1.5rem"><a href="images/deriva.jpg"><img loading="lazy" src="images/deriva.jpg" width="1000" height="563" alt="Scie verdi e ramate di Deriva con l’orologio in dissolvenza"></a></figure></section>
   <section class="details"><div><h3>Voce e audio</h3><p>Vosk riconosce i comandi sul dispositivo, in italiano o in inglese. Anche a voce spenta puoi vedere il livello del microfono. L’audio segue le cuffie Bluetooth, l’HDMI o gli altoparlanti disponibili.</p></div>
-    <div><h3>Aggiornamenti firmati</h3><p>Dal Telegrafo puoi installare la <a href="https://github.com/spacecdr/PepisOs/releases/tag/v2.7.0">ver. 2.7</a> con gli indicatori della batteria, le specifiche hardware e la scelta del profilo energetico. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
+    <div><h3>Aggiornamenti firmati</h3><p>Dal Telegrafo puoi installare la <a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.0">ver. 3.0</a>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
     <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. Avvia PepisOs da USB oppure installalo su un disco intero o su una partizione. Con «Riduci e affianca» scegli quanti GiB ricavare da una partizione ext4, NTFS, FAT16 o FAT32 idonea. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser e reti Wi-Fi su un’altra unità.</p></div>
   </section>
   <section id="avvio"><h2>Primo avvio da USB</h2><ol>
-    <li><strong>Scarica e verifica.</strong> Trovi il <a href="https://github.com/spacecdr/PepisOs/releases/tag/v2.7.0">checksum firmato nella release 2.7</a>. Lo ZIP contiene un’immagine da 6 GiB. Una chiavetta da 8 GB offre spazio sufficiente.</li>
+    <li><strong>Scarica e verifica.</strong> Trovi il <a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.0">checksum firmato nella release 3.0</a>. Lo ZIP contiene un’immagine da 6 GiB. Una chiavetta da 8 GB offre spazio sufficiente.</li>
     <li><strong>Scrivi e avvia.</strong> Scrivi la <code>.img</code> sull’intera unità USB. L’operazione cancella il suo contenuto. Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
     <li><strong>Collega la rete.</strong> Usa Ethernet o scegli il Wi-Fi dalla console. In modalità configurazione, collegati a <code>PepisOs-Setup</code> e apri <code>http://10.42.0.1/</code>.</li>
   </ol><p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>

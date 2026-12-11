@@ -24,7 +24,14 @@ def run(args, timeout=15):
     except (OSError,subprocess.TimeoutExpired): return 1,''
 def nm(*args,timeout=15): return run(['nmcli','-w','12',*args],timeout)
 def update(**kw):
-    with lock: state.update(kw)
+    changes=[]
+    with lock:
+        for key in ('mode','internet'):
+            if key in kw and kw[key]!=state.get(key):
+                message=('Internet disponibile' if kw[key] else 'Internet assente') if key=='internet' else 'Rete · '+str(kw[key])
+                changes.append(message)
+        state.update(kw)
+    for message in changes:instruments.record_event('Rete',message)
 def read(p,default=''):
     try:return pathlib.Path(p).read_text().strip()
     except OSError:return default
@@ -445,7 +452,7 @@ def spoken(action,app):
         controls('mute' if action=='mute' else 'voice_'+action)
     elif action in ('poweroff','reboot'):
         update(osd={'label':'Alimentazione','text':'Spegnimento' if action=='poweroff' else 'Riavvio','time':time.time()})
-        power.request(action)
+        power.request(action,'Voce')
     elif app=='home' and action.startswith('tune:'):
         try:iptv_http.play_shortcut(action[5:],state.get('internet'),mic_suspended)
         except (ValueError,OSError) as exc:
@@ -502,6 +509,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if iptv_http.get(self,path):return
         if browser_http.get(self,path):return
         if cast_http.get(self,path):return
+        if path=='/api/log':
+            with lock:link=dict(state.get('instruments') or {})
+            try:
+                query=dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query,max_num_fields=8))
+                return self.send(200,instruments.diagnostic_log(link,RELEASE,query))
+            except ValueError:return self.send(400,{'error':'Parametri del registro non validi'})
+            except OSError:return self.send(503,{'error':'Registro non disponibile'})
         if path=='/api/voice':return self.send(200,voice.snapshot())
         if path=='/api/screensaver':return self.send(200,state['screensaver'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
@@ -565,7 +579,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     label=next(p['name'] for p in options if p['id']==desired);update(energy_profile=desired,energy_profiles=options,energy_label=label,osd={'label':'Energia','text':label,'time':time.time()})
                 return self.send(200,{'ok':True})
             if path=='/api/power':
-                power.request(data['action']);return self.send(202,{'ok':True})
+                power.request(data['action'],'Telegrafo');return self.send(202,{'ok':True})
             if rom_http.post(self,path,data):return
             if iptv_http.post(self,path,data):return
             if path=='/api/bluetooth':
@@ -602,6 +616,7 @@ def main():
     update(touchpad=settings['touchpad'])
     av=av_manager.Manager(settings);av.start();rom_http.start()
     DATA.mkdir(parents=True,exist_ok=True)
+    instruments.record_event('Sistema','Avvio del servizio PepisOs '+RELEASE)
     for trial in pathlib.Path('/run/NetworkManager/system-connections').glob('pepisos-trial-*.nmconnection'):
         nm('connection','delete','uuid',trial.stem.removeprefix('pepisos-trial-'));trial.unlink(missing_ok=True)
     if 'brightness' in settings:controls('brightness',settings['brightness'])

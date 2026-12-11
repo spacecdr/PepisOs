@@ -1,13 +1,45 @@
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PepisOs · Centrale di comunicazione</title>
 <link rel="stylesheet" href="/fonts/steamwreck.css"><style>
 :root{color-scheme:dark;--bg:#101719;--panel:#192326;--brass:#ba9456;--gold:#e8c788;--ink:#f3e7ce;--dim:#a3aa9f;--green:#7dcea8;--copper:#9b613d}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:repeating-linear-gradient(0deg,#101719,#101719 4px,#131d1f 5px);font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:28px 20px 60px}header{border-bottom:2px solid var(--brass);padding:10px 0 25px;position:relative}h1,h2{font-family:'Steamwreck',Georgia,serif;font-weight:400;letter-spacing:.02em;color:var(--gold)}h1{font-size:clamp(32px,6vw,58px);margin:0;letter-spacing:3px}h2{font-size:25px;margin:5px 0 20px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase}.lead{color:var(--dim);line-height:1.6}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:22px}.plate{position:relative;background:var(--panel);border:2px solid var(--copper);border-radius:12px;padding:25px;box-shadow:inset 0 0 0 5px #11191b,0 9px 20px #0004}.plate:before,.plate:after{content:'⊖';color:var(--brass);position:absolute;font-size:15px;top:6px}.plate:before{left:8px}.plate:after{right:8px}.wide{grid-column:1/-1}.badge{display:inline-block;border:1px solid var(--brass);padding:7px 12px;border-radius:20px;font-size:12px;margin:10px 5px 0 0;color:var(--gold)}.online{color:var(--green);border-color:var(--green)}.reading{font-size:26px;color:var(--gold);overflow-wrap:anywhere}dl{display:grid;grid-template-columns:95px 1fr;gap:12px;font-size:15px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}button,input,select{font:inherit;border-radius:6px}button{background:#11191b;border:1px solid var(--brass);padding:12px 15px;color:var(--gold);cursor:pointer}button:hover,button:focus-visible{background:#33413e;outline:2px solid var(--gold)}button.primary{background:var(--gold);color:#172021;font-weight:700}button:disabled{opacity:.5;cursor:wait}input,select{width:100%;padding:12px;background:#0d1517;border:1px solid #65716c;color:var(--ink);margin:7px 0 16px}input[type=checkbox]{width:auto}input[type=range]{accent-color:var(--brass)}label{font-size:14px;color:var(--dim)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #987b4c44}.row .name{overflow-wrap:anywhere;font-weight:600}.row small{display:block;color:var(--dim);font-size:12px;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}.netlist{max-height:350px;overflow:auto}.note{font-size:13px;color:var(--dim);line-height:1.7}.status{padding:14px 0;color:var(--green);min-height:50px;white-space:pre-line}#notice{position:sticky;bottom:12px;background:#101a1cf5;border:1px solid var(--brass);padding:15px;border-radius:8px;display:none;z-index:2}.meter{height:18px;border:1px solid var(--brass);padding:3px;border-radius:4px;background:#0b1113}.meter>div{height:100%;background:linear-gradient(90deg,var(--green),var(--gold),#dd7958);width:0;transition:width .08s}.instruments{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.instrument .reading{font-family:Georgia,serif;font-size:34px}.decor{position:absolute;right:0;top:0;font-size:100px;color:#9b613d55;line-height:1;pointer-events:none}a{color:var(--gold)}@media(max-width:740px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.instruments{grid-template-columns:1fr}.plate{padding:22px}.actions button{flex:1}.decor{font-size:70px}}
-.heading-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.heading-row h1{margin:20px 0;font-size:clamp(34px,7vw,70px)}.remote-emblem{display:block;flex:0 0 110px;width:110px;height:176px;filter:drop-shadow(0 5px 8px #0008)}.remote-emblem:hover{transform:rotate(-4deg)}.remote-emblem:focus-visible{outline:3px solid var(--gold);border-radius:20px}.remote-emblem svg{width:100%;height:100%}@media(max-width:740px){.remote-emblem{flex-basis:74px;width:74px;height:130px}} </style><main><header><div class="eyebrow">Officina PepisOs · Console di bordo</div><div class="heading-row"><h1>Il telegrafo</h1><a class="remote-emblem" href="/telecomando" aria-label="Apri il telecomando IPTV" title="Telecomando IPTV"><svg viewBox="0 0 100 160" role="img" aria-hidden="true"><defs><linearGradient id="ottone" x2="1" y2="1"><stop stop-color="#f0d59c"/><stop offset=".5" stop-color="#9b613d"/><stop offset="1" stop-color="#e8c788"/></linearGradient></defs><path d="M40 12L30 2M60 12L70 2" stroke="#ba9456" stroke-width="3"/><rect x="15" y="12" width="70" height="144" rx="23" fill="#192326" stroke="url(#ottone)" stroke-width="4"/><rect x="24" y="25" width="52" height="22" rx="6" fill="#0b1113" stroke="#ba9456"/><path d="M28 38H38L43 31L50 42L57 33L63 38H72" fill="none" stroke="#7dcea8" stroke-width="2"/><circle cx="50" cy="79" r="23" fill="#101719" stroke="url(#ottone)" stroke-width="3"/><circle cx="50" cy="79" r="9" fill="#9b613d" stroke="#e8c788"/><path d="M50 59L46 65H54ZM50 99L46 93H54ZM30 79L36 75V83ZM70 79L64 75V83Z" fill="#e8c788"/><g fill="#101719" stroke="#ba9456"><rect x="28" y="112" width="17" height="10" rx="4"/><rect x="55" y="112" width="17" height="10" rx="4"/><rect x="28" y="131" width="17" height="10" rx="4"/><rect x="55" y="131" width="17" height="10" rx="4"/></g><g fill="#e8c788"><circle cx="24" cy="20" r="2"/><circle cx="76" cy="20" r="2"/><circle cx="24" cy="146" r="2"/><circle cx="76" cy="146" r="2"/></g></svg></a></div><p class="lead">Scegli la tua rete. La macchina ricorderà la strada.</p><span class="badge" id="mode">AVVIO</span><span class="badge" id="internet">VERIFICA INTERNET</span><span class="badge">ACCESSO SENZA LOGIN</span></header>
+.heading-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.heading-row h1{margin:20px 0;font-size:clamp(34px,7vw,70px)}.remote-emblem{display:block;flex:0 0 110px;width:110px;height:176px;filter:drop-shadow(0 5px 8px #0008)}.remote-emblem:hover{transform:rotate(-4deg)}.remote-emblem:focus-visible{outline:3px solid var(--gold);border-radius:20px}.remote-emblem svg{width:100%;height:100%}@media(max-width:740px){.remote-emblem{flex-basis:74px;width:74px;height:130px}} </style><main><header><div class="eyebrow">Officina PepisOs · Console di bordo</div><div class="heading-row"><h1>Il telegrafo</h1><a class="remote-emblem" href="/telecomando" aria-label="Apri il telecomando IPTV" title="Telecomando IPTV"><svg viewBox="0 0 100 160" role="img" aria-hidden="true"><defs><linearGradient id="ottone" x2="1" y2="1"><stop stop-color="#f0d59c"/><stop offset=".5" stop-color="#9b613d"/><stop offset="1" stop-color="#e8c788"/></linearGradient></defs><path d="M40 12L30 2M60 12L70 2" stroke="#ba9456" stroke-width="3"/><rect x="15" y="12" width="70" height="144" rx="23" fill="#192326" stroke="url(#ottone)" stroke-width="4"/><rect x="24" y="25" width="52" height="22" rx="6" fill="#0b1113" stroke="#ba9456"/><path d="M28 38H38L43 31L50 42L57 33L63 38H72" fill="none" stroke="#7dcea8" stroke-width="2"/><circle cx="50" cy="79" r="23" fill="#101719" stroke="url(#ottone)" stroke-width="3"/><circle cx="50" cy="79" r="9" fill="#9b613d" stroke="#e8c788"/><path d="M50 59L46 65H54ZM50 99L46 93H54ZM30 79L36 75V83ZM70 79L64 75V83Z" fill="#e8c788"/><g fill="#101719" stroke="#ba9456"><rect x="28" y="112" width="17" height="10" rx="4"/><rect x="55" y="112" width="17" height="10" rx="4"/><rect x="28" y="131" width="17" height="10" rx="4"/><rect x="55" y="131" width="17" height="10" rx="4"/></g><g fill="#e8c788"><circle cx="24" cy="20" r="2"/><circle cx="76" cy="20" r="2"/><circle cx="24" cy="146" r="2"/><circle cx="76" cy="146" r="2"/></g></svg></a></div><span class="badge" id="mode">AVVIO</span><span class="badge" id="internet">VERIFICA INTERNET</span></header>
 <div class="grid"><section class="plate wide"><h2>Stato della centrale</h2><div id="instruction" class="lead"></div><dl><dt>Rete</dt><dd id="ssid">—</dd><dt>Pannello</dt><dd id="ip">—</dd><dt>Gateway</dt><dd id="gateway">—</dd></dl><div class="actions"><span class="badge online">RETROGAMING · ANCHE OFFLINE</span><span class="badge" id="iptv">IPTV · SERVE INTERNET</span></div><p class="note">Retrogaming e IPTV sono disponibili dalla schermata del PepisOs. Gestisci giochi, rete e audio nelle linguette.</p></section>
 <section class="plate"><h2>Reti nell’etere</h2><p class="note">Seleziona una rete rilevata, oppure inserisci il nome di una rete nascosta.</p><button id="scan" type="button">↻ Scansiona reti Wi-Fi</button><div id="networks" class="netlist" aria-live="polite"></div></section>
 <section class="plate"><h2>Collega la macchina</h2><form id="connect"><label for="network">Nome della rete (SSID)</label><input id="network" name="ssid" autocomplete="off" maxlength="32" required placeholder="Scegli dall’elenco o scrivi qui"><label for="security">Sicurezza</label><select id="security"><option value="wpa-psk">WPA / WPA2 personale</option><option value="sae">WPA3 personale</option><option value="open">Rete aperta</option></select><label for="password">Password Wi-Fi</label><input id="password" type="password" autocomplete="new-password" placeholder="Password della rete"><label><input type="checkbox" id="show"> Mostra password</label><br><label><input type="checkbox" id="hidden"> Rete nascosta</label><p class="note">Le credenziali restano sul PepisOs. Se la connessione fallisce, torna su PepisOs-Setup per riprovare.</p><button class="primary" id="submit">Salva e connetti</button></form><p class="note">Il cambio rete interrompe il collegamento al portale. Dopo il collegamento alla rete scelta, usa l’indirizzo mostrato sullo schermo del PepisOs.</p></section>
 <section class="plate wide"><h2>Rotte memorizzate</h2><div id="saved"></div><p class="note">Le password sono conservate in file accessibili soltanto all’amministratore del dispositivo e non vengono restituite dal pannello.</p></section>
 <section class="plate wide"><h2>Strumentazione</h2><div class="instruments"><div class="instrument"><div class="eyebrow">Volume</div><div class="reading" id="volval">—</div><input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume"><button id="mute">Audio / muto</button><div id="audio" class="note"></div></div><div class="instrument"><div class="eyebrow">Luminosità</div><div class="reading" id="lightval">—</div><input id="brightness" type="range" min="5" max="100" step="5" aria-label="Luminosità"></div><div class="instrument"><div class="eyebrow">Accumulatore</div><div class="reading" id="battery">—</div><p id="charging" class="note"></p><p id="autonomy" class="note"></p></div></div><hr style="border:0;border-top:1px solid #987b4c44;margin:28px 0"><div class="row"><strong>Microfono · livello in tempo reale</strong><span id="micdb">—</span></div><div class="meter"><div id="micbar"></div></div><p id="micstatus" class="note"></p><p class="note">Il microfono misura solo il livello sul PepisOs: nessuna registrazione e nessuna trasmissione audio.</p></section>
 <section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><p class="note" style="text-align:center;margin-top:35px">PepisOs · CONSOLE DI BORDO · DIETPI</p><style>
+
+
+.remote-dimmer{position:fixed;inset:0;z-index:8;background:#080e10bf;opacity:0;pointer-events:none;transition:opacity .2s}
+.remote-preview-open .remote-dimmer{opacity:1}
+.remote-preview-open main>header{z-index:9}
+.remote-emblem .remote-hint{position:absolute;top:0;right:calc(var(--preview-width) + 10px);width:min(235px,40vw);color:var(--ink);background:linear-gradient(135deg,#253134,#131c1e);border:1px solid var(--brass);border-radius:8px;box-shadow:inset 0 0 0 3px #11191b,0 8px 26px #0009;padding:14px 16px;visibility:hidden;opacity:0;transition:opacity .18s;pointer-events:none}
+.remote-hint strong{display:block;color:var(--gold);font:32px/1.1 'Steamwreck',Georgia,serif}
+.remote-hint span{display:block;margin-top:6px;font-size:14px;line-height:1.45}
+main>header .remote-emblem{--preview-width:min(23vw,22vh,170px);filter:none;transform:none}
+.remote-emblem svg{position:absolute;top:0;right:0;transform-origin:top right;filter:drop-shadow(0 3px 4px #0009);transition:width .23s ease-out,height .23s ease-out,filter .23s}
+.remote-preview-open .remote-emblem svg{width:var(--preview-width);height:calc(var(--preview-width)*1.6);filter:drop-shadow(0 7px 10px #000b) drop-shadow(0 0 8px #c79b5438)}
+.remote-preview-open .remote-hint{visibility:visible;opacity:1}
+@media(prefers-reduced-motion:reduce){.remote-emblem svg,.remote-dimmer,.remote-emblem .remote-hint{transition:none}}
+
+/* Keep the main panel within reach even on a short phone screen. */
+main{padding-top:10px}
+main>header{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:4px 66px 10px 0}
+main>header .eyebrow{flex-basis:100%;font-size:10px;letter-spacing:2px}
+main>header .heading-row{margin-right:6px}
+main>header h1{font-size:clamp(34px,4vw,48px);line-height:1;margin:0}
+main>header .remote-emblem{position:absolute;inset:50% 0 auto auto;translate:0 -50%;width:48px;height:68px}
+main>header .badge{margin:0;padding:4px 8px;line-height:1.2}
+#settings-tabs{padding:5px 0;gap:5px}
+#settings-tabs button{min-height:44px;padding:7px 12px}
+main>.grid{margin-top:7px}
+@media(max-width:600px){
+ main{padding:6px 12px 40px}
+ main>header{padding-right:49px;gap:4px 6px}
+ main>header .heading-row{flex-basis:100%}
+ main>header .remote-emblem{width:44px;height:57px}
+ main>header .badge{font-size:11px}
+}
 main button:not(.remote-link){border-radius:8px;box-shadow:inset 0 1px 0 #f4cb8540,0 2px 3px #0005}
 main button:not(.primary):not([aria-selected=true]):not(:disabled){background:linear-gradient(180deg,#32403d,#1b2829 65%,#142021)}
 main button:not(:disabled):active{transform:translateY(1px)}
@@ -88,7 +120,146 @@ function panelChoice(title,message,action,{value,subject}={}){
 [data-panel="iptv"] .muted{color:var(--dim)}#iptv-message{white-space:pre-wrap;overflow-wrap:anywhere}#iptv-progress{color:var(--green)}
 [data-panel="iptv"] small{display:block;margin-top:12px}[data-panel="iptv"] .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 </style>
+
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const link=document.querySelector('header .remote-emblem');
+ if(!link)return;
+ const dimmer=document.createElement('div');dimmer.className='remote-dimmer';dimmer.setAttribute('aria-hidden','true');document.body.append(dimmer);
+ const hint=document.createElement('span');hint.className='remote-hint';hint.id='remote-hint';hint.setAttribute('role','tooltip');
+ const title=document.createElement('strong');title.textContent='Telecomando IPTV';
+ const text=document.createElement('span');text.textContent='Apri il telecomando per navigare nei menu IPTV e cambiare canale.';
+ hint.append(title,text);link.append(hint);link.removeAttribute('title');link.setAttribute('aria-describedby',hint.id);
+ const show=()=>document.body.classList.add('remote-preview-open');
+ const hide=()=>document.body.classList.remove('remote-preview-open');
+ link.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
+ link.addEventListener('pointerleave',hide);
+ link.addEventListener('focus',()=>{if(link.matches(':focus-visible'))show()});
+ link.addEventListener('blur',hide);link.addEventListener('click',hide);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+ window.addEventListener('blur',hide);window.addEventListener('pagehide',hide);
+});
+</script>
+<section id="event-log" class="plate wide" data-panel="log" hidden>
+<h2>Log</h2>
+<p id="log-summary"></p>
+<div class="log-tools">
+<label>Origine<select id="log-source"><option value="">Tutte le origini</option><option value="system">Sistema e applicazioni</option><option value="voice">Voce</option></select></label>
+<label>Avvio<select id="log-boot"><option value="">Tutti gli avvii registrati</option><option value="current">Avvio corrente</option><option value="previous">Avvii precedenti</option></select></label>
+<label>Esito<select id="log-outcome"><option value="">Tutti gli esiti</option><option value="sent">Comandi inoltrati</option><option value="rejected">Comandi scartati o rifiutati</option><option value="warning">Avvisi</option></select></label>
+<label>Cerca nel registro<input id="log-search" type="search" placeholder="Parola, comando o servizio"></label>
+<div class="log-actions">
+<label class="log-size">Eventi per pagina<select id="log-size"><option>10</option><option>25</option><option>50</option><option>100</option></select></label>
+<div class="log-updates"><button id="log-refresh" type="button">Aggiorna</button>
+<label class="log-live"><input id="log-live" type="checkbox" checked><span>In diretta</span></label></div></div>
+</div>
+<p id="log-status" role="status"></p><nav id="log-top" class="log-pages" aria-label="Pagine del registro" hidden></nav><ol id="log-rows"></ol>
+<nav id="log-bottom" class="log-pages" aria-label="Pagine del registro" hidden></nav>
+</section>
+<style>
+
+#event-log .log-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:12px;align-items:end;padding:14px;border:1px solid #735b3f;border-radius:8px;background:#121c1e}
+#event-log .log-tools label{display:grid;gap:5px;margin:0;min-width:0}
+#event-log .log-tools select,#event-log input[type=search],#log-refresh{height:44px;margin:0;width:100%;min-width:0;padding:0 10px}
+#event-log .log-actions{grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;border-top:1px solid #735b3f80;padding-top:10px}
+#event-log .log-size{width:9rem;max-width:100%}
+#event-log .log-updates{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;max-width:100%}
+#event-log #log-refresh{width:auto;padding-inline:14px}
+#event-log .log-updates .log-live{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+#event-log .log-live input{width:18px;height:18px;margin:0;accent-color:var(--brass)}
+.log-pages{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin:12px 0}
+.log-pages button{padding:5px 9px;min-height:40px;min-width:36px}
+.log-pages [aria-current=page]{background:var(--gold)!important;color:var(--bg)}
+.log-pages button:disabled{cursor:default}
+@media(max-width:850px){#event-log .log-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#event-log .log-tools{padding:10px;gap:9px}#event-log .log-tools select{font-size:14px}}
+#log-rows{list-style:none;padding:0;margin:0}
+#log-rows li{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:4px 18px;padding:12px 0;border-top:1px solid #735b3f}
+#log-rows time,#log-rows small,#log-summary,#log-status{color:var(--dim)}
+#log-rows strong,#log-rows small,#log-rows span{overflow-wrap:anywhere}
+#log-rows strong{color:var(--gold)}#log-rows li[data-level=warning] strong{color:#f3a681}
+#log-rows small,#log-rows .log-detail{grid-column:2}
+@media(max-width:600px){#log-rows li{display:block}#log-rows li>*{display:block;margin:3px 0}}
+</style>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const by=id=>document.getElementById('log-'+id),panel=document.getElementById('event-log');
+ const list=by('rows'),status=by('status');
+ let page=1,before=null,request=0,timer;
+ const size=by('size'),sizeKey='pepisos.log.pageSize';
+ try{
+  const saved=localStorage.getItem(sizeKey);
+  if(Array.from(size.options).some(option=>option.value===saved))size.value=saved;
+ }catch{}
+ const node=(name,value)=>{const n=document.createElement(name);n.textContent=value;return n};
+
+ function navigation(s){
+  for(const nav of panel.querySelectorAll('.log-pages')){
+   const children=[];
+   const button=(label,target,disabled,current=false)=>{
+    const b=node('button',label);b.type='button';b.disabled=disabled;
+    if(current)b.setAttribute('aria-current','page');
+    b.onclick=()=>{page=target;refresh();if(nav===by('bottom'))by('top').scrollIntoView({block:'center'})};
+    children.push(b);
+   };
+   button('‹',s.page-1,s.page<=1);children.at(-1).setAttribute('aria-label','Pagina precedente');
+   const numbers=[...new Set([1,s.page-1,s.page,s.page+1,s.pages])].filter(n=>n>0&&n<=s.pages).sort((a,b)=>a-b);
+   let last=0;
+   for(const n of numbers){
+    if(n-last>1)children.push(node('span','…'));
+    button(String(n),n,false,n===s.page);last=n;
+   }
+   button('›',s.page+1,s.page>=s.pages);children.at(-1).setAttribute('aria-label','Pagina successiva');
+   const active=document.activeElement,focus=nav.contains(active)?children.find(b=>b.textContent===active.textContent&&!b.disabled):null;
+   nav.replaceChildren(...children);if(focus)focus.focus({preventScroll:true});nav.hidden=s.pages<=1;
+  }
+ }
+ function render(s){
+  const rows=document.createDocumentFragment();
+  for(const e of s.events){
+   const row=document.createElement('li');row.dataset.level=e.level;
+   const date=new Date(e.time*1000),time=node('time',date.toLocaleString(document.documentElement.lang||'it'));
+   time.dateTime=date.toISOString();row.append(time,node('strong',e.source));
+   const detail=node('span',e.message);detail.className='log-detail';if(e.category==='voice')detail.translate=false;row.append(detail);
+   if(e.category==='voice')row.append(node('small',[e.outcome,e.action,e.app,Number.isFinite(e.confidence)?e.confidence+'%':null].filter(Boolean).join(' · ')));
+   rows.append(row);
+  }
+  list.replaceChildren(rows);navigation(s);
+  const en=document.documentElement.lang==='en';
+  status.textContent=s.total?(en?'Page ':'Pagina ')+s.page+' / '+s.pages+' · '+s.total+(en?' events':' eventi'):'Nessun evento corrispondente.';
+  if(!s.journal)status.textContent+=' '+(en?'System log partially available.':'Registro di sistema parzialmente disponibile.');
+ }
+ async function refresh(){
+  if(panel.hidden||document.hidden)return;
+  const id=++request;
+  const params=new URLSearchParams({page,size:size.value});
+  if(before!==null&&page>1)params.set('before',before);
+  for(const field of ['source','boot','outcome','search'])if(by(field).value)params.set(field,by(field).value);
+  try{
+   const r=await fetch('/api/log?'+params,{cache:'no-store'});if(!r.ok)throw Error();
+   const s=await r.json();if(id!==request)return;page=s.page;before=s.before;
+   const en=document.documentElement.lang==='en';
+   by('summary').textContent=['PepisOs '+s.version,'Linux '+s.kernel,(en?'Uptime ':'Attivo da ')+Math.floor(s.uptime/3600)+'h '+Math.floor(s.uptime%3600/60)+'m',
+    s.free_gib+' GiB '+(en?'free':'liberi'),[s.link,s.device].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+   render(s);
+  }catch{if(id===request)status.textContent='Impossibile leggere il registro.'}
+ }
+ for(const field of ['source','boot','outcome','search'])by(field).addEventListener('input',()=>{
+  ++request;page=1;before=null;clearTimeout(timer);timer=setTimeout(refresh,field==='search'?180:0);
+ });
+ size.onchange=()=>{
+  try{localStorage.setItem(sizeKey,size.value)}catch{}
+  clearTimeout(timer);page=1;before=null;refresh();
+ };
+ by('refresh').onclick=refresh;
+ by('live').onchange=()=>{if(by('live').checked)refresh()};
+ window.addEventListener('pepisos:tab',e=>{if(e.detail==='log')refresh()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&by('live').checked)refresh()});
+ setInterval(()=>{if(page===1&&by('live').checked)refresh()},8000);
+});
+</script>
 <section class="plate wide" data-panel="voce"><h2>Comandi vocali</h2>
+<p>Inizia ogni comando con «Pepis», anche per i canali. Esempi: «Pepis giochiamo», «Pepis esci», «Pepis canale avanti».</p>
 <label class="touchpad-option"><input id="voice-master" type="checkbox"> Riconoscimento vocale</label>
 <p id="voice-state" aria-live="polite"></p><div id="voice-commands" class="voice-grid"></div><p id="voice-message" role="status"></p></section>
 <style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
@@ -152,7 +323,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     for(const phrase of row.phrases){
      const remove=button('×',()=>save({action:'remove',phrase},true));
      remove.setAttribute('aria-label','Rimuovi la frase '+phrase);remove.title='Rimuovi frase';
-     const chip=text('span',phrase+' ');chip.className='alias-chip';chip.append(remove);card.append(chip);
+     const chip=text('span','Pepis '+phrase.replace(/^pepis\s+/i,'')+' ');chip.className='alias-chip';chip.append(remove);card.append(chip);
     }
     list.append(card);
    }
@@ -180,7 +351,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <section class="plate wide" data-panel="iptv"><h2>IPTV</h2><div class="iptv-tabs" role="tablist" aria-label="Sezioni IPTV"><button type="button" role="tab" id="iptv-tab-playlist" aria-controls="iptv-pane-playlist" aria-selected="true" tabindex="0">Playlist</button><button type="button" role="tab" id="iptv-tab-bouquet" aria-controls="iptv-pane-bouquet" aria-selected="false" tabindex="-1">Bouquet</button><button type="button" role="tab" id="iptv-tab-canali" aria-controls="iptv-pane-canali" aria-selected="false" tabindex="-1">Parole dei canali</button></div><p id="iptv-message" role="alert"></p><div class="iptv-block" role="tabpanel" id="iptv-pane-playlist" aria-labelledby="iptv-tab-playlist"><h3>Playlist M3U</h3><p>Importa da indirizzo o carica un file. La lista viene conservata sul PepisOs e aggiornata soltanto quando lo richiedi da questa linguetta.</p><div id="iptv-sources"></div><form id="iptv-urlform"><label for="iptv-url">Nuovo indirizzo HTTP / HTTPS</label><input type="text" inputmode="url" spellcheck="false" id="iptv-url" placeholder="https://…" autocomplete="off" required><button class="iptv-import" type="submit">Scarica e sostituisci</button></form><p><button class="iptv-import" id="iptv-refresh">Aggiorna dall’indirizzo salvato</button></p><hr><form id="iptv-fileform"><label for="iptv-file">File M3U / M3U8 (fino a 4 GiB)</label><p><input id="iptv-file" type="file" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl" required></p><button class="iptv-import">Carica e sostituisci</button></form><progress id="iptv-transfer" hidden max="100"></progress><p id="iptv-progress" role="status"></p><small class="muted">Durante l’importazione la lista precedente rimane utilizzabile.</small></div>
-<div class="iptv-block" role="tabpanel" id="iptv-pane-bouquet" aria-labelledby="iptv-tab-bouquet" hidden><h3>Bouquet disponibili sullo schermo</h3><p>Abilita i bouquet che vuoi vedere nell’applicazione. I preferiti si scelgono sullo schermo del PepisOs o con il telecomando.</p><input id="iptv-search" type="search" placeholder="Cerca bouquet…" aria-label="Cerca bouquet"><div id="iptv-groups"></div><div class="row"><button id="iptv-prev">← Precedenti</button><span id="iptv-page"></span><button id="iptv-next">Successivi →</button></div></div><div class="iptv-block" role="tabpanel" id="iptv-pane-canali" aria-labelledby="iptv-tab-canali" hidden><h3>Parole dei canali</h3><p>Pronuncia una frase salvata dalla console o da IPTV per riprodurre subito il canale.</p>
+<div class="iptv-block" role="tabpanel" id="iptv-pane-bouquet" aria-labelledby="iptv-tab-bouquet" hidden><h3>Bouquet disponibili sullo schermo</h3><p>Se il canale si interrompe o si blocca, PepisOs prova a riaprirlo tre volte. Se i tentativi falliscono, attende 30 secondi e riparte.</p><p>Abilita i bouquet che vuoi vedere nell’applicazione. I preferiti si scelgono sullo schermo del PepisOs o con il telecomando.</p><input id="iptv-search" type="search" placeholder="Cerca bouquet…" aria-label="Cerca bouquet"><div id="iptv-groups"></div><div class="row"><button id="iptv-prev">← Precedenti</button><span id="iptv-page"></span><button id="iptv-next">Successivi →</button></div></div><div class="iptv-block" role="tabpanel" id="iptv-pane-canali" aria-labelledby="iptv-tab-canali" hidden><h3>Parole dei canali</h3><p>Salva solo il nome o la frase del canale. Per esempio, salva «cinema» e pronuncia «Pepis cinema» dalla console o da IPTV.</p>
 <form id="voice-form"><label for="voice-search">Cerca un canale nei bouquet abilitati</label>
 <input id="voice-search" type="search" autocomplete="off" maxlength="128" placeholder="Digita il nome del canale"><div id="voice-results" aria-live="polite"></div><p id="voice-selection" aria-live="polite"></p>
 <label for="voice-phrase">Parole o frasi, separate da virgole</label><input id="voice-phrase" type="text" required maxlength="600" placeholder="Ad esempio: cinema, serata cinema"><button id="voice-add" type="submit" disabled>Aggiungi associazione</button></form>
@@ -234,7 +405,7 @@ let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElemen
 <section class="plate wide" data-panel="cast"><h2>⚙ Il telegrafo senza fili</h2><p class="lead">Audio, video e duplicazione dello schermo</p><p id="cast-status" role="status">Ricezione non attiva</p><div class="actions"><button id="cast-airplay">Apri AirPlay</button><button id="cast-dlna">Apri Android / DLNA</button><button id="cast-android">Prepara duplicazione Android</button><button id="cast-exit">Esci alla console</button></div><p class="note">Apri la ricezione dalla console o da qui. Se è aperto un gioco, IPTV o Chrome, torna prima alla console: la richiesta resta in attesa. Si riceve da un protocollo alla volta. Nome visibile: <strong>PepisOs · Telegrafo</strong>. Telefono e PepisOs devono essere sulla stessa rete locale; Internet non serve per i contenuti locali. Audio: cuffie Bluetooth → HDMI → altoparlanti.</p><h3>iPhone, iPad e Mac · AirPlay</h3><p>Apri AirPlay, poi sul dispositivo Apple scegli <strong>Centro di Controllo → Duplica schermo → PepisOs · Telegrafo</strong>. Per la sola musica scegli PepisOs tra le uscite AirPlay. Per inviare un video direttamente dall’app YouTube su iPhone o iPad, tocca <strong>Trasmetti → AirPlay e Bluetooth → PepisOs · Telegrafo</strong>. Per mostrare le altre app usa Duplica schermo (icona con due rettangoli sovrapposti). I contenuti protetti DRM possono mostrare uno schermo nero.</p><h3>Android · Invia musica e video</h3><p>Apri Android / DLNA. In un’app compatibile DLNA/UPnP, come BubbleUPnP, scegli PepisOs · Telegrafo come dispositivo di riproduzione e invia il contenuto. DLNA invia contenuti multimediali, non duplica l’intero schermo. Il ricevitore non è un Chromecast e non compare necessariamente nel pulsante Cast delle app Google.</p><h3>Android · Duplica lo schermo con audio</h3><p>Android 11 o successivo: abilita <strong>Opzioni sviluppatore → Debug wireless</strong>. Apri <strong>Abbina dispositivo con codice</strong>; inserisci qui IP, porta di abbinamento e codice a 6 cifre. Il codice è usato solo per l’abbinamento e non viene salvato. La chiave del dispositivo viene conservata sul PepisOs. Dopo l’abbinamento usa la <strong>porta di connessione</strong> mostrata nella schermata principale del Debug wireless: è diversa dalla porta di abbinamento e può cambiare.</p><div class="romtools"><input id="cast-pair-address" placeholder="IP:porta di abbinamento" aria-label="IP e porta di abbinamento Android" autocomplete="off"><input id="cast-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre" aria-label="Codice di abbinamento Android" autocomplete="off"><button id="cast-pair">Abbina Android</button></div><div class="romtools"><input id="cast-address" placeholder="IP:porta di connessione" aria-label="IP e porta di connessione Android" autocomplete="off"><button id="cast-connect">Duplica Android</button></div><p class="note">Prima premi Prepara duplicazione Android. L’audio richiede Android 11+; su Android 11 lascia il telefono sbloccato all’avvio. App protette possono impedire la cattura. Non viene richiesto accesso al microfono del telefono. La ricezione termina con Esc, Ctrl+Alt+Q o Esci alla console; il telefono resta abbinato finché non revochi PepisOs nelle impostazioni Debug wireless.</p></section>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
-const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['sistema','Sistema']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
+const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
 const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','Collega la macchina':'rete','Rotte memorizzate':'rete','Strumentazione':'stato','Nuova rotta':'rete','Alimentazione':'sistema'};
 for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
 const host=by('settings-tabs');document.querySelector('main header').after(host);

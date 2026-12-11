@@ -17,7 +17,7 @@ RUNTIME=Path('/opt/pepisos/voice-runtime')
 COMMANDS={
     'retro':('Retrogaming',('retrogaming','retro gaming','retrò gaming'),{'home'}),
     'games':('Giochiamo',('giochiamo',),{'home'}),
-    'iptv':('IPTV',('iptv','i pi ti vu','i pi tivù','ip tv'),{'home'}),
+    'iptv':('IPTV',('iptv','i pi ti vu'),{'home'}),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
     'previous':('Canale indietro',('canale indietro',),{'iptv'}),
     'up':('Alza volume',('alza volume',),None),
@@ -35,10 +35,15 @@ ENGLISH={
     'mute':('mute',),'poweroff':('shut down',),'reboot':('restart',),'exit':('exit',),'stop':('stop',),'aliases':(),
 }
 MODELS={'it':'vosk-model-small-it-0.22','en':'vosk-model-small-en-us-0.15'}
-RESERVED={p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
+RESERVED={'i pi tivù','ip tv'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
 
 def normalize(text):
     return ' '.join(unicodedata.normalize('NFC',text).lower().split())
+
+WAKE_WORD='pepis'
+
+def alias_phrase(text):
+    return normalize(text).removeprefix(WAKE_WORD+' ')
 
 def context():
     for name,file in [('iptv','pepisos-iptv.sock'),('retro','pepisos-retro.json'),
@@ -116,7 +121,15 @@ class RecognitionLog:
 class Decoder:
     def __init__(self,model,phrases):
         self.lib=model.lib
-        grammar=json.dumps([*phrases,'[unk]'],ensure_ascii=False).encode()
+        # Both shipped dictionaries lack the proper name. Use their phonetic
+        # spelling only inside the decoder; commands and logs use "pepis".
+        self.prefix=WAKE_WORD if model.knows(WAKE_WORD) else 'pep is'
+        if not model.knows(self.prefix):raise RuntimeError('Pronuncia di Pepis non disponibile')
+        commands=[p.removeprefix(WAKE_WORD+' ') for p in phrases]
+        # Bare commands compete acoustically but never authorize an action.
+        utterances=[self.prefix+' '+p for p in commands]+commands
+
+        grammar=json.dumps([*utterances,'[unk]'],ensure_ascii=False).encode()
         self.rec=self.lib.vosk_recognizer_new_grm(model.model,16000,grammar)
         if not self.rec:raise RuntimeError('Grammatica vocale non disponibile')
         self.lib.vosk_recognizer_set_words(self.rec,1)
@@ -125,7 +138,10 @@ class Decoder:
             result=json.loads(self.lib.vosk_recognizer_result(self.rec))
             words=result.get('result',[])
             if words and result.get('text'):
-                return result['text'], min(w['conf'] for w in words)
+                text=result['text']
+                if text.startswith(self.prefix+' '):
+                    text=WAKE_WORD+' '+text[len(self.prefix)+1:]
+                return text, min(w['conf'] for w in words)
         return None
     def close(self):
         if self.rec:self.lib.vosk_recognizer_free(self.rec);self.rec=None
@@ -150,7 +166,7 @@ class Voice:
             return self.models[code]
     def sync_aliases(self):
         rows=self.store.alias_rows()
-        aliases={r['phrase']:r['id'] for r in rows if r['enabled'] and r['phrase'] not in RESERVED}
+        aliases={alias_phrase(r['phrase']):r['id'] for r in rows if r['enabled'] and alias_phrase(r['phrase']) not in RESERVED}
         if aliases!=self.aliases:
             self.aliases=aliases;self.version+=1
         return rows
@@ -180,9 +196,9 @@ class Voice:
                     raise ValueError('Seleziona un canale dai risultati')
                 raw=data.get('phrase')
                 if not isinstance(raw,str):raise ValueError('Inserisci almeno una parola o frase')
-                phrases=list(dict.fromkeys(normalize(item) for item in raw.split(',')))
+                phrases=list(dict.fromkeys(alias_phrase(item) for item in raw.split(',')))
                 for phrase in phrases:
-                    if not re.fullmatch(r"[a-zàèéìòù]+(?:[ '][a-zàèéìòù]+){0,4}",phrase) or len(phrase)>55 or phrase in RESERVED:
+                    if not re.fullmatch(r"[a-zàèéìòù]+(?:[ '][a-zàèéìòù]+){0,4}",phrase) or len(phrase)>55 or phrase in RESERVED or WAKE_WORD in phrase.split():
                         raise ValueError('Ogni frase deve contenere da una a cinque parole ed essere diversa dai comandi')
                     if not self.load().knows(phrase):raise ValueError(f'«{phrase}» contiene una parola assente dal dizionario della lingua selezionata')
                 self.store.add_aliases(cid,phrases)
@@ -196,7 +212,7 @@ class Voice:
             result={phrase:key for key,(_,phrases,apps) in COMMANDS.items() if self.options[key] and (apps is None or app in apps) for phrase in (ENGLISH[key] if language.selected()=='en' else phrases)}
             if app in COMMANDS['aliases'][2] and self.options['aliases']:
                 result.update({k:'tune:'+cid for k,cid in self.aliases.items()})
-            return result
+            return {WAKE_WORD+' '+phrase:action for phrase,action in result.items()}
     def offer(self,pcm):
         if self.enabled:
             self.last_pcm=time.monotonic()

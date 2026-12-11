@@ -7,24 +7,33 @@ from PIL import Image, ImageDraw
 from dashboard import Dashboard, E, W, H, C, txt, panel, gear
 from iptv_store import Store
 from iptv_video import Video
+from instruments import record_event
 class Recovery:
  def __init__(self):self.reset()
  def reset(self):self.attempt=0;self.due=None;self.started=0;self.last_progress=0;self.last_position=None;self.stable_since=None;self.message=''
- def failed(self,now):
+ def failed(self,now,reason='Flusso interrotto'):
   if self.due is not None:return
   if self.attempt>=3:self.due=now+30;self.message='Segnale interrotto · nuovo ciclo tra 30 secondi'
   else:self.due=now+1;self.message=f'Riconnessione {self.attempt+1} / 3'
+  record_event('IPTV',reason+' · '+self.message,warning=True)
  def tick(self,now):
   if self.due is None or now<self.due:return False
-  if self.attempt>=3:self.attempt=0
-  self.attempt+=1;self.due=None;self.started=now;self.last_progress=now;self.stable_since=None;self.last_position=None;self.message=f'Riconnessione {self.attempt} / 3';return True
+  if self.attempt>=3:
+   self.attempt=0;self.message='Connessione al segnale…'
+  else:
+   self.attempt+=1;self.message=f'Riconnessione {self.attempt} / 3'
+  self.due=None;self.started=now;self.last_progress=now;self.stable_since=None;self.last_position=None;return True
  def progress(self,pos,now,paused=False):
-  if paused:self.last_progress=now;self.stable_since=None;return
-  if pos is not None and (self.last_position is None or abs(pos-self.last_position)>.05):
+  if paused:
+   self.last_progress=now;self.stable_since=None
+   return
+  if pos is not None and (self.last_position is None or pos!=self.last_position):
    self.last_position=pos;self.last_progress=now
    if self.stable_since is None:self.stable_since=now
-   if now-self.stable_since>30:self.attempt=0;self.message=''
-  elif now-self.last_progress>20:self.stable_since=None;self.failed(now)
+   if now-self.stable_since>=30:self.attempt=0
+   self.message=''
+  elif now-self.last_progress>=(12 if self.last_position is None else 8):
+   self.stable_since=None;self.failed(now,'Riproduzione bloccata')
 class Logos:
  def __init__(self,root):
   self.root=root/'logos';self.root.mkdir(exist_ok=True);self.cache=collections.OrderedDict();self.pending=set();self.queue=queue.Queue(maxsize=80);threading.Thread(target=self.worker,daemon=True).start()
@@ -252,6 +261,22 @@ class IPTV(Dashboard):
     began=time.monotonic();im=view.draw();self.draw_ms=round((time.monotonic()-began)*1000,1);last_key=key
     self.pending_image=im.tobytes()
    except Exception as e:print('IPTV draw:',repr(e),flush=True)
+ def update_playback(self,now):
+  while True:
+   try:generation,event,value=self.video.events.get_nowait()
+   except queue.Empty:break
+   if self.playing and generation==self.video.generation:
+    if event=='end':self.recovery.failed(now)
+    elif event=='loaded' and self.recovery.due is None:self.recovery.last_progress=now
+  if self.playing:
+   snap=self.video.snapshot
+   try:pos=float(snap.get('time-pos'))
+   except (TypeError,ValueError):pos=None
+   current=snap.get('generation')==self.video.generation
+   if current and snap.get('moving_video'):pos=self.video.frames_rendered
+   if self.recovery.due is None:
+    self.recovery.progress(pos if current else None,now,current and snap.get('pause')=='yes' and snap.get('paused-for-cache')!='yes')
+   if self.recovery.tick(now):self.video.command('loadfile',self.playing['url'],'replace')
  def loop(self):
   last_report=0;last_pixels=None;frame_times=collections.deque(maxlen=300);last_frame=None;started=time.monotonic();frames=0
   try:
@@ -275,18 +300,7 @@ class IPTV(Dashboard):
        try:reply.append(now-stamp<2 and self.action(command))
        finally:done.set()
       elif now-stamp<2:self.action(action)
-     while True:
-      try:event,value=self.video.events.get_nowait()
-      except queue.Empty:break
-      if self.playing:
-       if event=='end' and value!=2:self.recovery.failed(now)
-       elif event=='loaded':self.recovery.message='';self.recovery.last_progress=now
-     if self.playing:
-      snap=self.video.snapshot
-      try:pos=float(snap.get('time-pos'))
-      except (TypeError,ValueError):pos=None
-      if self.recovery.due is None:self.recovery.progress(pos,now,snap.get('pause')=='yes')
-      if self.recovery.tick(now):self.video.command('loadfile',self.playing['url'],'replace')
+     self.update_playback(now)
      if now-self.last_refresh>3:self.refresh();self.last_refresh=now
      self.group_offset=max(0,min(self.group_offset,self.left_index))
      if self.left_index>=self.group_offset+8:self.group_offset=self.left_index-7

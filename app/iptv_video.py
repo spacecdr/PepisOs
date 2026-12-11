@@ -8,13 +8,16 @@ PROC=c.CFUNCTYPE(P,P,c.c_char_p)
 class Init(c.Structure):_fields_=[('proc',PROC),('ctx',P)]
 class DRM(c.Structure):_fields_=[('fd',I),('crtc',I),('connector',I),('atomic',P),('render_fd',I)]
 class Event(c.Structure):_fields_=[('id',I),('error',I),('userdata',c.c_uint64),('data',P)]
+class EndFile(c.Structure):
+ _fields_=[('reason',I),('error',I),('entry',c.c_int64),('insert',c.c_int64),('count',I)]
+
 def bind(lib,name,args,result):
  fn=getattr(lib,name);fn.argtypes=args;fn.restype=result;return fn
 class Video:
  def __init__(self):
   from display_session import apply
   if not apply():os.environ['SDL_VIDEODRIVER']='kmsdrm'
-  os.environ['PULSE_SERVER']='unix:/run/pepisos-audio/native';self.s=c.CDLL('libSDL2-2.0.so.0');self.gl=c.CDLL('libGLESv2.so.2');self.m=c.CDLL('libmpv.so.2');self.timings={};self.commands=queue.Queue();self.events=queue.Queue();self.running=True;self.snapshot={}
+  os.environ['PULSE_SERVER']='unix:/run/pepisos-audio/native';self.s=c.CDLL('libSDL2-2.0.so.0');self.gl=c.CDLL('libGLESv2.so.2');self.m=c.CDLL('libmpv.so.2');self.timings={};self.commands=queue.Queue();self.events=queue.Queue();self.running=True;self.snapshot={};self.generation=0;self.frames_rendered=0
   for name,args,res in [('SDL_Init',[U],I),('SDL_GL_SetAttribute',[I,I],I),('SDL_CreateWindow',[c.c_char_p,I,I,I,I,U],P),('SDL_GL_CreateContext',[P],P),('SDL_GL_GetProcAddress',[c.c_char_p],P),('SDL_GL_SetSwapInterval',[I],I),('SDL_GL_SwapWindow',[P],None),('SDL_GL_GetDrawableSize',[P,c.POINTER(I),c.POINTER(I)],None),('SDL_PollEvent',[P],I),('SDL_ShowCursor',[I],I),('SDL_GL_DeleteContext',[P],None),('SDL_DestroyWindow',[P],None),('SDL_Quit',[],None)]:setattr(self,name,bind(self.s,name,args,res))
   if self.SDL_Init(0x20|0x4000)<0:raise RuntimeError('SDL video non disponibile')
   self.SDL_GL_SetAttribute(17,3);self.SDL_GL_SetAttribute(18,0);self.SDL_GL_SetAttribute(21,4);self.SDL_GL_SetAttribute(5,1)
@@ -44,29 +47,42 @@ class Video:
   self.proc=PROC(lambda ctx,name:self.SDL_GL_GetProcAddress(name));init=Init(self.proc,None);api=c.create_string_buffer(b'opengl');self.render_fd=os.open('/dev/dri/renderD128',os.O_RDWR);drm=DRM(-1,0,0,None,self.render_fd);advanced=I(1);params=(Param*5)(Param(1,c.cast(api,P)),Param(2,c.cast(c.byref(init),P)),Param(16,c.cast(c.byref(drm),P)),Param(10,c.cast(c.byref(advanced),P)),Param(0,None));self.render=P()
   if self.mpv_render_context_create(c.byref(self.render),self.handle,params)<0:raise RuntimeError('mpv GL initialization failed')
   self.worker=threading.Thread(target=self.control,daemon=True);self.worker.start();self.eventbuf=(c.c_uint64*8)()
- def command(self,*args):self.commands.put(args)
+ def command(self,*args):
+  if args[0] in ('loadfile','stop'):self.generation+=1
+  self.commands.put((self.generation,args))
  def prop(self,name):
   p=self.mpv_get_property_string(self.handle,name.encode())
   if not p:return None
   try:return c.string_at(p).decode()
   finally:self.mpv_free(p)
  def control(self):
-  last=0
+  last=0;generation=0;entry=None;started=None
   while self.running:
    try:
     while True:
-     args=self.commands.get_nowait()
+     generation,args=self.commands.get_nowait()
      if args and args[0]=='loadfile':
       reset=(c.c_char_p*4)(b'set',b'aid',b'auto',None);self.mpv_command(self.handle,reset)
-     a=(c.c_char_p*(len(args)+1))(*(str(x).encode() for x in args),None);self.mpv_command(self.handle,a)
+     a=(c.c_char_p*(len(args)+1))(*(str(x).encode() for x in args),None);status=self.mpv_command(self.handle,a)
+     if args[0]=='loadfile':
+      current=self.prop('playlist/0/id') if status>=0 else None
+      entry=int(current) if current is not None else None
+      started=None
+      if status<0:self.events.put((generation,'end',4))
+     elif args[0]=='stop':entry=started=None
    except queue.Empty:pass
    ev=self.mpv_wait_event(self.handle,.02).contents
-   if ev.id==7:
-    # mpv_event_end_file starts with reason,error. Copy before next wait_event.
-    reason=I.from_address(ev.data).value if ev.data else -1;error=I.from_address(ev.data+4).value if ev.data else 0;print('IPTV end-file reason/error',reason,error,flush=True);self.events.put(('end',reason))
-   elif ev.id==8:self.events.put(('loaded',None))
+   if ev.id==6 and ev.data:
+    started=c.c_int64.from_address(ev.data).value
+   elif ev.id==7 and ev.data:
+    end=EndFile.from_address(ev.data)
+    if entry is not None and end.entry==entry:
+     if end.reason==5 and end.count>0:entry=end.insert
+     elif end.reason not in (2,3):self.events.put((generation,'end',end.reason))
+   elif ev.id==8 and entry is not None and started==entry:
+    self.events.put((generation,'loaded',None))
    if time.monotonic()-last>.25:
-    self.snapshot={name:self.prop(name) for name in ('time-pos','pause','paused-for-cache','video-params/w','video-params/h','hwdec-current','audio-codec-name','aid','mute','volume','current-ao','audio-device','audio-params','audio-out-params','audio-pts','frame-drop-count','decoder-frame-drop-count','avsync','estimated-vf-fps')};last=time.monotonic()
+    self.snapshot={'generation':generation,'moving_video':bool(self.prop('video-params/w')) and self.prop('current-tracks/video/image')!='yes',**{name:self.prop(name) for name in ('time-pos','pause','paused-for-cache','video-params/w','video-params/h','hwdec-current','audio-codec-name','aid','mute','volume','current-ao','audio-device','audio-params','audio-out-params','audio-pts','frame-drop-count','decoder-frame-drop-count','avsync','estimated-vf-fps')}};last=time.monotonic()
  def upload(self,pixels):
   self.glActiveTexture(0x84c0);self.glBindTexture(0xde1,self.texture);self.glPixelStorei(0xcf5,1);self.glTexImage2D(0xde1,0,0x1908,1280,720,0,0x1908,0x1401,c.c_char_p(pixels))
  def present(self,video=True,screenshot=None,cursor=None):
@@ -80,7 +96,7 @@ class Video:
   began=time.perf_counter()
   updated=self.mpv_render_context_update(self.render)
   if video and updated&1:
-   fbo=FBO(self.video_fbo.value,self.width,self.height,0);flip=I(0);block=I(0);params=(Param*4)(Param(3,c.cast(c.byref(fbo),P)),Param(4,c.cast(c.byref(flip),P)),Param(12,c.cast(c.byref(block),P)),Param(0,None));self.mpv_render_context_render(self.render,params)
+   fbo=FBO(self.video_fbo.value,self.width,self.height,0);flip=I(0);block=I(0);params=(Param*4)(Param(3,c.cast(c.byref(fbo),P)),Param(4,c.cast(c.byref(flip),P)),Param(12,c.cast(c.byref(block),P)),Param(0,None));self.mpv_render_context_render(self.render,params);self.frames_rendered+=1
   rendered=time.perf_counter()
   self.glBindFramebuffer(0x8d40,0);self.glViewport(0,0,self.width,self.height);self.glDisable(0xc11);self.glDisable(0xb71);self.glDisable(0xb44);self.glEnable(0xbe2);self.glBlendFunc(0x302,0x303);self.glUseProgram(self.program);self.glActiveTexture(0x84c0);self.glBindTexture(0xde1,self.texture);self.glUniform1i(self.glGetUniformLocation(self.program,b'image'),0);self.glBindBuffer(0x8892,self.vbo);self.glBufferData(0x8892,c.sizeof(self.vertices),self.vertices,0x88e4);self.glEnableVertexAttribArray(0);self.glEnableVertexAttribArray(1);self.glVertexAttribPointer(0,2,0x1406,0,16,P(0));self.glVertexAttribPointer(1,2,0x1406,0,16,P(8))
   if video:
