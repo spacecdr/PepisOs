@@ -269,7 +269,7 @@ def diagnostic_log(state, version, query=None):
 
 
 # Feed content stays in /run so frequent console status requests remain small.
-DEFAULT_NEWS = {'speed': 42, 'home': True, 'saver': True, 'urls': ['https://www.ansa.it/sito/ansait_rss.xml']}
+DEFAULT_NEWS = {'home_speed': 42, 'saver_speed': 42, 'home': True, 'saver': True, 'urls': ['https://www.ansa.it/sito/ansait_rss.xml']}
 NEWS_FILE = Path('/run/pepisos-news.json')
 
 
@@ -290,10 +290,13 @@ def news_options(data):
             raise ValueError('Usa un indirizzo HTTP o HTTPS per ogni feed')
         if url not in result:
             result.append(url)
-    speed=data.get('speed',42)
-    if type(speed) is not int or not 15<=speed<=120:
-        raise ValueError('Scegli una velocità tra 15 e 120')
-    return dict(home=data['home'],saver=data['saver'],urls=result,speed=speed)
+    options=dict(home=data['home'],saver=data['saver'],urls=result)
+    for key in ('home_speed','saver_speed'):
+        speed=data.get(key,data.get('speed',42))
+        if type(speed) is not int or not 15<=speed<=120:
+            raise ValueError('Scegli una velocità tra 15 e 120')
+        options[key]=speed
+    return options
 
 
 def feed_items(raw):

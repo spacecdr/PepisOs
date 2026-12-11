@@ -129,7 +129,9 @@ class DriftField:
         self.sites=[(x+(row%2)*step/2,y) for row,y in enumerate(range(-54,height+55,step))
                     for x in range(-54,width+55,step)]
         self.phase=int.from_bytes(os.urandom(2),'little')/65536*math.tau
-        self.clock_minute=None
+        self.clock_enabled=True
+        self.clock_level=1
+        self.clock_key=None
         self.clock_image=None
 
     def streaks(self,t):
@@ -151,20 +153,22 @@ class DriftField:
 
     def clock(self,elapsed):
         import time
+        if not self.clock_enabled:return None,0,0,0
         minute=time.strftime('%H:%M')
-        if minute!=self.clock_minute:
+        scale=1+(self.clock_level-1)*.5
+        if (minute,self.clock_level)!=self.clock_key:
             from dashboard import font
-            face=font(68,'serif')
-            image=Image.new('RGBA',(230,100))
+            face=font(round(68*scale),'serif')
+            image=Image.new('RGBA',(round(230*scale),round(100*scale)))
             draw=ImageDraw.Draw(image)
-            draw.text((115,53),minute,font=face,anchor='mm',fill=(245,223,174),stroke_width=2,stroke_fill=(25,28,25))
-            self.clock_minute=minute;self.clock_image=image
+            draw.text((round(115*scale),round(53*scale)),minute,font=face,anchor='mm',fill=(245,223,174),stroke_width=round(2*scale),stroke_fill=(25,28,25))
+            self.clock_key=(minute,self.clock_level);self.clock_image=image
         cycle=elapsed%36
         opacity=max(0,min(1,cycle/4,(29-cycle)/5))
         opacity=opacity*opacity*(3-2*opacity)
         positions=((.76,.72),(.13,.21),(.68,.24),(.22,.71))
         x,y=positions[int(elapsed//36)%len(positions)]
-        return self.clock_image,round((self.width-230)*x),round((self.height-100)*y),round(opacity*242)
+        return self.clock_image,round((self.width-self.clock_image.width)*x),round((self.height-self.clock_image.height)*y),round(opacity*242)
 
     def framebuffer(self,elapsed):
         # The same field at half resolution keeps the direct fb0 fallback light.
@@ -183,7 +187,7 @@ class DriftRenderer:
     """One indexed SDL geometry batch per frame, plus a cached clock texture."""
     def __init__(self,display,field):
         import struct
-        self.field=field;self.display=display;self.minute=None
+        self.field=field;self.display=display;self.clock_key=None;self.texture_size=None
         self.vertex=struct.Struct('=ff4Bff')
         n=len(field.sites);self.buffer=c.create_string_buffer(n*4*self.vertex.size)
         self.indices=(c.c_int*(6*n))(*(j*4+k for j in range(n) for k in (0,1,2,2,1,3)))
@@ -191,9 +195,7 @@ class DriftRenderer:
         lib.SDL_RenderGeometryRaw.argtypes=[c.c_void_p,c.c_void_p,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_int,c.c_void_p,c.c_int,c.c_int]
         lib.SDL_SetRenderDrawBlendMode.argtypes=[c.c_void_p,c.c_int]
         lib.SDL_SetTextureAlphaMod.argtypes=[c.c_void_p,c.c_uint8]
-        self.texture=display.SDL_CreateTexture(display.renderer,RGBA32,0,230,100)
-        if not self.texture:raise RuntimeError(display.error('clock texture'))
-        display.SDL_SetTextureBlendMode(self.texture,1)
+        self.texture=None
 
     def present(self,elapsed,screenshot=None,news=None):
         d=self.display;lib=d.sdl
@@ -211,18 +213,24 @@ class DriftRenderer:
                                           offset//stride,self.indices,len(self.indices),4),'drift geometry')
         clock,x,y,alpha=self.field.clock(elapsed)
         if alpha:
-            if self.minute!=self.field.clock_minute:
-                d.check(d.SDL_UpdateTexture(self.texture,None,c.c_char_p(clock.tobytes()),230*4),'clock pixels')
-                self.minute=self.field.clock_minute
+            if self.texture_size!=clock.size:
+                if self.texture:d.SDL_DestroyTexture(self.texture)
+                self.texture=d.SDL_CreateTexture(d.renderer,RGBA32,0,*clock.size)
+                if not self.texture:raise RuntimeError(d.error('clock texture'))
+                d.SDL_SetTextureBlendMode(self.texture,1)
+                self.texture_size=clock.size
+            if self.clock_key!=self.field.clock_key:
+                d.check(d.SDL_UpdateTexture(self.texture,None,c.c_char_p(clock.tobytes()),clock.width*4),'clock pixels')
+                self.clock_key=self.field.clock_key
             lib.SDL_SetTextureAlphaMod(self.texture,alpha)
-            rect=Rect(x,y,230,100)
+            rect=Rect(x,y,*clock.size)
             d.check(d.SDL_RenderCopy(d.renderer,self.texture,None,c.byref(rect)),'clock')
         d.news(news,True)
         d.finish(screenshot)
         d.SDL_SetRenderDrawColor(d.renderer,16,23,25,255)
 
     def close(self):
-        self.display.SDL_DestroyTexture(self.texture)
+        if self.texture:self.display.SDL_DestroyTexture(self.texture)
 
 
 class NewsTicker:

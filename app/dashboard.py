@@ -392,8 +392,9 @@ class Dashboard:
 
     def update_drift(self,now):
         cfg=self.s.get('screensaver')
-        if cfg!=self.saver_options:
-            self.saver_options=cfg
+        timing=(cfg['enabled'],cfg['minutes']) if cfg else None
+        if timing!=self.saver_options:
+            self.saver_options=timing
             self.wake_console()
             return
         if self.modal or terminal_open():
@@ -419,6 +420,8 @@ class Dashboard:
             self.drift=DriftField(W,H)
             self.drift_started=now
             if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
+        self.drift.clock_enabled=cfg.get('clock',True)
+        self.drift.clock_level=cfg.get('clock_level',1)
 
     def activate(self,name):
         self.wake_console()
@@ -868,7 +871,7 @@ class Dashboard:
                 display=self.s.get('news_display',{})
                 enabled=display.get('saver' if saver else 'home',False)
                 visible=enabled and not self.modal and (saver or now-self.last_activity>=10)
-                strip=self.ticker.frame(now,visible,saver,display.get('speed',42))
+                strip=self.ticker.frame(now,visible,saver,display.get('saver_speed' if saver else 'home_speed',42))
                 if self.drift_renderer:
                     request=pathlib.Path('/run/pepisos-screenshot.request')
                     shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None

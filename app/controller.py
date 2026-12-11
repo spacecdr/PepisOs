@@ -279,17 +279,21 @@ def screensaver_options(value):
     minutes=value.get('minutes')
     if type(minutes) is not int or not 1<=minutes<=240:
         raise ValueError('Scegli un intervallo da 1 a 240 minuti')
-    return {'enabled':value['enabled'],'minutes':minutes}
+    clock=value.get('clock',True)
+    level=value.get('clock_level',1)
+    if type(clock) is not bool or type(level) is not int or not 1<=level<=5:
+        raise ValueError('Impostazioni orologio non valide')
+    return {'enabled':value['enabled'],'minutes':minutes,'clock':clock,'clock_level':level}
 
 try:saver=screensaver_options(settings.get('screensaver'))
-except ValueError:saver={'enabled':True,'minutes':5}
+except ValueError:saver=screensaver_options({'enabled':True,'minutes':5})
 try:idle_cfg=power.idle_options(settings.get('idle'),saver)
 except ValueError:idle_cfg={'action':'ask','minutes':max(30,saver['minutes']+1 if saver['enabled'] else 1)}
 try:news_cfg=instruments.news_options(settings.get('news'))
 except ValueError:news_cfg=instruments.DEFAULT_NEWS
 idle_monitor=power.IdleMonitor()
 news_reader=instruments.NewsReader()
-update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','speed')})
+update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','home_speed','saver_speed')})
 control_lock=threading.Lock(); mixer=None
 
 def audio_control():
@@ -616,17 +620,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 key=path.rsplit('/',1)[1]
                 with control_lock:
                     try:
-                        if key=='news':options=instruments.news_options(data)
-                        elif key=='idle':options=power.idle_options(data,state['screensaver'])
+                        if not isinstance(data,dict):raise ValueError('Dati non validi')
+                        if key=='news':
+                            previous=instruments.news_options(settings.get('news',news_cfg))
+                            patch=dict(data)
+                            if 'speed' in patch:
+                                for field in ('home_speed','saver_speed'):patch.setdefault(field,patch['speed'])
+                            options=instruments.news_options({**previous,**patch})
+                        elif key=='idle':options=power.idle_options({**state['idle'],**data},state['screensaver'])
                         else:
-                            options=screensaver_options(data)
+                            options=screensaver_options({**state['screensaver'],**data})
                             power.idle_options(state['idle'],options)
                     except ValueError as err:return self.send(400,{'error':str(err)})
                     atomic(DATA/'settings.json',json.dumps({**settings,key:options}))
                     settings[key]=options
                     if key=='news':
-                        update(news_display={k:options[k] for k in ('home','saver','speed')})
-                        news_reader.changed.set()
+                        update(news_display={k:options[k] for k in ('home','saver','home_speed','saver_speed')})
+                        if options['urls']!=previous['urls'] or (options['home'] or options['saver'])!=(previous['home'] or previous['saver']):
+                            news_reader.changed.set()
                     else:
                         update(**{key:options})
                         idle_monitor.reset()

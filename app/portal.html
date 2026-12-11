@@ -4,7 +4,7 @@
 .heading-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.heading-row h1{margin:20px 0;font-size:clamp(34px,7vw,70px)}.remote-emblem{display:block;flex:0 0 110px;width:110px;height:176px;filter:drop-shadow(0 5px 8px #0008)}.remote-emblem:hover{transform:rotate(-4deg)}.remote-emblem:focus-visible{outline:3px solid var(--gold);border-radius:20px}.remote-emblem svg{width:100%;height:100%}@media(max-width:740px){.remote-emblem{flex-basis:74px;width:74px;height:130px}} </style><main><header><div class="eyebrow">Officina PepisOs · Console di bordo</div><div class="heading-row"><h1>Il telegrafo</h1><a class="remote-emblem" href="/telecomando" aria-label="Apri il telecomando IPTV" title="Telecomando IPTV"><svg viewBox="0 0 100 160" role="img" aria-hidden="true"><defs><linearGradient id="ottone" x2="1" y2="1"><stop stop-color="#f0d59c"/><stop offset=".5" stop-color="#9b613d"/><stop offset="1" stop-color="#e8c788"/></linearGradient></defs><path d="M40 12L30 2M60 12L70 2" stroke="#ba9456" stroke-width="3"/><rect x="15" y="12" width="70" height="144" rx="23" fill="#192326" stroke="url(#ottone)" stroke-width="4"/><rect x="24" y="25" width="52" height="22" rx="6" fill="#0b1113" stroke="#ba9456"/><path d="M28 38H38L43 31L50 42L57 33L63 38H72" fill="none" stroke="#7dcea8" stroke-width="2"/><circle cx="50" cy="79" r="23" fill="#101719" stroke="url(#ottone)" stroke-width="3"/><circle cx="50" cy="79" r="9" fill="#9b613d" stroke="#e8c788"/><path d="M50 59L46 65H54ZM50 99L46 93H54ZM30 79L36 75V83ZM70 79L64 75V83Z" fill="#e8c788"/><g fill="#101719" stroke="#ba9456"><rect x="28" y="112" width="17" height="10" rx="4"/><rect x="55" y="112" width="17" height="10" rx="4"/><rect x="28" y="131" width="17" height="10" rx="4"/><rect x="55" y="131" width="17" height="10" rx="4"/></g><g fill="#e8c788"><circle cx="24" cy="20" r="2"/><circle cx="76" cy="20" r="2"/><circle cx="24" cy="146" r="2"/><circle cx="76" cy="146" r="2"/></g></svg></a></div><span class="badge" id="mode">AVVIO</span><span class="badge" id="internet">VERIFICA INTERNET</span></header>
 <div class="grid"><section class="plate wide"><h2>Stato della centrale</h2><div id="instruction" class="lead"></div><dl><dt>Rete</dt><dd id="ssid">—</dd><dt>Pannello</dt><dd id="ip">—</dd><dt>Gateway</dt><dd id="gateway">—</dd></dl><div class="actions"><span class="badge online">RETROGAMING · ANCHE OFFLINE</span><span class="badge" id="iptv">IPTV · SERVE INTERNET</span></div><p class="note">Retrogaming e IPTV sono disponibili dalla schermata del PepisOs. Gestisci giochi, rete e audio nelle linguette.</p></section>
 <section class="plate"><h2>Reti nell’etere</h2><p class="note">Seleziona una rete rilevata, oppure inserisci il nome di una rete nascosta.</p><button id="scan" type="button">↻ Scansiona reti Wi-Fi</button><div id="networks" class="netlist" aria-live="polite"></div></section>
-<section class="plate"><h2>Collega la macchina</h2><form id="connect"><label for="network">Nome della rete (SSID)</label><input id="network" name="ssid" autocomplete="off" maxlength="32" required placeholder="Scegli dall’elenco o scrivi qui"><label for="security">Sicurezza</label><select id="security"><option value="wpa-psk">WPA / WPA2 personale</option><option value="sae">WPA3 personale</option><option value="open">Rete aperta</option></select><label for="password">Password Wi-Fi</label><input id="password" type="password" autocomplete="new-password" placeholder="Password della rete"><label><input type="checkbox" id="show"> Mostra password</label><br><label><input type="checkbox" id="hidden"> Rete nascosta</label><p class="note">Le credenziali restano sul PepisOs. Se la connessione fallisce, torna su PepisOs-Setup per riprovare.</p><button class="primary" id="submit">Salva e connetti</button></form><p class="note">Il cambio rete interrompe il collegamento al portale. Dopo il collegamento alla rete scelta, usa l’indirizzo mostrato sullo schermo del PepisOs.</p></section>
+<section class="plate"><h2>Collega la macchina</h2><form id="connect"><label for="network">Nome della rete (SSID)</label><input id="network" name="ssid" autocomplete="off" maxlength="32" required placeholder="Scegli dall’elenco o scrivi qui"><label for="security">Sicurezza</label><select id="security"><option value="wpa-psk">WPA / WPA2 personale</option><option value="sae">WPA3 personale</option><option value="open">Rete aperta</option></select><label for="password">Password Wi-Fi</label><input id="password" type="password" autocomplete="new-password" placeholder="Password della rete"><label><input type="checkbox" id="show"> Mostra password</label><br><label><input type="checkbox" id="hidden"> Rete nascosta</label><p class="note">Le credenziali restano sul PepisOs. Se la connessione fallisce, torna su PepisOs-Setup per riprovare.</p><button class="primary" id="submit">Connetti</button></form><p class="note">Il cambio rete interrompe il collegamento al portale. Dopo il collegamento alla rete scelta, usa l’indirizzo mostrato sullo schermo del PepisOs.</p></section>
 <section class="plate wide"><h2>Rotte memorizzate</h2><div id="saved"></div><p class="note">Le password sono conservate in file accessibili soltanto all’amministratore del dispositivo e non vengono restituite dal pannello.</p></section>
 <section class="plate wide"><h2>Strumentazione</h2><div class="instruments"><div class="instrument"><div class="eyebrow">Volume</div><div class="reading" id="volval">—</div><input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume"><button id="mute">Audio / muto</button><div id="audio" class="note"></div></div><div class="instrument"><div class="eyebrow">Luminosità</div><div class="reading" id="lightval">—</div><input id="brightness" type="range" min="5" max="100" step="5" aria-label="Luminosità"></div><div class="instrument"><div class="eyebrow">Accumulatore</div><div class="reading" id="battery">—</div><p id="charging" class="note"></p><p id="autonomy" class="note"></p></div></div><hr style="border:0;border-top:1px solid #987b4c44;margin:28px 0"><div class="row"><strong>Microfono · livello in tempo reale</strong><span id="micdb">—</span></div><div class="meter"><div id="micbar"></div></div><p id="micstatus" class="note"></p><p class="note">Il microfono misura solo il livello sul PepisOs: nessuna registrazione e nessuna trasmissione audio.</p></section>
 <section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><p class="note" style="text-align:center;margin-top:35px">PepisOs · CONSOLE DI BORDO · DIETPI</p><style>
@@ -99,6 +99,7 @@ function panelChoice(title,message,action,{value,subject}={}){
 main section[data-system]{margin:0 0 18px;padding:clamp(22px,4vw,36px);min-width:0}
 main section[data-system] form{max-width:48rem}
 main section[data-system] textarea{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #65716c;border-radius:6px;color:var(--ink);background:#0d1517;font:inherit;resize:vertical}
+#news-form .news-speed-settings{padding:0 0 4px 36px}#news-form .news-speed-settings input{display:block;width:100%;margin-bottom:8px}
 main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 </style>
 <section class="plate wide" data-panel="sistema" data-system="energia"><h2>Inattività</h2>
@@ -106,22 +107,29 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <option value="ask">Chiedi cosa fare</option><option value="suspend">Sospendi automaticamente</option><option value="poweroff">Spegni automaticamente</option><option value="off">Nessuna azione</option></select>
 <label for="idle-minutes">Minuti di inattività</label><input id="idle-minutes" type="number" min="1" max="1440" required>
 <p class="note">Scegli un tempo superiore a quello di Deriva quando il salvaschermo è attivo. La riproduzione IPTV e i tentativi di riconnessione sospendono il timer.</p>
-<button type="submit">Salva impostazioni</button></fieldset><p role="status" id="idle-status"></p></form></section>
+</fieldset><p role="status" id="idle-status"></p></form></section>
 
 <section class="plate wide" data-panel="sistema" data-system="accesso"><h2>Accesso web</h2>
 <form id="access-form"><fieldset disabled>
 <label class="touchpad-option"><input id="access-enabled" type="checkbox"> Richiedi una password per il pannello e il telecomando</label>
-<label id="access-fields" hidden>Nuova password<input id="access-password" type="password" minlength="8" maxlength="256" autocomplete="new-password"></label>
+<div id="access-fields" hidden><label for="access-password">Nuova password</label><input id="access-password" type="password" minlength="8" maxlength="256" autocomplete="new-password">
+<label for="access-repeat">Ripeti la password per applicarla</label><input id="access-repeat" type="password" maxlength="256" autocomplete="new-password" enterkeyhint="done"></div>
 <p class="note">Usa almeno 8 caratteri. Il pannello usa HTTP sulla rete locale.</p>
-<div class="actions"><button type="submit">Salva impostazioni</button><button type="button" id="access-logout" hidden>Esci dal pannello</button></div>
+<div class="actions"><button type="button" id="access-logout" hidden>Esci dal pannello</button></div>
 </fieldset><p role="status" id="access-status"></p></form></section>
 <section class="plate wide" data-panel="sistema" data-system="notizie"><h2>Notizie RSS</h2>
 <form id="news-form"><fieldset disabled><label for="news-urls">Indirizzi dei feed, uno per riga</label><textarea rows="4" id="news-urls" spellcheck="false" autocapitalize="off"></textarea>
-<label for="news-speed">Velocità di scorrimento <output id="news-speed-value" for="news-speed"></output></label>
-<input id="news-speed" type="range" min="15" max="120" step="1" value="42">
-<label class="touchpad-option"><input id="news-home" type="checkbox"> Console dopo 10 secondi di inattività</label>
-<label class="touchpad-option"><input id="news-saver" type="checkbox"> Fascia delle notizie su Deriva</label>
-<button type="submit">Salva impostazioni</button></fieldset><p id="news-status" role="status"></p></form></section>
+<label class="touchpad-option"><input id="news-home" type="checkbox" aria-controls="news-home-settings"> Console dopo 10 secondi di inattività</label>
+<div id="news-home-settings" class="news-speed-settings" hidden>
+<label for="news-home-speed">Velocità di scorrimento <output id="news-home-value" for="news-home-speed"></output></label>
+<input id="news-home-speed" type="range" min="15" max="120" step="1" value="42">
+</div>
+<label class="touchpad-option"><input id="news-saver" type="checkbox" aria-controls="news-saver-settings"> Fascia delle notizie su Deriva</label>
+<div id="news-saver-settings" class="news-speed-settings" hidden>
+<label for="news-saver-speed">Velocità di scorrimento <output id="news-saver-value" for="news-saver-speed"></output></label>
+<input id="news-saver-speed" type="range" min="15" max="120" step="1" value="42">
+</div>
+</fieldset><p id="news-status" role="status"></p></form></section>
 <section class="plate wide" data-panel="sistema"><h2>Lingua</h2><label for="pepis-language">Lingua del sistema</label> <select id="pepis-language"><option value="it">Italiano</option><option value="en">English</option></select></section>
 <section class="plate wide" data-panel="sistema"><h2>Aggiornamenti PepisOs</h2>
 <p id="ota-info" role="status">Lettura aggiornamenti…</p>
@@ -137,8 +145,11 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <form id="drift-form"><fieldset style="border:0;padding:0;margin:0" disabled>
 <label class="touchpad-option"><input id="drift-enabled" type="checkbox"> Attiva Deriva sulla console inattiva</label>
 <p class="note">Dalla home, tieni il puntatore in uno dei due angoli inferiori per un secondo per avviare Deriva.</p>
+<label class="touchpad-option"><input id="drift-clock" type="checkbox" aria-controls="drift-clock-options"> Mostra orologio</label>
+<div id="drift-clock-options" hidden><label for="drift-clock-level">Ingrandimento orologio</label>
+<select id="drift-clock-level"><option value="1">1×</option><option value="2">1.5×</option><option value="3">2×</option><option value="4">2.5×</option><option value="5">3×</option></select></div>
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
-<button type="submit">Salva impostazioni</button></fieldset></form>
+</fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
 <section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
 <div id="settings-tabs" class="tabs" role="tablist" aria-label="Impostazioni PepisOs"></div>
@@ -530,68 +541,106 @@ pollCast();setInterval(()=>{if(active==='cast')pollCast()},2000);
 
 
 const accessForm=by('access-form'),accessField=by('access-password'),accessOn=by('access-enabled');
+const accessRepeat=by('access-repeat'),accessStatus=by('access-status');
+let accessActive=false;
 function editAccess(){
- by('access-fields').hidden=!accessOn.checked;accessField.required=accessOn.checked;
+ by('access-fields').hidden=!accessOn.checked;
+ accessField.value='';accessRepeat.value='';
+ by('access-logout').hidden=!accessActive;
 }
-accessOn.onchange=editAccess;
 async function loadAccess(){
  if(active!=='sistema'||systemSection!=='accesso')return;
  try{
-  const state=await read('/api/access');accessOn.checked=state.enabled;
-  accessField.value='';editAccess();by('access-logout').hidden=!state.enabled;
-  accessForm.querySelector('fieldset').disabled=false;
- }catch{by('access-status').textContent='Impostazioni non disponibili'}
+  const state=await read('/api/access');accessActive=state.enabled;
+  accessOn.checked=accessActive;editAccess();accessForm.querySelector('fieldset').disabled=false;
+ }catch{accessStatus.textContent='Impostazioni non disponibili'}
 }
+async function applyAccess(){
+ const fields=accessForm.querySelector('fieldset');if(fields.disabled)return;
+ if(accessOn.checked){
+  if(!accessField.value||!accessRepeat.value)return;
+  if(!accessField.reportValidity())return;
+  if(accessField.value!==accessRepeat.value){accessStatus.textContent='Le password non coincidono';return}
+ }else if(!accessActive)return;
+ fields.disabled=true;
+ try{
+  const result=await command('access',{enabled:accessOn.checked,password:accessField.value});
+  accessActive=result.enabled;accessOn.checked=accessActive;editAccess();accessStatus.textContent='Modifica applicata';
+ }catch(err){accessStatus.textContent=err.message;accessOn.checked=accessActive;editAccess()}
+ finally{fields.disabled=false}
+}
+accessOn.onchange=()=>{
+ editAccess();accessStatus.textContent='';
+ if(accessOn.checked){accessField.focus();accessStatus.textContent='Ripeti la password per applicarla'}
+ else applyAccess();
+};
+accessRepeat.oninput=()=>{if(accessRepeat.value===accessField.value&&accessField.validity.valid)applyAccess()};
+accessRepeat.onchange=applyAccess;
+accessForm.onsubmit=e=>{e.preventDefault();applyAccess()};
 window.addEventListener('pepisos:tab',loadAccess);
-accessForm.onsubmit=async e=>{
- e.preventDefault();const fields=accessForm.querySelector('fieldset');fields.disabled=true;
- try{
-  await command('access',{enabled:accessOn.checked,password:accessField.value});
-  by('access-status').textContent='Impostazioni salvate e applicate';await loadAccess();
- }catch(err){by('access-status').textContent=err.message}finally{fields.disabled=false}
-};
 by('access-logout').onclick=async()=>{await command('logout',{});location.reload()};
-by('news-speed').oninput=()=>by('news-speed-value').textContent=by('news-speed').value+' px/s';
+const newsModes=['home','saver'];
+function updateNewsSlider(mode){
+ const toggle=by('news-'+mode),slider=by('news-'+mode+'-speed');
+ by('news-'+mode+'-settings').hidden=!toggle.checked;
+ slider.disabled=!toggle.checked;
+ by('news-'+mode+'-value').textContent=slider.value+' px/s';
+}
+for(const mode of newsModes){
+ by('news-'+mode).onchange=()=>updateNewsSlider(mode);
+ by('news-'+mode+'-speed').oninput=()=>updateNewsSlider(mode);
+}
 
-for(const key of ['idle','news']){
- const form=by(key+'-form'),fields=form.querySelector('fieldset'),status=by(key+'-status');
- const wanted=()=>active==='sistema'&&systemSection===(key==='idle'?'energia':'notizie');
- async function load(){
-  if(!wanted()||form.dataset.loaded)return;
-  try{
-   const cfg=await read('/api/'+key);
-   if(key==='idle'){by('idle-action').value=cfg.action;by('idle-minutes').value=cfg.minutes}
-   else{by('news-speed').value=cfg.speed;by('news-speed').oninput();by('news-home').checked=cfg.home;by('news-saver').checked=cfg.saver;by('news-urls').value=cfg.urls.join('\n');if(cfg.unavailable)status.textContent='Uno o più feed non sono raggiungibili'}
-   fields.disabled=false;form.dataset.loaded='1';
-  }catch{status.textContent='Impostazioni non disponibili'}
+// Serialize edits within a form; a slower response must not undo newer input.
+function bindPreferences(id,path,fields){
+ const form=by(id+'-form'),fieldset=form.querySelector('fieldset'),status=by(id+'-status');
+ const accepted={},versions={};
+ let queue=Promise.resolve(),loading=false,loaded=false;
+ function value(el){
+  if(el.type==='checkbox')return el.checked;
+  if(el.type==='textarea')return el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(['number','range'].includes(el.type)||el.id==='drift-clock-level')return Number(el.value);
+  return el.value;
  }
+ function paint(el,v){
+  if(el.type==='checkbox')el.checked=v;else el.value=Array.isArray(v)?v.join('\n'):v;
+  if(id==='news')newsModes.forEach(updateNewsSlider);
+  if(id==='drift')by('drift-clock-options').hidden=by('drift-clock-level').disabled=!by('drift-clock').checked;
+ }
+ async function load(){
+  if(loaded||loading||active!=='sistema'||systemSection!==(id==='news'?'notizie':'energia'))return;
+  loading=true;
+  try{
+   const cfg=await read('/api/'+path);
+   for(const [name,key] of Object.entries(fields)){accepted[key]=cfg[key];paint(by(name),cfg[key])}
+   if(cfg.unavailable)status.textContent='Uno o più feed non sono raggiungibili';
+   loaded=true;fieldset.disabled=false;
+  }catch{status.textContent='Impostazioni non disponibili'}finally{loading=false}
+ }
+ function change(el,key){
+  if(!el.reportValidity())return;
+  const v=value(el),revision=(versions[key]||0)+1;versions[key]=revision;
+  paint(el,v);
+  queue=queue.then(async()=>{
+   if(versions[key]!==revision)return;
+   try{
+    const reply=await command(path,{[key]:v});accepted[key]=reply[key];
+    if(versions[key]===revision)status.textContent='Modifica applicata';
+   }catch(err){
+    if(versions[key]===revision){paint(el,accepted[key]);status.textContent=err.message}
+   }
+  });
+ }
+ for(const [name,key] of Object.entries(fields)){
+  const el=by(name);el.addEventListener('change',()=>change(el,key));
+  if(el.type==='number')el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el.blur()}});
+ }
+ form.onsubmit=e=>e.preventDefault();
  window.addEventListener('pepisos:tab',load);
- form.onsubmit=async e=>{
-  e.preventDefault();fields.disabled=true;
-  const data=key==='idle'?{action:by('idle-action').value,minutes:by('idle-minutes').valueAsNumber}:
-   {speed:by('news-speed').valueAsNumber,home:by('news-home').checked,saver:by('news-saver').checked,urls:by('news-urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
-  try{await command(key,data);status.textContent='Impostazioni salvate e applicate'}
-  catch(err){status.textContent=err.message}finally{fields.disabled=false}
- };
 }
-
-const driftForm=by('drift-form'), driftFields=driftForm.querySelector('fieldset');
-async function loadDrift(){
- try{
-  const s=await read('/api/screensaver');
-  by('drift-enabled').checked=s.enabled;by('drift-minutes').value=s.minutes;
-  driftFields.disabled=false;
- }catch(e){by('drift-status').textContent='Impostazioni salvaschermo non disponibili'}
-}
-driftForm.onsubmit=async e=>{
- e.preventDefault();const settings={enabled:by('drift-enabled').checked,minutes:by('drift-minutes').valueAsNumber};
- driftFields.disabled=true;
- try{await command('screensaver',settings);by('drift-status').textContent='Impostazioni salvate e applicate'}
- catch(err){by('drift-status').textContent=err.message}
- finally{driftFields.disabled=false}
-};
-loadDrift();
-window.addEventListener('pepisos:tab',e=>{if(e.detail==='sistema'&&!driftFields.disabled)loadDrift()});
+bindPreferences('idle','idle',{'idle-action':'action','idle-minutes':'minutes'});
+bindPreferences('news','news',{'news-home':'home','news-home-speed':'home_speed','news-saver':'saver','news-saver-speed':'saver_speed','news-urls':'urls'});
+bindPreferences('drift','screensaver',{'drift-enabled':'enabled','drift-minutes':'minutes','drift-clock':'clock','drift-clock-level':'clock_level'});
 
 let touchpadSaving=false;
 async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}
