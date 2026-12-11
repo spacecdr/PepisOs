@@ -6,6 +6,7 @@ import ota_common,ota_http,language
 import energy as energy_profiles
 import touchpad
 import instruments
+import secrets,pwd
 import power
 from voice import Voice
 import microphone
@@ -288,7 +289,7 @@ try:news_cfg=instruments.news_options(settings.get('news'))
 except ValueError:news_cfg=instruments.DEFAULT_NEWS
 idle_monitor=power.IdleMonitor()
 news_reader=instruments.NewsReader()
-update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver')})
+update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','speed')})
 control_lock=threading.Lock(); mixer=None
 
 def audio_control():
@@ -485,7 +486,35 @@ def mic_loop():
 
 import iptv_http
 
+access=browser_http.WebAccess(DATA/'web-access.json')
+service_keys=()
+
+def start_service_keys():
+    global service_keys
+    directory=pathlib.Path('/run/pepisos-local-api')
+    directory.mkdir(mode=0o711,exist_ok=True)
+    directory.chmod(0o711)
+    keys=[]
+    for name in ('root','pepisos-display','pepisos-cast'):
+        try:account=pwd.getpwnam(name)
+        except KeyError:continue
+        key=secrets.token_urlsafe(32)
+        target=directory/name
+        atomic(target,key)
+        os.chown(target,account.pw_uid,account.pw_gid)
+        keys.append(key)
+    service_keys=tuple(keys)
+
 class Handler(http.server.BaseHTTPRequestHandler):
+    def authorized(self):
+        if access.authorized(self):return True
+        token=self.headers.get('X-PepisOs-Service','')
+        return (self.client_address[0]=='127.0.0.1' and token.isascii() and
+                any(secrets.compare_digest(token,key) for key in service_keys))
+
+    def local_browser(self):
+        return self.client_address[0]=='127.0.0.1' and self.headers.get('Host','').split(':')[0]=='127.0.0.1'
+
     server_version='PepisOs/'+RELEASE
     def log_message(self,*args):pass
     def send(self,code,body,ctype='application/json'):
@@ -494,11 +523,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if ctype.startswith('text/html'):
             body=body.replace(b'{{PEPISOS_RELEASE}}',RELEASE.encode('ascii'))
         self.send_response(code);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(body)))
+        if getattr(self,'access_cookie',None):self.send_header('Set-Cookie',self.access_cookie)
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','SAMEORIGIN' if urllib.parse.urlsplit(self.path).path in ('/browser',) else 'DENY');self.end_headers()
         try:self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError):pass
     def do_GET(self):
         path=urllib.parse.urlsplit(self.path).path
+        if not self.authorized() and not (self.local_browser() and path in ('/browser','/fonts/steamwreck.css','/language.js','/api/language')):
+            return access.challenge(self,path)
+        if path=='/api/access':return self.send(200,{'enabled':access.verifier is not None})
         if path=='/language.js':return self.send(200,(ROOT/'language.js').read_bytes(),'application/javascript; charset=utf-8')
         if path=='/api/language':
             header=self.headers.get('Accept-Language','').strip()
@@ -526,7 +559,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except OSError:return self.send(503,{'error':'Registro non disponibile'})
         if path=='/api/voice':return self.send(200,voice.snapshot())
         if path=='/api/idle':return self.send(200,state['idle'])
-        if path=='/api/news':return self.send(200,dict(settings.get('news',news_cfg),**news_reader.status))
+        if path=='/api/news':return self.send(200,dict(instruments.news_options(settings.get('news',news_cfg)),**news_reader.status))
         if path=='/api/screensaver':return self.send(200,state['screensaver'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
@@ -549,13 +582,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def handle_post(self):
         origin=self.headers.get('Origin')
         if origin and urllib.parse.urlsplit(origin).netloc!=self.headers.get('Host'):return self.send(403,{'error':'Origine non autorizzata'})
-        if urllib.parse.urlsplit(self.path).path=='/api/iptv/upload':return iptv_http.upload(self)
+        path=urllib.parse.urlsplit(self.path).path
+        browser_action=self.local_browser() and path=='/api/browser' and origin=='http://'+self.headers.get('Host','')
+        if path!='/api/login' and not browser_action and not self.authorized():return access.challenge(self,path)
+        if path=='/api/iptv/upload':return iptv_http.upload(self)
         if urllib.parse.urlsplit(self.path).path=='/api/roms/upload':return rom_http.upload(self)
         if self.headers.get('Content-Type','').split(';')[0]!='application/json':return self.send(415,{'error':'JSON richiesto'})
         try:
             length=int(self.headers.get('Content-Length','0'))
             if not 0<length<8192:raise ValueError('Richiesta non valida')
             data=json.loads(self.rfile.read(length));path=urllib.parse.urlsplit(self.path).path
+            if path in ('/api/login','/api/logout','/api/access'):
+                if not isinstance(data,dict):return self.send(400,{'error':'Dati non validi'})
+                return access.endpoint(self,path,data)
+            if browser_action and not self.authorized() and data.get('action')!='navigate':return access.challenge(self,path)
             if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
             if path=='/api/ota':return ota_http.post(self,data)
             if path!='/api/power':
@@ -585,7 +625,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     atomic(DATA/'settings.json',json.dumps({**settings,key:options}))
                     settings[key]=options
                     if key=='news':
-                        update(news_display={k:options[k] for k in ('home','saver')})
+                        update(news_display={k:options[k] for k in ('home','saver','speed')})
                         news_reader.changed.set()
                     else:
                         update(**{key:options})
@@ -634,6 +674,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     global av,voice
+    start_service_keys()
     try:settings['energy_profile']=energy_profiles.apply(settings.get('energy_profile','normal'))
     except (OSError,ValueError) as err:print('Profilo energia:',err,flush=True)
     settings['touchpad']=touchpad.options(settings)

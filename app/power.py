@@ -1,4 +1,5 @@
 """Explicit power actions only; no automatic idle action."""
+from ota_common import local_open
 import subprocess, threading
 COMMANDS={'reboot':['systemctl','reboot'],'suspend':['systemctl','start','suspend.target'],'poweroff':['systemctl','start','poweroff.target','--job-mode=replace-irreversibly']}
 def request(action,source='Console'):
@@ -113,7 +114,7 @@ def idle_dialog():
  result=dialog.run();dialog.destroy()
  if result in (1,2):
   data=json.dumps({'action':('suspend','poweroff')[result-1]}).encode()
-  urllib.request.urlopen(urllib.request.Request('http://127.0.0.1/api/power',data,{'Content-Type':'application/json'}),timeout=3).close()
+  local_open(urllib.request.Request('http://127.0.0.1/api/power',data,{'Content-Type':'application/json'}),timeout=3).close()
 
 
 if __name__=='__main__':

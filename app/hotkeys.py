@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Appliance media keys, including the internal PepisOs F7/F8 fallback."""
+from ota_common import local_open
 import select,time,json,urllib.request,queue,threading,subprocess
 from evdev import InputDevice,list_devices,ecodes as E, _input
 KEYS={E.KEY_VOLUMEUP:'volume_up',E.KEY_VOLUMEDOWN:'volume_down',E.KEY_MUTE:'mute',E.KEY_BRIGHTNESSUP:'brightness_up',E.KEY_BRIGHTNESSDOWN:'brightness_down',E.KEY_MICMUTE:'mic_mute'}
@@ -36,7 +37,7 @@ def send():
   action,source,code=work.get()
   try:
    body=json.dumps({'action':action}).encode()
-   with urllib.request.urlopen(urllib.request.Request('http://127.0.0.1/api/controls',body,{'Content-Type':'application/json'}),timeout=2) as response:
+   with local_open(urllib.request.Request('http://127.0.0.1/api/controls',body,{'Content-Type':'application/json'}),timeout=2) as response:
     response.read()
    if action.startswith('brightness'):print('Luminosità:',source,E.KEY.get(code,code),action,'OK',flush=True)
   except Exception as error:print('Hotkey non applicato:',action,type(error).__name__,flush=True)

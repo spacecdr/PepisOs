@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Receiver instructions and controls underneath incoming Wayland video."""
+from ota_common import local_open
 from language import tr
 import gi,json,urllib.request,threading
 gi.require_version('Gtk','3.0');gi.require_version('GtkLayerShell','0.1')
@@ -21,7 +22,7 @@ box.reorder_child(buttons,0)
 status=Gtk.Label(label='Ricezione')
 def send(data):
  def work():
-  try:urllib.request.urlopen(urllib.request.Request('http://127.0.0.1/api/cast',json.dumps(data).encode(),{'Content-Type':'application/json'}),timeout=5).close()
+  try:local_open(urllib.request.Request('http://127.0.0.1/api/cast',json.dumps(data).encode(),{'Content-Type':'application/json'}),timeout=5).close()
   except Exception:GLib.idle_add(status.set_text,'Comando non riuscito')
  threading.Thread(target=work,daemon=True).start()
 for label,data in [('⚙ AirPlay',{'action':'open','mode':'airplay'}),('⚙ Android / DLNA',{'action':'open','mode':'dlna'}),('✕ Esci alla console',{'action':'exit'})]:
@@ -29,7 +30,7 @@ for label,data in [('⚙ AirPlay',{'action':'open','mode':'airplay'}),('⚙ Andr
 buttons.pack_end(status,False,False,0)
 def poll():
  try:
-  s=json.loads(urllib.request.urlopen('http://127.0.0.1/api/cast',timeout=1).read());status.set_text({'airplay':'AIRPLAY','dlna':'DLNA','android':'ANDROID'}.get(s.get('mode'),'ATTESA')+' · '+(s.get('message') or 'Pronto'))
+  s=json.loads(local_open('http://127.0.0.1/api/cast',timeout=1).read());status.set_text({'airplay':'AIRPLAY','dlna':'DLNA','android':'ANDROID'}.get(s.get('mode'),'ATTESA')+' · '+(s.get('message') or 'Pronto'))
  except Exception:pass
  return True
 base.connect('destroy',Gtk.main_quit);base.show_all();GLib.timeout_add_seconds(2,poll);Gtk.main()

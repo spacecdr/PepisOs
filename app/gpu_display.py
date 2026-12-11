@@ -76,7 +76,7 @@ class GPUDisplay:
         if value<0:raise RuntimeError(self.error(action))
     def upload(self,pixels):
         self.check(self.SDL_UpdateTexture(self.scene,None,c.c_char_p(pixels),self.logical[0]*4),'scene upload');self.loaded=True
-    def news(self,strip):
+    def news(self,strip,saver=False):
         if strip is None:return
         if strip.width!=self.news_width:
             if self.news_tex:self.SDL_DestroyTexture(self.news_tex)
@@ -86,7 +86,14 @@ class GPUDisplay:
             self.news_width=strip.width
         self.check(self.SDL_UpdateTexture(self.news_tex,None,c.c_char_p(strip.tobytes()),strip.width*4),'news pixels')
         dest=Rect(NewsTicker.x,NewsTicker.y,strip.width,strip.height)
-        self.check(self.SDL_RenderCopy(self.renderer,self.news_tex,None,c.byref(dest)),'news strip')
+        if saver:
+            # Logical SDL coordinates may have letterboxing on a non-16:9 panel.
+            self.check(self.SDL_RenderSetLogicalSize(self.renderer,0,0),'physical output')
+            height=max(1,round(strip.height*self.height/self.logical[1]))
+            dest=Rect(0,self.height-height,self.width,height)
+        try:self.check(self.SDL_RenderCopy(self.renderer,self.news_tex,None,c.byref(dest)),'news strip')
+        finally:
+            if saver:self.check(self.SDL_RenderSetLogicalSize(self.renderer,*self.logical),'logical size')
     def present(self,cursor,screenshot=None,interactive=False,news=None):
         while self.SDL_PollEvent(c.byref(self.events)):pass
         self.SDL_RenderClear(self.renderer)
@@ -210,7 +217,7 @@ class DriftRenderer:
             lib.SDL_SetTextureAlphaMod(self.texture,alpha)
             rect=Rect(x,y,230,100)
             d.check(d.SDL_RenderCopy(d.renderer,self.texture,None,c.byref(rect)),'clock')
-        d.news(news)
+        d.news(news,True)
         d.finish(screenshot)
         d.SDL_SetRenderDrawColor(d.renderer,16,23,25,255)
 
@@ -226,11 +233,15 @@ class NewsTicker:
         self.items=[];self.ends=[];self.sprites={}
         self.next_check=0;self.revision=None;self.alpha=0.;self.offset=0.;self.last=None
 
-    def frame(self,now,enabled,saver=False):
-        width=self.right-self.x
+    def frame(self,now,enabled,saver=False,speed=42):
+        width,height=(1280,38) if saver else (self.right-self.x,self.height)
         import bisect,json
         from instruments import NEWS_FILE
         from dashboard import C, FOOTER_SIZE, font
+        size=20 if saver else FOOTER_SIZE
+        if getattr(self,'mode',None)!=saver:
+            self.mode=saver;self.revision=None;self.next_check=0
+            self.items=[];self.ends=[];self.sprites.clear()
         if enabled and now>=self.next_check:
             self.next_check=now+2
             try:
@@ -240,7 +251,7 @@ class NewsTicker:
                     if items!=self.items:
                         self.ends=[];self.sprites.clear();end=0
                         for title,description in items:
-                            end+=int(font(FOOTER_SIZE,'bold').getlength(title)+font(FOOTER_SIZE).getlength(description))+30
+                            end+=int(font(size,'bold').getlength(title)+font(size).getlength(description))+30
                             self.ends.append(end)
                         self.items=items;self.offset=0.
                     self.revision=revision
@@ -251,11 +262,11 @@ class NewsTicker:
         if not self.alpha or not self.ends:
             self.offset=0.
             return None
-        self.offset=(self.offset+dt*42)%self.ends[-1]
+        self.offset=(self.offset+dt*speed)%self.ends[-1]
         # Match the underlying scanlines so the home footer has no visible plate.
         if getattr(self,'backdrop_mode',None)!=saver:
             self.backdrop_mode=saver
-            self.backdrop=Image.new('RGBA',(width,self.height),(14,22,24,178) if saver else C['bg'])
+            self.backdrop=Image.new('RGBA',(width,height),(14,22,24,178) if saver else C['bg'])
             if not saver:
                 draw=ImageDraw.Draw(self.backdrop)
                 for line in range((-self.y)%5,self.height,5):
@@ -268,10 +279,11 @@ class NewsTicker:
             if idx not in self.sprites:
                 if len(self.sprites)>12:self.sprites.clear()
                 title,desc=self.items[idx]
-                sprite=Image.new('RGBA',(length,self.height));draw=ImageDraw.Draw(sprite)
-                draw.text((0,3),title,font=font(FOOTER_SIZE,'bold'),fill='#e8c788')
-                draw.text((6+round(font(FOOTER_SIZE,'bold').getlength(title)),3),desc,font=font(FOOTER_SIZE),fill=C['dim'])
-                draw.ellipse((length-15,9,length-13,11),fill='#ae8450')
+                sprite=Image.new('RGBA',(length,height));draw=ImageDraw.Draw(sprite)
+                y=5 if saver else 3
+                draw.text((0,y),title,font=font(size,'bold'),fill='#e8c788')
+                draw.text((6+round(font(size,'bold').getlength(title)),y),desc,font=font(size),fill=C['dim'])
+                draw.ellipse((length-15,height//2,length-13,height//2+2),fill='#ae8450')
                 self.sprites[idx]=sprite
             strip.alpha_composite(self.sprites[idx],(x,0))
             x+=length;idx=(idx+1)%len(self.items)

@@ -78,3 +78,20 @@ def state():
 
 def snapshot():
     return read(DATA/'state.json',{})
+
+
+# The display and casting helpers use the local API independently of web logins.
+def local_service_key():
+    import pwd
+    user='root' if os.getuid()==0 else pwd.getpwuid(os.getuid()).pw_name
+    if user not in ('root','pepisos-display','pepisos-cast'):return ''
+    try:return (Path('/run/pepisos-local-api')/user).read_text().strip()
+    except OSError:return ''
+
+
+def local_open(request,timeout):
+    from urllib.request import Request,urlopen
+    if isinstance(request,str):request=Request(request)
+    key=local_service_key()
+    if key:request.add_header('X-PepisOs-Service',key)
+    return urlopen(request,timeout=timeout)

@@ -1,4 +1,5 @@
 """Verify signed Git tags; apply a complete application release on an idle appliance."""
+from ota_common import local_open
 import json
 import os
 import re
@@ -51,7 +52,7 @@ def check():
         s.update(available=available,oid=oid,checked=int(time.time()),error='')
 
 def get_json(path):
-    with urllib.request.urlopen('http://127.0.0.1'+path,timeout=3) as r:return json.load(r)
+    with local_open('http://127.0.0.1'+path,timeout=3) as r:return json.load(r)
 
 def idle():
     from voice import context

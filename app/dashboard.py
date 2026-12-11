@@ -1,4 +1,5 @@
 #!/usr/bin/python3
+from ota_common import local_open
 from display_session import tty_mode, terminal_open
 import instruments
 import ota_common
@@ -232,7 +233,7 @@ PROFILE_DETAILS={
 def post(path,data):
     req=urllib.request.Request('http://127.0.0.1'+path,json.dumps(data).encode(),{'Content-Type':'application/json'})
     try:
-        with urllib.request.urlopen(req,timeout=3) as r:return json.load(r)
+        with local_open(req,timeout=3) as r:return json.load(r)
     except Exception:return {'error':'Operazione non disponibile'}
 
 class Dashboard:
@@ -302,7 +303,7 @@ class Dashboard:
     def poll(self):
         while self.running:
             try:
-                with urllib.request.urlopen('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+                with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
             except Exception:pass
             time.sleep(.10)
     def notify(self,label,text):self.osd={'label':label,'text':text,'time':time.time()}
@@ -867,7 +868,7 @@ class Dashboard:
                 display=self.s.get('news_display',{})
                 enabled=display.get('saver' if saver else 'home',False)
                 visible=enabled and not self.modal and (saver or now-self.last_activity>=10)
-                strip=self.ticker.frame(now,visible,saver)
+                strip=self.ticker.frame(now,visible,saver,display.get('speed',42))
                 if self.drift_renderer:
                     request=pathlib.Path('/run/pepisos-screenshot.request')
                     shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
@@ -884,7 +885,7 @@ class Dashboard:
                     else:time.sleep(.005)
                 else:
                     im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
-                    if strip:im.paste(strip,(self.ticker.x,self.ticker.y),strip)
+                    if strip:im.paste(strip,(0,H-strip.height) if saver else (self.ticker.x,self.ticker.y),strip)
                     if self.framebuffer:
                         if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
                         raw=im.tobytes('raw','BGRX')

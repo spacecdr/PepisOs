@@ -1,4 +1,13 @@
 {
+ "Accesso web": "Web access",
+ "Velocità di scorrimento": "Scrolling speed",
+ "Richiedi una password per il pannello e il telecomando": "Require a password for the panel and remote",
+ "Nuova password": "New password",
+ "Usa almeno 8 caratteri. Il pannello usa HTTP sulla rete locale.": "Use at least 8 characters. The panel uses HTTP on the local network.",
+ "Esci dal pannello": "Sign out of the panel",
+ "Usa da 8 a 256 caratteri": "Use 8 to 256 characters",
+ "Accesso richiesto": "Sign-in required",
+ "Scegli una velocità tra 15 e 120": "Choose a speed from 15 to 120",
  "Dalla home, tieni il puntatore in uno dei due angoli inferiori per un secondo per avviare Deriva.": "On the home screen, hold the pointer in either bottom corner for one second to start Drift.",
  "Notizie RSS": "RSS news",
  "Sezioni di sistema": "System sections",
