@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 from evdev import InputDevice, ecodes as E, list_devices
 BASE=pathlib.Path('/opt/pepisos'); W,H=1280,720
 RELEASE=ota_common.public_version((BASE/'RELEASE').read_text(encoding='ascii').strip())
+FOOTER_SIZE=10
 FOOTER=f'DIETPI  /  OFFICINA PepisOs  ·  ver. {RELEASE}'
 C={'bg':'#101719','panel':'#192326','dark':'#0b1113','brass':'#ba9456','gold':'#e8c788','copper':'#9b613d','ink':'#f3e7ce','dim':'#9fa599','green':'#7dcea8','red':'#ec8a69'}
 HEADER_HELP={
@@ -244,6 +245,10 @@ class Dashboard:
         self.drift_started=0
         self.wake_keys=set()
         self.wake_contacts=set()
+        from gpu_display import NewsTicker
+        self.ticker=NewsTicker()
+        self.idle_shown=False
+        self.corner_since=None
         self.saver_options=None
         self.screens={}
         self.ignored_inputs={}
@@ -330,7 +335,16 @@ class Dashboard:
                 self.devices[path]=dev;print('Input:',dev.name,path,flush=True)
             except OSError:
                 if dev:dev.close()
+    @staticmethod
+    def bottom_corner(cursor):
+        x,y=cursor
+        if y<H-12:return None
+        if x<12:return 'left'
+        if x>=W-12:return 'right'
+        return None
+
     def wake_console(self):
+        self.corner_since=None
         self.last_activity=time.monotonic()
         if self.drift is not None:
             if self.drift_renderer:self.drift_renderer.close()
@@ -365,7 +379,15 @@ class Dashboard:
         if activity or (ev.type==E.EV_ABS and (self.touch.get(dev.path,{}).get('touch') or
                                                 getattr(self.screens.get(dev.path),'active',False))):
             self.last_activity=time.monotonic()
+        before=self.bottom_corner(self.cursor)
         self.event(dev,ev)
+        after=self.bottom_corner(self.cursor)
+        pointer=(ev.type in (E.EV_REL,E.EV_ABS) and dev.path not in self.screens)
+        if pointer and before!=after:
+            cfg=self.s.get('screensaver') or {}
+            self.corner_since=time.monotonic() if after and cfg.get('enabled') and not self.modal else None
+        elif ev.type==E.EV_KEY and ev.value and ev.code not in (E.BTN_TOUCH,E.BTN_TOOL_FINGER):
+            self.corner_since=None
 
     def update_drift(self,now):
         cfg=self.s.get('screensaver')
@@ -373,12 +395,16 @@ class Dashboard:
             self.saver_options=cfg
             self.wake_console()
             return
-        if not cfg or not cfg['enabled'] or self.modal or terminal_open():
+        if self.modal or terminal_open():
             self.wake_console()
             return
-        if now-self.last_activity < cfg['minutes']*60:return
+        if not cfg or not cfg['enabled']:
+            self.corner_since=None
+            return
+        in_corner=self.corner_since is not None and now-self.corner_since>=1
+        if not in_corner and now-self.last_activity < cfg['minutes']*60:return
         # Foreground VT and app markers also cover launches outside the home UI.
-        if now>=getattr(self,'next_foreground_check',0):
+        if in_corner or now>=getattr(self,'next_foreground_check',0):
             self.next_foreground_check=now+.25
             from voice import context
             try:on_console=pathlib.Path('/sys/class/tty/tty0/active').read_text().strip()=='tty1'
@@ -388,6 +414,7 @@ class Dashboard:
                 return
         if self.drift is None:
             from gpu_display import DriftField,DriftRenderer
+            self.corner_since=None
             self.drift=DriftField(W,H)
             self.drift_started=now
             if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
@@ -681,7 +708,7 @@ class Dashboard:
             self.base_image=self.render_base(s);self.base_key=key
         im=self.base_image.copy();d=ImageDraw.Draw(im)
         instruments.draw(d,s,self.history,panel,txt,C)
-        txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',10,'dim')
+        txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',FOOTER_SIZE,'dim')
         ota=s.get('ota') or {}
         if ota.get('available'):
             label='Aggiornamento '+ota['available']
@@ -764,7 +791,7 @@ class Dashboard:
                 txt(d,(box[0]+22,box[1]+15),label,17,'gold','bold')
             return
         if self.modal=='power':
-            txt(d,(230,275),'Sospensione, riavvio e spegnimento solo su tua richiesta.',19,'dim',maxw=810)
+            txt(d,(230,275),('Console inattiva. Come vuoi proseguire?' if self.s.get('idle_prompt') else 'Sospensione, riavvio e spegnimento solo su tua richiesta.'),19,'dim',maxw=810)
             txt(d,(230,325),'Sospendi conserva la sessione. Riavvia riaccende il sistema.',19,'dim',maxw=810)
             for n,(box,label) in enumerate([((230,530,420,580),'ANNULLA'),((440,530,630,580),'SOSPENDI'),((650,530,840,580),'RIAVVIA'),((860,530,1050,580),'SPEGNI')]):
                 d.rounded_rectangle(box,7,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=3 if self.modal_focus==n else 1);txt(d,(box[0]+22,box[1]+15),label,16,'gold','bold')
@@ -826,11 +853,25 @@ class Dashboard:
                         try:dev.close()
                         except OSError:pass
                 now=time.monotonic()
+                prompt=self.s.get('idle_prompt',False)
+                if prompt and not self.idle_shown and not countdown:
+                    self.wake_console()
+                    self.modal='power';self.modal_focus=0;self.idle_shown=True
+                if self.idle_shown is True and (not prompt or self.modal!='power'):
+                    if self.modal=='power':self.modal=None
+                    if prompt:self.work.put(('/api/idle/dismiss',{}))
+                    self.idle_shown='dismissed' if prompt else False
+                if not prompt:self.idle_shown=False
                 self.update_drift(now)
+                saver=self.drift is not None
+                display=self.s.get('news_display',{})
+                enabled=display.get('saver' if saver else 'home',False)
+                visible=enabled and not self.modal and (saver or now-self.last_activity>=10)
+                strip=self.ticker.frame(now,visible,saver)
                 if self.drift_renderer:
                     request=pathlib.Path('/run/pepisos-screenshot.request')
                     shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
-                    self.drift_renderer.present(now-self.drift_started,shot)
+                    self.drift_renderer.present(now-self.drift_started,shot,strip)
                     if shot:request.unlink(missing_ok=True)
                     time.sleep(max(0,1/30-(time.monotonic()-now)))
                 elif self.gpu:
@@ -838,11 +879,12 @@ class Dashboard:
                     if frame:
                         if frame[0]!=sequence or not self.gpu.loaded:self.gpu.upload(frame[1]);sequence=frame[0]
                         screenshot='/var/lib/pepisos/gpu-screen.png' if pathlib.Path('/run/pepisos-screenshot.request').exists() else None
-                        self.gpu.present(self.cursor,screenshot,interactive=self.clickable())
+                        self.gpu.present(self.cursor,screenshot,interactive=self.clickable(),news=strip)
                         if screenshot:pathlib.Path('/run/pepisos-screenshot.request').unlink(missing_ok=True)
                     else:time.sleep(.005)
                 else:
                     im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
+                    if strip:im.paste(strip,(self.ticker.x,self.ticker.y),strip)
                     if self.framebuffer:
                         if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
                         raw=im.tobytes('raw','BGRX')

@@ -89,6 +89,29 @@ function panelChoice(title,message,action,{value,subject}={}){
 [hidden]{display:none!important}.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;position:sticky;top:0;background:#101719f5;z-index:5}.tabs button{white-space:nowrap}.tabs [aria-selected=true]{background:var(--gold);color:#101719}.panel-title{font-size:16px;color:var(--dim)}.romtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.romtools input,.romtools select{flex:1;min-width:180px}.romtools input[type=file]{max-width:100%}.rom-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid #987b4c44}.rom-row small{display:block;color:var(--dim);overflow-wrap:anywhere}.rom-row strong{overflow-wrap:anywhere}.rom-row .actions{justify-content:flex-end}.rom-row button{padding:8px 10px;font-size:13px}progress{width:100%;accent-color:var(--brass)}#bt-prompt{border:1px solid var(--gold);padding:20px;border-radius:8px}@media(max-width:740px){.rom-row{grid-template-columns:1fr}.rom-row .actions{justify-content:flex-start}.tabs{top:0}.romtools{display:block}.romtools select{width:100%}.tabs button{padding:10px}}
 </style>
 <style>.touchpad-option{display:flex;gap:12px;align-items:center;padding:12px 0}.touchpad-option input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:var(--brass)}</style>
+
+<section data-panel="sistema" id="system-nav" class="wide" hidden>
+<nav id="system-tabs" role="tablist" aria-label="Sezioni di sistema"></nav></section>
+<style>
+#system-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+#system-tabs button{min-height:44px;padding:8px 14px}
+#system-tabs button[aria-selected=true]{background:var(--gold);color:var(--bg)}
+main section[data-system]{margin:0 0 18px;padding:clamp(22px,4vw,36px);min-width:0}
+main section[data-system] form{max-width:48rem}
+main section[data-system] textarea{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #65716c;border-radius:6px;color:var(--ink);background:#0d1517;font:inherit;resize:vertical}
+main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
+</style>
+<section class="plate wide" data-panel="sistema" data-system="energia"><h2>Inattività</h2>
+<form id="idle-form"><fieldset disabled><label for="idle-action">Dopo un periodo di inattività</label><select id="idle-action">
+<option value="ask">Chiedi cosa fare</option><option value="suspend">Sospendi automaticamente</option><option value="poweroff">Spegni automaticamente</option><option value="off">Nessuna azione</option></select>
+<label for="idle-minutes">Minuti di inattività</label><input id="idle-minutes" type="number" min="1" max="1440" required>
+<p class="note">Scegli un tempo superiore a quello di Deriva quando il salvaschermo è attivo. La riproduzione IPTV e i tentativi di riconnessione sospendono il timer.</p>
+<button type="submit">Salva impostazioni</button></fieldset><p role="status" id="idle-status"></p></form></section>
+<section class="plate wide" data-panel="sistema" data-system="notizie"><h2>Notizie RSS</h2>
+<form id="news-form"><fieldset disabled><label for="news-urls">Indirizzi dei feed, uno per riga</label><textarea rows="4" id="news-urls" spellcheck="false" autocapitalize="off"></textarea>
+<label class="touchpad-option"><input id="news-home" type="checkbox"> Console dopo 10 secondi di inattività</label>
+<label class="touchpad-option"><input id="news-saver" type="checkbox"> Fascia delle notizie su Deriva</label>
+<button type="submit">Salva impostazioni</button></fieldset><p id="news-status" role="status"></p></form></section>
 <section class="plate wide" data-panel="sistema"><h2>Lingua</h2><label for="pepis-language">Lingua del sistema</label> <select id="pepis-language"><option value="it">Italiano</option><option value="en">English</option></select></section>
 <section class="plate wide" data-panel="sistema"><h2>Aggiornamenti PepisOs</h2>
 <p id="ota-info" role="status">Lettura aggiornamenti…</p>
@@ -103,6 +126,7 @@ function panelChoice(title,message,action,{value,subject}={}){
 <section class="plate wide" data-panel="sistema"><h2>Salvaschermo Deriva</h2>
 <form id="drift-form"><fieldset style="border:0;padding:0;margin:0" disabled>
 <label class="touchpad-option"><input id="drift-enabled" type="checkbox"> Attiva Deriva sulla console inattiva</label>
+<p class="note">Dalla home, tieni il puntatore in uno dei due angoli inferiori per un secondo per avviare Deriva.</p>
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
 <button type="submit">Salva impostazioni</button></fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
@@ -410,6 +434,24 @@ const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','
 for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
 const host=by('settings-tabs');document.querySelector('main header').after(host);
 for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===active);selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+active).focus()}};host.append(b)}
+
+const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notizie','Notizie RSS'],['aggiornamenti','Aggiornamenti']];
+let systemSection='generale';
+const sectionsByControl={'pepis-language':'generale','touchpad-tap':'generale','browser-reset':'generale','drift-form':'energia','suspend':'energia','ota-check':'aggiornamenti'};
+for(const [control,key] of Object.entries(sectionsByControl)){
+ const section=by(control)?.closest('section[data-panel="sistema"]');if(section)section.dataset.system=key;
+}
+for(const section of document.querySelectorAll('section[data-panel="sistema"]:not([data-system]):not(#system-nav)'))section.dataset.system='generale';
+host.after(by('system-nav'));
+for(const [index,[key,label]] of systemTabs.entries()){
+ const b=document.createElement('button');b.type='button';b.role='tab';b.id='system-tab-'+key;b.textContent=label;
+ b.onclick=()=>selectTab('sistema/'+key,true);
+ b.onkeydown=e=>{
+  const n=systemTabs.length,i={ArrowLeft:(index+n-1)%n,ArrowRight:(index+1)%n,Home:0,End:n-1}[e.key];
+  if(i===undefined)return;e.preventDefault();const next=systemTabs[i][0];selectTab('sistema/'+next,true);by('system-tab-'+next).focus();
+ };
+ by('system-tabs').append(b);
+}
 const iptvSections=['playlist','bouquet','canali'];
 let iptvSection='playlist';
 function showIptvSection(key){
@@ -423,14 +465,18 @@ function showIptvSection(key){
 function selectTab(route,addHistory=false){
  const [id,sub]=route.split('/');
  active=tabs.some(t=>t[0]===id)?id:'stato';
+ if(active==='sistema'){
+  if(systemTabs.some(([key])=>key===sub))systemSection=sub;
+  for(const [key] of systemTabs){const b=by('system-tab-'+key),picked=systemSection===key;b.setAttribute('aria-selected',String(picked));b.tabIndex=picked?0:-1}
+ }
  if(active==='iptv')showIptvSection(sub||iptvSection);
  for(const s of document.querySelectorAll('section[data-panel]')){
-  s.hidden=s.dataset.panel!==active;s.role='tabpanel';s.setAttribute('aria-labelledby','tab-'+s.dataset.panel);
+  s.hidden=s.dataset.panel!==active||(active==='sistema'&&s.dataset.system&&s.dataset.system!==systemSection);s.role='tabpanel';s.setAttribute('aria-labelledby','tab-'+s.dataset.panel);
  }
  for(const b of host.children){
   const selected=b.id==='tab-'+active;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;
  }
- const hash='#'+active+(active==='iptv'?'/'+iptvSection:'');
+ const hash='#'+active+(active==='iptv'?'/'+iptvSection:active==='sistema'?'/'+systemSection:'');
  if(hash!==location.hash)history[addHistory?'pushState':'replaceState'](null,'',hash);
  if(active==='rom')loadRoms();
  window.dispatchEvent(new CustomEvent('pepisos:tab',{detail:active}));
@@ -470,6 +516,29 @@ by('cast-connect').onclick=caught(()=>command('cast',{action:'android',address:b
 async function pollCast(){try{const s=await read('/api/cast');by('cast-status').textContent=(s.active?'Ricezione '+({airplay:'AirPlay',dlna:'DLNA',android:'Android'}[s.mode]||'in avvio'):'Ricezione non attiva')+(s.message?' · '+s.message:'');by('cast-pair').disabled=s.pairing;by('cast-connect').disabled=!s.active}catch(e){by('cast-status').textContent='Servizio in aggiornamento…'}}
 pollCast();setInterval(()=>{if(active==='cast')pollCast()},2000);
 
+
+
+for(const key of ['idle','news']){
+ const form=by(key+'-form'),fields=form.querySelector('fieldset'),status=by(key+'-status');
+ const wanted=()=>active==='sistema'&&systemSection===(key==='idle'?'energia':'notizie');
+ async function load(){
+  if(!wanted()||form.dataset.loaded)return;
+  try{
+   const cfg=await read('/api/'+key);
+   if(key==='idle'){by('idle-action').value=cfg.action;by('idle-minutes').value=cfg.minutes}
+   else{by('news-home').checked=cfg.home;by('news-saver').checked=cfg.saver;by('news-urls').value=cfg.urls.join('\n');if(cfg.unavailable)status.textContent='Uno o più feed non sono raggiungibili'}
+   fields.disabled=false;form.dataset.loaded='1';
+  }catch{status.textContent='Impostazioni non disponibili'}
+ }
+ window.addEventListener('pepisos:tab',load);
+ form.onsubmit=async e=>{
+  e.preventDefault();fields.disabled=true;
+  const data=key==='idle'?{action:by('idle-action').value,minutes:by('idle-minutes').valueAsNumber}:
+   {home:by('news-home').checked,saver:by('news-saver').checked,urls:by('news-urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)};
+  try{await command(key,data);status.textContent='Impostazioni salvate e applicate'}
+  catch(err){status.textContent=err.message}finally{fields.disabled=false}
+ };
+}
 
 const driftForm=by('drift-form'), driftFields=driftForm.querySelector('fieldset');
 async function loadDrift(){

@@ -6,6 +6,7 @@ import ota_common,ota_http,language
 import energy as energy_profiles
 import touchpad
 import instruments
+import power
 from voice import Voice
 import microphone
 voice=None
@@ -281,7 +282,13 @@ def screensaver_options(value):
 
 try:saver=screensaver_options(settings.get('screensaver'))
 except ValueError:saver={'enabled':True,'minutes':5}
-update(screensaver=saver)
+try:idle_cfg=power.idle_options(settings.get('idle'),saver)
+except ValueError:idle_cfg={'action':'ask','minutes':max(30,saver['minutes']+1 if saver['enabled'] else 1)}
+try:news_cfg=instruments.news_options(settings.get('news'))
+except ValueError:news_cfg=instruments.DEFAULT_NEWS
+idle_monitor=power.IdleMonitor()
+news_reader=instruments.NewsReader()
+update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver')})
 control_lock=threading.Lock(); mixer=None
 
 def audio_control():
@@ -448,6 +455,7 @@ def hardware_loop():
         count+=1;time.sleep(1)
 
 def spoken(action,app):
+    idle_monitor.reset()
     if action in ('up','down','mute'):
         controls('mute' if action=='mute' else 'voice_'+action)
     elif action in ('poweroff','reboot'):
@@ -475,7 +483,7 @@ def spoken(action,app):
 def mic_loop():
     microphone.monitor(lambda: settings['mic_enabled'], voice, update)
 
-import iptv_http, power
+import iptv_http
 
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version='PepisOs/'+RELEASE
@@ -517,6 +525,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except ValueError:return self.send(400,{'error':'Parametri del registro non validi'})
             except OSError:return self.send(503,{'error':'Registro non disponibile'})
         if path=='/api/voice':return self.send(200,voice.snapshot())
+        if path=='/api/idle':return self.send(200,state['idle'])
+        if path=='/api/news':return self.send(200,dict(settings.get('news',news_cfg),**news_reader.status))
         if path=='/api/screensaver':return self.send(200,state['screensaver'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
@@ -524,7 +534,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path=='/api/ota/active':return self.send(200,{'busy':bool(state.get('busy') or iptv_http.store.lock.locked() or rom_http.index_state['busy'] or any((rom_http.ROOT/'incoming').glob('*.part')))})
         if path=='/api/version':return self.send(200,{'name':'PepisOs','version':RELEASE,'release':OTA_BUILD})
         if path=='/api/status':
-            with lock:return self.send(200,dict(state,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
+            with lock:return self.send(200,dict(state,idle_prompt=idle_monitor.prompt,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
         if path=='/api/captive':return self.send(200,{'captive':not state['internet'],'user-portal-url':'http://'+AP_IP+'/'})
         if state['internet'] and path in ('/generate_204','/gen_204'):return self.send(204,b'')
         if state['internet'] and path=='/hotspot-detect.html':return self.send(200,'<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>','text/html')
@@ -548,6 +558,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(length));path=urllib.parse.urlsplit(self.path).path
             if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
             if path=='/api/ota':return ota_http.post(self,data)
+            if path!='/api/power':
+                with idle_monitor.lock:idle_monitor.last=time.monotonic()
             if path=='/api/iptv/play-shortcut':
                 try:iptv_http.play_shortcut(data.get('channel'),state.get('internet'),mic_suspended)
                 except (ValueError,OSError) as exc:return self.send(409,{'error':str(exc) or 'Lettore non disponibile'})
@@ -557,13 +569,27 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 except ValueError as err:return self.send(400,{'error':str(err)})
             if browser_http.post(self,path,data):return
             if cast_http.post(self,path,data):return
-            if path=='/api/screensaver':
-                try:options=screensaver_options(data)
-                except ValueError as error:return self.send(400,{'error':str(error)})
+            if path=='/api/idle/dismiss':
+                idle_monitor.reset()
+                return self.send(200,{'ok':True})
+            if path in ('/api/news','/api/idle','/api/screensaver'):
+                key=path.rsplit('/',1)[1]
                 with control_lock:
-                    atomic(DATA/'settings.json',json.dumps({**settings,'screensaver':options}))
-                    settings['screensaver']=options
-                    update(screensaver=options)
+                    try:
+                        if key=='news':options=instruments.news_options(data)
+                        elif key=='idle':options=power.idle_options(data,state['screensaver'])
+                        else:
+                            options=screensaver_options(data)
+                            power.idle_options(state['idle'],options)
+                    except ValueError as err:return self.send(400,{'error':str(err)})
+                    atomic(DATA/'settings.json',json.dumps({**settings,key:options}))
+                    settings[key]=options
+                    if key=='news':
+                        update(news_display={k:options[k] for k in ('home','saver')})
+                        news_reader.changed.set()
+                    else:
+                        update(**{key:options})
+                        idle_monitor.reset()
                 return self.send(200,options)
             if path=='/api/touchpad':
                 with control_lock:
@@ -579,7 +605,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     label=next(p['name'] for p in options if p['id']==desired);update(energy_profile=desired,energy_profiles=options,energy_label=label,osd={'label':'Energia','text':label,'time':time.time()})
                 return self.send(200,{'ok':True})
             if path=='/api/power':
-                power.request(data['action'],'Telegrafo');return self.send(202,{'ok':True})
+                power.request(data['action'],'Inattività' if idle_monitor.prompt and self.client_address[0]=='127.0.0.1' else 'Telegrafo');return self.send(202,{'ok':True})
             if rom_http.post(self,path,data):return
             if iptv_http.post(self,path,data):return
             if path=='/api/bluetooth':
@@ -622,6 +648,8 @@ def main():
     if 'brightness' in settings:controls('brightness',settings['brightness'])
     threading.Thread(target=instruments.monitor,args=(update,),daemon=True).start()
     voice=Voice(iptv_http.store,spoken,update)
+    threading.Thread(target=idle_monitor.run,args=(lambda:state['idle'],),daemon=True).start()
+    threading.Thread(target=news_reader.run,args=(lambda:settings.get('news',news_cfg),),daemon=True).start()
     for fn in (worker,network_loop,hardware_loop,voice.run,mic_loop):threading.Thread(target=fn,daemon=True).start()
     server=http.server.ThreadingHTTPServer(('0.0.0.0',80),Handler);server.daemon_threads=True;server.serve_forever()
 if __name__=='__main__':main()

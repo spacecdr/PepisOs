@@ -26,7 +26,7 @@ class GPUDisplay:
         if not apply():os.environ['SDL_VIDEODRIVER']='kmsdrm'
         os.environ['SDL_RENDER_DRIVER']='opengles2'
         os.environ['SDL_KMSDRM_REQUIRE_DRM_MASTER']='1'
-        self.sdl=c.CDLL('libSDL2-2.0.so.0');self.window=None;self.renderer=None;self.scene=None;self.pointer=None;self.initialized=False;self.loaded=False;self.hand=None;self.logical=logical;self.width=width;self.height=height
+        self.sdl=c.CDLL('libSDL2-2.0.so.0');self.window=None;self.renderer=None;self.scene=None;self.pointer=None;self.initialized=False;self.loaded=False;self.hand=None;self.news_tex=None;self.news_width=0;self.logical=logical;self.width=width;self.height=height
         def bind(name,args,result):
             fn=getattr(self.sdl,name);fn.argtypes=args;fn.restype=result;setattr(self,name,fn)
         P=c.c_void_p;I=c.c_int;U=c.c_uint32
@@ -76,10 +76,22 @@ class GPUDisplay:
         if value<0:raise RuntimeError(self.error(action))
     def upload(self,pixels):
         self.check(self.SDL_UpdateTexture(self.scene,None,c.c_char_p(pixels),self.logical[0]*4),'scene upload');self.loaded=True
-    def present(self,cursor,screenshot=None,interactive=False):
+    def news(self,strip):
+        if strip is None:return
+        if strip.width!=self.news_width:
+            if self.news_tex:self.SDL_DestroyTexture(self.news_tex)
+            self.news_tex=self.SDL_CreateTexture(self.renderer,RGBA32,1,strip.width,strip.height)
+            if not self.news_tex:raise RuntimeError(self.error('news texture'))
+            self.SDL_SetTextureBlendMode(self.news_tex,1)
+            self.news_width=strip.width
+        self.check(self.SDL_UpdateTexture(self.news_tex,None,c.c_char_p(strip.tobytes()),strip.width*4),'news pixels')
+        dest=Rect(NewsTicker.x,NewsTicker.y,strip.width,strip.height)
+        self.check(self.SDL_RenderCopy(self.renderer,self.news_tex,None,c.byref(dest)),'news strip')
+    def present(self,cursor,screenshot=None,interactive=False,news=None):
         while self.SDL_PollEvent(c.byref(self.events)):pass
         self.SDL_RenderClear(self.renderer)
         self.check(self.SDL_RenderCopy(self.renderer,self.scene,None,None),'scene copy')
+        self.news(news)
         rect=Rect(round(cursor[0])-(8 if interactive else 1),round(cursor[1])-1,24,30)
         self.check(self.SDL_RenderCopy(self.renderer,self.hand if interactive else self.pointer,None,c.byref(rect)),'pointer copy')
         self.finish(screenshot)
@@ -90,6 +102,7 @@ class GPUDisplay:
             Image.frombytes('RGBA',(self.width,self.height),buffer.raw).convert('RGB').save(screenshot)
         self.SDL_RenderPresent(self.renderer)
     def close(self):
+        if self.news_tex:self.SDL_DestroyTexture(self.news_tex);self.news_tex=None
         if self.hand:self.SDL_DestroyTexture(self.hand);self.hand=None
         if self.pointer:self.SDL_DestroyTexture(self.pointer);self.pointer=None
         if self.scene:self.SDL_DestroyTexture(self.scene);self.scene=None
@@ -175,7 +188,7 @@ class DriftRenderer:
         if not self.texture:raise RuntimeError(display.error('clock texture'))
         display.SDL_SetTextureBlendMode(self.texture,1)
 
-    def present(self,elapsed,screenshot=None):
+    def present(self,elapsed,screenshot=None,news=None):
         d=self.display;lib=d.sdl
         while d.SDL_PollEvent(c.byref(d.events)):pass
         d.SDL_SetRenderDrawColor(d.renderer,*self.field.background,255);d.SDL_RenderClear(d.renderer)
@@ -197,8 +210,70 @@ class DriftRenderer:
             lib.SDL_SetTextureAlphaMod(self.texture,alpha)
             rect=Rect(x,y,230,100)
             d.check(d.SDL_RenderCopy(d.renderer,self.texture,None,c.byref(rect)),'clock')
+        d.news(news)
         d.finish(screenshot)
         d.SDL_SetRenderDrawColor(d.renderer,16,23,25,255)
 
     def close(self):
         self.display.SDL_DestroyTexture(self.texture)
+
+
+class NewsTicker:
+    """Only rasterize visible headlines; the scrolling layer is one footer high."""
+    x,y,height=43,685,17
+    right=1240
+    def __init__(self):
+        self.items=[];self.ends=[];self.sprites={}
+        self.next_check=0;self.revision=None;self.alpha=0.;self.offset=0.;self.last=None
+
+    def frame(self,now,enabled,saver=False):
+        width=self.right-self.x
+        import bisect,json
+        from instruments import NEWS_FILE
+        from dashboard import C, FOOTER_SIZE, font
+        if enabled and now>=self.next_check:
+            self.next_check=now+2
+            try:
+                revision=NEWS_FILE.stat().st_mtime_ns
+                if revision!=self.revision:
+                    items=json.loads(NEWS_FILE.read_bytes())
+                    if items!=self.items:
+                        self.ends=[];self.sprites.clear();end=0
+                        for title,description in items:
+                            end+=int(font(FOOTER_SIZE,'bold').getlength(title)+font(FOOTER_SIZE).getlength(description))+30
+                            self.ends.append(end)
+                        self.items=items;self.offset=0.
+                    self.revision=revision
+            except (OSError,ValueError):pass
+        dt=min(.12,max(0,now-self.last)) if self.last is not None else 0
+        self.last=now
+        self.alpha=max(0.,min(1.,self.alpha+(1 if enabled and self.ends else -1)*dt*3))
+        if not self.alpha or not self.ends:
+            self.offset=0.
+            return None
+        self.offset=(self.offset+dt*42)%self.ends[-1]
+        # Match the underlying scanlines so the home footer has no visible plate.
+        if getattr(self,'backdrop_mode',None)!=saver:
+            self.backdrop_mode=saver
+            self.backdrop=Image.new('RGBA',(width,self.height),(14,22,24,178) if saver else C['bg'])
+            if not saver:
+                draw=ImageDraw.Draw(self.backdrop)
+                for line in range((-self.y)%5,self.height,5):
+                    draw.line((0,line,width-1,line),fill='#121b1d')
+        strip=self.backdrop.copy()
+        idx=bisect.bisect_right(self.ends,int(self.offset))
+        x=int((self.ends[idx-1] if idx else 0)-self.offset)
+        while x<width:
+            length=self.ends[idx]-(self.ends[idx-1] if idx else 0)
+            if idx not in self.sprites:
+                if len(self.sprites)>12:self.sprites.clear()
+                title,desc=self.items[idx]
+                sprite=Image.new('RGBA',(length,self.height));draw=ImageDraw.Draw(sprite)
+                draw.text((0,3),title,font=font(FOOTER_SIZE,'bold'),fill='#e8c788')
+                draw.text((6+round(font(FOOTER_SIZE,'bold').getlength(title)),3),desc,font=font(FOOTER_SIZE),fill=C['dim'])
+                draw.ellipse((length-15,9,length-13,11),fill='#ae8450')
+                self.sprites[idx]=sprite
+            strip.alpha_composite(self.sprites[idx],(x,0))
+            x+=length;idx=(idx+1)%len(self.items)
+        if self.alpha<1:strip.putalpha(strip.getchannel('A').point(lambda a:round(a*self.alpha)))
+        return strip

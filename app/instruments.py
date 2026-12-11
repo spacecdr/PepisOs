@@ -266,3 +266,97 @@ def diagnostic_log(state, version, query=None):
                 uptime=int(float(Path('/proc/uptime').read_text().split()[0])),
                 free_gib=round(shutil.disk_usage('/').free/1024**3,1),
                 link=state.get('link',''),device=state.get('device',''))
+
+
+# Feed content stays in /run so frequent console status requests remain small.
+DEFAULT_NEWS = {'home': True, 'saver': True, 'urls': ['https://www.ansa.it/sito/ansait_rss.xml']}
+NEWS_FILE = Path('/run/pepisos-news.json')
+
+
+def news_options(data):
+    from urllib.parse import urlsplit
+    if not isinstance(data, dict) or any(type(data.get(k)) is not bool for k in ('home','saver')):
+        raise ValueError('Impostazioni notizie non valide')
+    urls = data.get('urls')
+    if not isinstance(urls, list) or len(urls)>12:
+        raise ValueError('Inserisci al massimo 12 feed')
+    result = []
+    for url in urls:
+        if not isinstance(url,str) or len(url)>2048:
+            raise ValueError('Indirizzo del feed non valido')
+        url = url.strip()
+        parts = urlsplit(url)
+        if parts.scheme not in ('http','https') or not parts.hostname or parts.username is not None or any(c.isspace() or ord(c)<32 for c in url):
+            raise ValueError('Usa un indirizzo HTTP o HTTPS per ogni feed')
+        if url not in result:
+            result.append(url)
+    return dict(home=data['home'],saver=data['saver'],urls=result)
+
+
+def feed_items(raw):
+    import re
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    from html import unescape
+    from datetime import timezone
+
+    class FeedTree(ET.TreeBuilder):
+        def doctype(self,*args):
+            raise ValueError('DTD non consentita')
+    tree=ET.fromstring(raw,parser=ET.XMLParser(target=FeedTree()))
+    def local(tag):return tag.rsplit('}',1)[-1]
+    if local(tree.tag) not in ('rss','RDF','feed'):
+        raise ValueError('Formato feed sconosciuto')
+    items=[]
+    for node in tree.iter():
+        if local(node.tag) not in ('entry','item'):continue
+        fields={local(child.tag):''.join(child.itertext()) for child in node}
+        def clean(value,limit):
+            return ' '.join(unescape(re.sub(r'<[^>]+>',' ',value)).split())[:limit]
+        title=clean(fields.get('title',''),240)
+        if not title:continue
+        description=clean(fields.get('description') or fields.get('summary') or fields.get('content') or fields.get('encoded',''),600)
+        stamp=fields.get('pubDate') or fields.get('published') or fields.get('date') or fields.get('updated','')
+        when=0
+        for parse in (parsedate_to_datetime,datetime.fromisoformat):
+            try:
+                dt=parse(stamp.strip())
+                when=(dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)).timestamp()
+                break
+            except (ValueError,TypeError,OverflowError,OSError):pass
+        items.append((when,title,description))
+    return sorted(items,key=lambda item:item[0],reverse=True)[:80]
+
+
+class NewsReader:
+    def __init__(self):
+        self.changed=threading.Event()
+        self.status={'items':0,'unavailable':0}
+    def run(self,options):
+        from ota_common import atomic
+        from itertools import chain
+        cache={}
+        while True:
+            self.changed.clear()
+            cfg=options()
+            urls=cfg['urls'] if cfg['home'] or cfg['saver'] else []
+            cache={url:cache[url] for url in urls if url in cache}
+            failed=0
+            for url in urls:
+                if self.changed.is_set():break
+                try:
+                    result=subprocess.run(['curl','-fsSL','--globoff','--proto','=http,https','--proto-redir','=http,https',
+                        '--max-redirs','4','--max-time','10','--max-filesize','2097152','--',url],
+                        stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True,timeout=12)
+                    cache[url]=feed_items(result.stdout)
+                except (OSError,ValueError,subprocess.SubprocessError,SyntaxError):failed+=1
+            if self.changed.is_set():continue
+            articles=[];seen=set()
+            for stamp,title,description in sorted(chain.from_iterable(cache.values()),key=lambda row:row[0],reverse=True):
+                key=title.casefold()
+                if key not in seen:
+                    seen.add(key);articles.append([title,description])
+            try:atomic(NEWS_FILE,articles)
+            except OSError:pass
+            self.status={'items':len(articles),'unavailable':failed}
+            self.changed.wait(60 if failed else 900)
