@@ -8,6 +8,8 @@ from dashboard import Dashboard, E, W, H, C, txt, panel, gear
 from iptv_store import Store
 from iptv_video import Video
 from instruments import record_event
+PLAYBACK=pathlib.Path('/run/pepisos-iptv-playing')
+
 class Recovery:
  def __init__(self):self.reset()
  def reset(self):self.attempt=0;self.due=None;self.started=0;self.last_progress=0;self.last_position=None;self.stable_since=None;self.message=''
@@ -71,6 +73,7 @@ class IPTV(Dashboard):
  def __init__(self):
   super().__init__(False);self.scene_paused=True;self.store=Store();self.logos=Logos(self.store.root);self.video=Video();self.cursor_moved=time.monotonic();self.menu=True;self.playing=None;self.pane=0;self.left_index=0;self.channel_index=0;self.group_offset=0;self.channel_offset=0;self.rows=[];self.left=[];self.total=0;self.current_group=None;self.recovery=Recovery();self.revision=None;self.last_refresh=0;self.dirty=True;self.message='';self.remote=queue.Queue(maxsize=40);self.pending_image=None;self.view_lock=threading.RLock();self.image_event=threading.Event();self.image_thread=threading.Thread(target=self.draw_worker,daemon=True);self.image_thread.start();self.refresh();self.open_remote();self.tty=os.open('/dev/tty1',os.O_RDWR|os.O_NOCTTY);tty_mode(self.tty,1)
  def open_remote(self):
+  PLAYBACK.unlink(missing_ok=True)
   path='/run/pepisos-iptv.sock';pathlib.Path(path).unlink(missing_ok=True);self.sock=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM);self.sock.bind(path);os.chmod(path,0o600);self.sock.listen(5);self.sock.settimeout(.5)
   def worker():
    while self.running:
@@ -101,7 +104,7 @@ class IPTV(Dashboard):
   if old is None and groups:self.left_index=1+sum(bool(g['favorite']) for g in groups)
   self.current_group=self.left[self.left_index]['id'];self.load_channels();self.revision=self.store.current();self.dirty=True
   # Stop streams removed by a newly applied web filter.
-  if self.playing and self.playing['gid'] not in {g['id'] for g in groups}:self.video.command('stop');self.playing=None;self.menu=True;self.recovery.reset()
+  if self.playing and self.playing['gid'] not in {g['id'] for g in groups}:self.video.command('stop');self.playing=None;PLAYBACK.unlink(missing_ok=True);self.menu=True;self.recovery.reset()
  def load_channels(self):
   self.rows,self.total=self.store.channels(self.current_group,self.channel_offset,8)
   if not self.rows and self.channel_offset:self.channel_offset=0;self.rows,self.total=self.store.channels(self.current_group,0,8)
@@ -109,6 +112,7 @@ class IPTV(Dashboard):
  def selected(self):return self.rows[self.channel_index] if self.rows else None
  def play(self,row):
   if not row:return
+  PLAYBACK.touch()
   self.playing=dict(row);self.menu=False;self.recovery.reset();now=time.monotonic();self.recovery.started=now;self.recovery.last_progress=now;self.recovery.message='Connessione al segnale…';self.video.command('loadfile',row['url'],'replace');self.message='';self.dirty=True
  def move_channel(self,delta):
   if not self.total:return
@@ -320,6 +324,6 @@ class IPTV(Dashboard):
      pathlib.Path('/run/pepisos-iptv.json').write_text(json.dumps({'scene_ms':getattr(self,'draw_ms',None),'timings':self.video.timings,'fps':round(frames/max(.001,stamp-started),1),'frame_p95_ms':round(sorted(frame_times)[int((len(frame_times)-1)*.95)],1) if frame_times else None,'cursor_visible':not self.playing or time.monotonic()-self.cursor_moved<2.5,'modal':self.modal,'left_index':self.left_index,'channel_index':self.channel_index,'active':True,'menu':self.menu,'pane':self.pane,'groups':len(self.left),'channels':self.total,'playing':bool(self.playing),'attempt':self.recovery.attempt,'retry_in':None if self.recovery.due is None else round(max(0,self.recovery.due-now),1),'gpu':self.video.device,'video':self.video.snapshot}));last_report=now
      if stamp-started>10:started=stamp;frames=0
   finally:
-   self.running=False;self.image_event.set();self.release_inputs();self.sock.close();pathlib.Path('/run/pepisos-iptv.sock').unlink(missing_ok=True);pathlib.Path('/run/pepisos-iptv.json').unlink(missing_ok=True);self.video.close();tty_mode(self.tty,0);os.close(self.tty)
+   self.running=False;self.image_event.set();self.release_inputs();self.sock.close();PLAYBACK.unlink(missing_ok=True);pathlib.Path('/run/pepisos-iptv.sock').unlink(missing_ok=True);pathlib.Path('/run/pepisos-iptv.json').unlink(missing_ok=True);self.video.close();tty_mode(self.tty,0);os.close(self.tty)
 if __name__=='__main__':
  app=IPTV();signal.signal(signal.SIGTERM,lambda *a:setattr(app,'running',False));signal.signal(signal.SIGINT,lambda *a:setattr(app,'running',False));app.loop()

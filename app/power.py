@@ -1,13 +1,27 @@
-"""Explicit power actions only; no automatic idle action."""
+"""Power controls and inactivity policy shared with the home screen."""
 from ota_common import local_open
-import subprocess, threading
+import json, subprocess, threading
+from pathlib import Path
 COMMANDS={'reboot':['systemctl','reboot'],'suspend':['systemctl','start','suspend.target'],'poweroff':['systemctl','start','poweroff.target','--job-mode=replace-irreversibly']}
+RUNTIME=Path('/run')
+
+def playback_protected():
+ # Casting can carry audio without a window or any updating video frames.
+ if any((RUNTIME/name).exists() for name in ('pepisos-cast.json','pepisos-cast-launch','pepisos-iptv-launch')):
+  return True
+ if not (RUNTIME/'pepisos-iptv.sock').exists():return False
+ if (RUNTIME/'pepisos-iptv-playing').exists():return True
+ try:return json.loads((RUNTIME/'pepisos-iptv.json').read_text())['playing'] is not False
+ except (OSError,ValueError,TypeError,KeyError):return True
+
 def request(action,source='Console'):
  if action not in COMMANDS:raise ValueError('Comando alimentazione sconosciuto')
  from instruments import record_event
  record_event('Alimentazione',source+' · '+{'reboot':'Riavvio richiesto','suspend':'Sospensione richiesta','poweroff':'Spegnimento richiesto'}[action])
  # Let the HTTP response reach the caller before networking is suspended.
- def execute():subprocess.run(COMMANDS[action],timeout=120,check=False)
+ def execute():
+  if source=='Inattività' and playback_protected():return
+  subprocess.run(COMMANDS[action],timeout=120,check=False)
  timer=threading.Timer(1,execute);timer.daemon=True;timer.start()
 
 
@@ -42,7 +56,7 @@ class IdleMonitor:
   from voice import context
   import json
   from display_session import SESSION
-  devices={};axes={};scan=0;dialog=None;previous=None;last_check=0
+  devices={};axes={};scan=0;dialog=None;previous=None;last_check=0;was_blocked=False
   while True:
    now=time.monotonic()
    if now>=scan:
@@ -71,19 +85,17 @@ class IdleMonitor:
    last_check=now
    ctx=context()
    # Protect active playback, casting and disk maintenance.
-   blocked=ctx=='other'
+   blocked=playback_protected() or ctx=='other'
    try:blocked=blocked or Path('/sys/class/tty/tty0/active').read_text().strip()!='tty1'
    except OSError:pass
-   if ctx=='iptv':
-    try:blocked=blocked or json.loads(Path('/run/pepisos-iptv.json').read_text())['playing']
-    except (OSError,ValueError,KeyError):blocked=True
    from ota_common import GATE,locked
    try:
     with locked(GATE,exclusive=False,wait=False):pass
    except BlockingIOError:blocked=True
    cfg=options()
-   if cfg!=previous or blocked or cfg['action']=='off':
+   if cfg!=previous or blocked or was_blocked or cfg['action']=='off':
     self.reset();previous=cfg
+   was_blocked=blocked
    if dialog and (dialog.poll() is not None or not self.prompt or ctx=='home'):
     if dialog.poll() is None:dialog.terminate()
     dialog.wait();dialog=None;self.reset()

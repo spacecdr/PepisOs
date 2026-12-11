@@ -4,7 +4,7 @@
 
 PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare con te su USB. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
 
-**[Scarica PepisOs 3.0 per USB · ZIP da 1,468 GB](https://github.com/spacecdr/PepisOs/releases/download/v3.0/PepisOs-3.0-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.0) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
+**[Scarica PepisOs 3.1 per USB · ZIP da 1,47 GB](https://github.com/spacecdr/PepisOs/releases/download/v3.1/PepisOs-3.1-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.1) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
 
 ![Console di bordo di PepisOs con i tre lanciatori, i quadranti e gli strumenti di rete](docs/images/console.png)
 
@@ -18,9 +18,17 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-La [ver. **3.0**](https://github.com/spacecdr/PepisOs/releases/tag/v3.0) è disponibile dal Telegrafo come aggiornamento OTA firmato e come immagine USB avviabile.
+La [ver. **3.1**](https://github.com/spacecdr/PepisOs/releases/tag/v3.1) è disponibile dal Telegrafo come aggiornamento OTA firmato e come immagine USB avviabile.
 
-## Novità di PepisOs 3.0
+## Novità di PepisOs 3.1
+
+Il Telegrafo applica le preferenze appena le cambi. In **Sistema** trovi schede separate per configurare il salvaschermo, le notizie, l’inattività e l’accesso al pannello. Puoi attivare una password web, inizialmente disabilitata.
+
+- **Notizie sulla console e in Deriva.** Aggiungi feed RSS o Atom, con ANSA già configurata. Le notizie di più fonti scorrono insieme in ordine di pubblicazione. Scegli dove mostrarle e regola separatamente le due velocità. Nella home il notiziario appare dopo dieci secondi e lascia spazio ai comandi al primo input. In Deriva scorre lungo il bordo inferiore.
+- **Orologio e angoli attivi.** Scegli una delle cinque dimensioni dell’orologio o nascondilo. Dalla home puoi avviare Deriva lasciando il puntatore in un angolo inferiore per un secondo.
+- **Inattività.** Dopo 30 minuti il sistema ti chiede come proseguire. Puoi cambiare il tempo, impostare sospensione o spegnimento automatici, oppure disattivare la funzione. Il tempo deve superare quello di Deriva quando è abilitato. Un canale IPTV, anche durante la riconnessione, e una sessione di Ricezione, anche di solo audio, tengono fermi entrambi i timer. Quando torni alla home riparte l’intero intervallo.
+
+## Voce, IPTV e registro eventi
 
 Pronuncia **Pepis** all’inizio di ogni comando, anche per i canali associati. Per esempio, «Pepis giochiamo», «Pepis esci» o «Pepis canale avanti». Nel Telegrafo, sotto **IPTV → Parole dei canali**, salva solo la frase, ad esempio «cinema». Per sintonizzarti pronuncia «Pepis cinema».
 
@@ -46,8 +54,8 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 
 ## Primo avvio
 
-1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI** e il file **SHA256SUMS**. Il download pesa **1,468 GB** e l’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
-2. **Scrivi l’immagine.** Su Linux puoi verificare il download con `sha256sum -c SHA256SUMS`. Estrai lo ZIP della 3.0 con il gestore archivi e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
+1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI** e il file **SHA256SUMS**. Il download pesa **1,47 GB** e l’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
+2. **Scrivi l’immagine.** Su Linux puoi verificare il download con `sha256sum -c SHA256SUMS`. Estrai lo ZIP della 3.1 con il gestore archivi e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
 3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
 4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
 

@@ -6,9 +6,9 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 ## Download and start
 
-**[Download PepisOs 3.0 for USB · 1.468 GB ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.0/PepisOs-3.0-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.0)
+**[Download PepisOs 3.1 for USB · 1.47 GB ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.1/PepisOs-3.1-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.1)
 
-Save the ZIP and `SHA256SUMS` in the same folder. Verify with `sha256sum -c SHA256SUMS`, then extract the 3.0 ZIP with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+Save the ZIP and `SHA256SUMS` in the same folder. Verify with `sha256sum -c SHA256SUMS`, then extract the 3.1 ZIP with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
 
 Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
 
@@ -18,9 +18,17 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system partition and a suitable clean ext4, NTFS, FAT16 or FAT32 data partition. For NTFS, fully shut down Windows first and allow its disk check on the next boot. Back up your files before resizing.
 
-[PepisOs 3.0](https://github.com/spacecdr/PepisOs/releases/tag/v3.0) is available as a signed OTA update through the web panel and as a bootable USB image.
+[PepisOs 3.1](https://github.com/spacecdr/PepisOs/releases/tag/v3.1) is available as a signed OTA update through the web panel and as a bootable USB image.
 
-## What’s new in PepisOs 3.0
+## What’s new in PepisOs 3.1
+
+The control panel applies preferences as you change them. Separate System tabs group screensaver, news, inactivity and web access settings. An optional panel password is off by default.
+
+- **News on the home screen and in Drift.** Add RSS or Atom feeds. ANSA is preconfigured. Items from all feeds are sorted by publication time. Choose each display and its scrolling speed independently. On the home screen, headlines replace the footer after ten idle seconds. Mouse or keyboard input restores the shortcuts. In Drift, the ticker spans the bottom edge.
+- **Clock and hot corners.** Hide the clock or choose among five sizes. Rest the pointer in either lower corner of the home screen for one second to start Drift.
+- **Inactivity.** After 30 idle minutes the default action asks what to do. Choose a different delay, automatic suspend, automatic power-off or disable the action. With Drift enabled, the power timeout must be longer. An IPTV channel, including reconnection, and any receiver session, including audio-only, hold both timers. Returning home starts a fresh interval.
+
+## Voice, IPTV and event logs
 
 On laptops with a lid switch, closing the lid suspends the system. Waking on lid open depends on the firmware.
 

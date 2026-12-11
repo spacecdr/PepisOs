@@ -404,16 +404,18 @@ class Dashboard:
             self.corner_since=None
             return
         in_corner=self.corner_since is not None and now-self.corner_since>=1
-        if not in_corner and now-self.last_activity < cfg['minutes']*60:return
-        # Foreground VT and app markers also cover launches outside the home UI.
         if in_corner or now>=getattr(self,'next_foreground_check',0):
             self.next_foreground_check=now+.25
+            from power import playback_protected
             from voice import context
             try:on_console=pathlib.Path('/sys/class/tty/tty0/active').read_text().strip()=='tty1'
             except OSError:on_console=False
-            if not on_console or context()!='home':
+            was_blocked=getattr(self,'saver_blocked',False)
+            self.saver_blocked=not on_console or playback_protected() or context()!='home'
+            if was_blocked or self.saver_blocked:
                 self.wake_console()
                 return
+        if self.saver_blocked or (not in_corner and now-self.last_activity < cfg['minutes']*60):return
         if self.drift is None:
             from gpu_display import DriftField,DriftRenderer
             self.corner_since=None
