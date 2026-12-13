@@ -1,0 +1,79 @@
+import hashlib
+import io
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from PIL import Image
+import browser_http as craft
+from dashboard import current_notice, draw_notice
+
+
+class ArtCraftTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.library = craft.ArtCraft(self.root)
+        self.library.save(enabled=True)
+
+    def archive(self, version, files=None):
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, 'w') as archive:
+            for name, data in (files or {'public/index.html': version}).items():
+                archive.writestr(name, data)
+        data = stream.getvalue()
+        return dict(version=version, name='Demo', sha=hashlib.sha256(data).hexdigest(),
+                    url='https://example.invalid/demo.zip'), data
+
+    def test_auto_updates_only_installed_and_preserves_previous_site(self):
+        first, data = self.archive('1.0')
+        with patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):
+            self.library.install('demo', first, False)
+        second, data = self.archive('2.0')
+        catalog = {'demo': second, 'extra': second}
+        for automatic in (False, True):
+            self.library.save(auto=automatic)
+            with patch.object(craft, 'craft_catalog', return_value=catalog), \
+                 patch.object(craft.ota_common, 'GATE', self.root/'gate'), \
+                 patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):
+                self.library.work('refresh', [])
+            self.assertEqual(self.library.errors, [])
+            self.assertEqual(set(self.library.state['installed']), {'demo'})
+            self.assertEqual(self.library.state['installed']['demo']['version'], '2.0' if automatic else '1.0')
+        self.assertEqual(self.library.state['installed']['demo']['previous_sha'], first['sha'])
+        self.assertEqual((self.root/'apps'/'demo'/first['sha']/'index.html').read_text(), '1.0')
+        self.assertTrue(craft.ArtCraft(self.root).links())
+
+    def test_bad_update_leaves_working_site(self):
+        first, data = self.archive('1.0')
+        with patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):
+            self.library.install('demo', first, False)
+        bad, data = self.archive('2.0', {'index.html':'new', '../outside':'bad'})
+        for payload in (b'truncated', data):
+            with patch.object(craft, 'craft_request', return_value=io.BytesIO(payload)), self.assertRaises(ValueError):
+                self.library.install('demo', bad, False)
+            self.assertEqual(self.library.state['installed']['demo']['sha'], first['sha'])
+        self.assertFalse((self.root/'outside').exists())
+        self.assertFalse(list((self.root/'apps'/'demo').glob('.stage-*')))
+
+
+class NoticeTests(unittest.TestCase):
+    @patch('dashboard.time.time', return_value=100)
+    def test_fades_and_seven_anchors(self, clock):
+        event = dict(label='Volume', text='65%', time=99)
+        for age, expected in ((0,0), (.125,128), (1,255), (2.325,128), (2.7,0)):
+            self.assertAlmostEqual(current_notice(dict(event,time=100-age), {})[1], expected, delta=1)
+        for size in ('small','medium','large'):
+            for position in ('top-left','top-center','top-right','center','bottom-left','bottom-center','bottom-right'):
+                image = Image.new('RGBA',(1280,720))
+                draw_notice(image, event, {'notification':dict(position=position,size=size)})
+                l,t,r,b = image.getbbox()
+                x,y = (l+r)//2,(t+b)//2
+                self.assertEqual('left' if x<400 else 'right' if x>880 else 'center',
+                                 position.split('-')[-1])
+                self.assertEqual('top' if y<200 else 'bottom' if y>520 else 'center',
+                                 position.split('-')[0])
+                self.assertAlmostEqual(r-l,dict(small=179,medium=223,large=278)[size],delta=1)

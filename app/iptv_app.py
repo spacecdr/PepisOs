@@ -4,7 +4,7 @@ from display_session import tty_mode
 """Native IPTV browser, transparent overlay and resilient playback."""
 import re, copy, collections, fcntl, hashlib, io, json, os, pathlib, queue, select, signal, socket, threading, time, urllib.request
 from PIL import Image, ImageDraw
-from dashboard import Dashboard, E, W, H, C, txt, panel, gear
+from dashboard import Dashboard, E, W, H, C, txt, panel, gear, current_notice, draw_notice
 from iptv_store import Store
 from iptv_video import Video
 from instruments import record_event
@@ -248,10 +248,8 @@ class IPTV(Dashboard):
    message+=f' · {max(0,int(self.recovery.due-time.monotonic()))} s'
   if message:
    d.rounded_rectangle((320,580,1200,630),8,fill=(12,20,22,235),outline=C['copper']);txt(d,(340,595),message,18,'gold',maxw=840)
-  osd=self.osd if self.osd and time.time()-self.osd['time']<2 else self.s.get('osd')
-  if osd and time.time()-osd['time']<2:
-   d.rounded_rectangle((440,30,850,100),10,fill=(12,20,22,240),outline=C['gold']);txt(d,(460,44),osd['label']+' · '+osd['text'],19,'gold',maxw=370)
   if self.modal=='power':self.draw_modal(d,im)
+  draw_notice(im,self.osd,self.s)
   return im
  def draw_worker(self):
   last_key=None
@@ -259,7 +257,7 @@ class IPTV(Dashboard):
    self.image_event.wait(.1);self.image_event.clear()
    try:
     with self.view_lock:
-     key=(self.modal,self.modal_focus,self.menu,self.pane,self.left_index,self.channel_index,self.channel_offset,self.current_group,self.playing['id'] if self.playing else None,tuple((g['id'],g.get('favorite')) for g in self.left),tuple((r['id'],r['favorite']) for r in self.rows),len(self.logos.cache),self.recovery.message,int(self.recovery.due-time.monotonic()) if self.recovery.due else None,json.dumps(self.s.get('osd')) if self.s.get('osd') and time.time()-self.s['osd']['time']<2 else None,json.dumps(self.osd) if self.osd and time.time()-self.osd['time']<2 else None)
+     key=(self.modal,self.modal_focus,self.menu,self.pane,self.left_index,self.channel_index,self.channel_offset,self.current_group,self.playing['id'] if self.playing else None,tuple((g['id'],g.get('favorite')) for g in self.left),tuple((r['id'],r['favorite']) for r in self.rows),len(self.logos.cache),self.recovery.message,int(self.recovery.due-time.monotonic()) if self.recovery.due else None,current_notice(self.osd,self.s),self.s.get('notification'))
      if key==last_key:continue
      view=copy.copy(self);view.left=list(self.left);view.rows=list(self.rows);view.cursor=list(self.cursor)
     began=time.monotonic();im=view.draw();self.draw_ms=round((time.monotonic()-began)*1000,1);last_key=key

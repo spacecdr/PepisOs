@@ -299,7 +299,17 @@ try:news_cfg=instruments.news_options(settings.get('news'))
 except ValueError:news_cfg=instruments.DEFAULT_NEWS
 idle_monitor=power.IdleMonitor()
 news_reader=instruments.NewsReader()
-update(screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','home_speed','saver_speed')})
+def notice_options(values):
+    if not isinstance(values,dict):raise ValueError('Opzione notifica non valida')
+    result={'position':'top-right','size':'medium',**values}
+    if set(result)!={'position','size'} or result['position'] not in (
+            'top-left','top-center','top-right','center','bottom-left','bottom-center','bottom-right') or result['size'] not in ('small','medium','large'):
+        raise ValueError('Opzione notifica non valida')
+    return result
+
+try:notice_cfg=notice_options(settings.get('notification',{}))
+except ValueError:notice_cfg=notice_options({})
+update(notification=notice_cfg,screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','home_speed','saver_speed')})
 control_lock=threading.Lock(); mixer=None
 
 def audio_control():
@@ -626,8 +636,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):pass
     def do_GET(self):
         path=urllib.parse.urlsplit(self.path).path
-        if not self.authorized() and not (self.local_browser() and path in ('/browser','/fonts/steamwreck.css','/language.js','/api/language')):
+        if not self.authorized() and not (self.local_browser() and path in ('/browser','/fonts/steamwreck.css','/language.js','/api/language','/api/artcraft/links')):
             return access.challenge(self,path)
+        if path=='/api/artcraft':return self.send(200,browser_http.craft.snapshot())
+        if path=='/api/artcraft/links':return self.send(200,browser_http.craft.links())
         if path=='/api/access':return self.send(200,{'enabled':access.verifier is not None})
         if path=='/language.js':return self.send(200,(ROOT/'language.js').read_bytes(),'application/javascript; charset=utf-8')
         if path=='/api/language':
@@ -655,6 +667,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except ValueError:return self.send(400,{'error':'Parametri del registro non validi'})
             except OSError:return self.send(503,{'error':'Registro non disponibile'})
         if path=='/api/voice':return self.send(200,voice.snapshot())
+        if path=='/api/notification/image':
+            import io
+            from PIL import Image
+            from dashboard import W,H,draw_notice
+            try:options=notice_options(dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(self.path).query,max_num_fields=2)))
+            except ValueError:return self.send(400,{'error':'Opzione notifica non valida'})
+            image=Image.new('RGBA',(W,H))
+            draw_notice(image,dict(label='Volume',text='65%',time=time.time()-1),{'notification':options})
+            output=io.BytesIO();image.save(output,'PNG')
+            return self.send(200,output.getvalue(),'image/png')
+        if path=='/api/notification':return self.send(200,state['notification'])
         if path=='/api/idle':return self.send(200,state['idle'])
         if path=='/api/news':return self.send(200,dict(instruments.news_options(settings.get('news',news_cfg)),**news_reader.status))
         if path=='/api/screensaver':
@@ -697,6 +720,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return access.endpoint(self,path,data)
             if browser_action and not self.authorized() and data.get('action')!='navigate':return access.challenge(self,path)
             if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
+            if path=='/api/artcraft':
+                try:return self.send(200,browser_http.craft.configure(data))
+                except (ValueError,OSError) as exc:return self.send(409,{'error':str(exc)})
             if path=='/api/ota':return ota_http.post(self,data)
             if path!='/api/power':
                 with idle_monitor.lock:idle_monitor.last=time.monotonic()
@@ -712,7 +738,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path=='/api/idle/dismiss':
                 idle_monitor.reset()
                 return self.send(200,{'ok':True})
-            if path in ('/api/news','/api/idle','/api/screensaver'):
+            if path=='/api/notification/preview':
+                update(osd=dict(label='Volume',text='65%',time=time.time()))
+                return self.send(200,{'ok':True})
+            if path in ('/api/news','/api/idle','/api/screensaver','/api/notification'):
                 key=path.rsplit('/',1)[1]
                 with control_lock:
                     try:
@@ -723,6 +752,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             if 'speed' in patch:
                                 for field in ('home_speed','saver_speed'):patch.setdefault(field,patch['speed'])
                             options=instruments.news_options({**previous,**patch})
+                        elif key=='notification':options=notice_options({**state[key],**data})
                         elif key=='idle':options=power.idle_options({**state['idle'],**data},state['screensaver'])
                         else:
                             options=screensaver_options({**state['screensaver'],**data})
@@ -794,6 +824,7 @@ def main():
     for trial in pathlib.Path('/run/NetworkManager/system-connections').glob('pepisos-trial-*.nmconnection'):
         nm('connection','delete','uuid',trial.stem.removeprefix('pepisos-trial-'));trial.unlink(missing_ok=True)
     if 'brightness' in settings:controls('brightness',settings['brightness'])
+    threading.Thread(target=browser_http.craft.schedule,daemon=True).start()
     threading.Thread(target=instruments.monitor,args=(update,),daemon=True).start()
     voice=Voice(iptv_http.store,spoken,update)
     threading.Thread(target=idle_monitor.run,args=(lambda:state['idle'],),daemon=True).start()

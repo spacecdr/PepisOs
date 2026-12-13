@@ -24,6 +24,7 @@
 <section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><style>
 
 
+.notification-controls{display:flex;flex-wrap:wrap;gap:14px 26px;border:0;padding:0;margin:0 0 14px}.notification-controls label{flex:1;min-width:min(100%,170px)}.notification-controls select{width:100%}.notification-monitor{position:relative;max-width:740px;aspect-ratio:16/9;background:radial-gradient(ellipse at 68% 26%,#34433d55,transparent 58%),repeating-linear-gradient(0deg,#162123,#162123 3px,#142022 4px);border:2px solid #776044;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 4px #0e1719}.notification-monitor:before{content:'';position:absolute;inset:12% 4% 12%;border-block:1px solid #a68a5740;background:linear-gradient(90deg,transparent 68%,#ba945619 68%,#ba945619 68.3%,transparent 68.3%)}.notification-monitor img{position:absolute;inset:0;width:100%;height:100%}.craft-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:18px}.craft-list label{margin:0;display:flex;align-items:center;gap:11px;padding:12px 14px;background:#152022;border:1px solid #515044;border-radius:8px;cursor:pointer}.craft-list label:has(input:checked){border-color:var(--gold);background:#25312e}.craft-list input{width:auto}.craft-list small{display:block;color:var(--dim);margin-top:3px;font-variant-numeric:tabular-nums}.craft-list strong{color:var(--ink)}#craft-options[hidden]{display:none}
 .remote-dimmer{position:fixed;inset:0;z-index:8;background:#080e10bf;opacity:0;pointer-events:none;transition:opacity .2s}
 .remote-preview-open .remote-dimmer{opacity:1}
 .remote-preview-open main>header{z-index:9}
@@ -104,6 +105,23 @@ function panelChoice(title,message,action,{value,subject}={}){
 </style>
 <style>.touchpad-option{display:flex;gap:12px;align-items:center;padding:12px 0}.touchpad-option input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:var(--brass)}</style>
 
+<section class="plate wide" data-panel="sistema" data-system="notifiche" hidden>
+<h2>Notifiche della console</h2>
+<form id="notification-form"><fieldset disabled class="notification-controls">
+<label>Posizione<select id="notification-position"><option value="top-left">In alto a sinistra</option><option value="top-center">In alto al centro</option><option value="top-right">In alto a destra</option><option value="center">Al centro</option><option value="bottom-left">In basso a sinistra</option><option value="bottom-center">In basso al centro</option><option value="bottom-right">In basso a destra</option></select></label>
+<label>Dimensione<select id="notification-size"><option value="small">Piccola</option><option value="medium">Media</option><option value="large">Grande</option></select></label>
+</fieldset></form>
+<div class="notification-monitor"><img id="notification-image" alt="Anteprima della notifica sulla console"></div>
+<div class="actions"><button type="button" id="notification-replay">Rivedi anteprima</button><button type="button" id="notification-send">Prova sulla console</button></div><p id="notification-status" class="note" role="status"></p>
+</section>
+<section class="plate wide" data-panel="artcraft" hidden><h2>ArtCraft</h2>
+<label class="touchpad-option"><input id="craft-enabled" type="checkbox" disabled> Abilita le app web ArtCraft</label>
+<div id="craft-options" hidden>
+<label class="touchpad-option"><input id="craft-auto" type="checkbox"> Aggiorna automaticamente le app installate</label>
+<p class="note">Le app selezionate si aprono dalla pagina iniziale di Chrome. Il catalogo viene controllato ogni giorno.</p>
+<div class="actions"><button type="button" id="craft-refresh">Verifica aggiornamenti</button><button type="button" id="craft-install" disabled>Installa o aggiorna la selezione</button></div>
+<div id="craft-list" class="craft-list"></div></div><p id="craft-status" role="status" class="note"></p>
+</section>
 <section data-panel="sistema" id="system-nav" class="wide" hidden>
 <nav id="system-tabs" role="tablist" aria-label="Sezioni di sistema"></nav></section>
 <style>
@@ -470,13 +488,13 @@ let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElemen
 <section class="plate wide" data-panel="cast"><h2>⚙ Il telegrafo senza fili</h2><p class="lead">Audio, video e duplicazione dello schermo</p><p id="cast-status" role="status">Ricezione non attiva</p><div class="actions"><button id="cast-airplay">Apri AirPlay</button><button id="cast-dlna">Apri Android / DLNA</button><button id="cast-android">Prepara duplicazione Android</button><button id="cast-exit">Esci alla console</button></div><p class="note">Apri la ricezione dalla console o da qui. Se è aperto un gioco, IPTV o Chrome, torna prima alla console: la richiesta resta in attesa. Si riceve da un protocollo alla volta. Nome visibile: <strong>PepisOs · Telegrafo</strong>. Telefono e PepisOs devono essere sulla stessa rete locale; Internet non serve per i contenuti locali. Audio: cuffie Bluetooth → HDMI → altoparlanti.</p><h3>iPhone, iPad e Mac · AirPlay</h3><p>Apri AirPlay, poi sul dispositivo Apple scegli <strong>Centro di Controllo → Duplica schermo → PepisOs · Telegrafo</strong>. Per la sola musica scegli PepisOs tra le uscite AirPlay. Per inviare un video direttamente dall’app YouTube su iPhone o iPad, tocca <strong>Trasmetti → AirPlay e Bluetooth → PepisOs · Telegrafo</strong>. Per mostrare le altre app usa Duplica schermo (icona con due rettangoli sovrapposti). I contenuti protetti DRM possono mostrare uno schermo nero.</p><h3>Android · Invia musica e video</h3><p>Apri Android / DLNA. In un’app compatibile DLNA/UPnP, come BubbleUPnP, scegli PepisOs · Telegrafo come dispositivo di riproduzione e invia il contenuto. DLNA invia contenuti multimediali, non duplica l’intero schermo. Il ricevitore non è un Chromecast e non compare necessariamente nel pulsante Cast delle app Google.</p><h3>Android · Duplica lo schermo con audio</h3><p>Android 11 o successivo: abilita <strong>Opzioni sviluppatore → Debug wireless</strong>. Apri <strong>Abbina dispositivo con codice</strong>; inserisci qui IP, porta di abbinamento e codice a 6 cifre. Il codice è usato solo per l’abbinamento e non viene salvato. La chiave del dispositivo viene conservata sul PepisOs. Dopo l’abbinamento usa la <strong>porta di connessione</strong> mostrata nella schermata principale del Debug wireless: è diversa dalla porta di abbinamento e può cambiare.</p><div class="romtools"><input id="cast-pair-address" placeholder="IP:porta di abbinamento" aria-label="IP e porta di abbinamento Android" autocomplete="off"><input id="cast-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre" aria-label="Codice di abbinamento Android" autocomplete="off"><button id="cast-pair">Abbina Android</button></div><div class="romtools"><input id="cast-address" placeholder="IP:porta di connessione" aria-label="IP e porta di connessione Android" autocomplete="off"><button id="cast-connect">Duplica Android</button></div><p class="note">Prima premi Prepara duplicazione Android. L’audio richiede Android 11+; su Android 11 lascia il telefono sbloccato all’avvio. App protette possono impedire la cattura. Non viene richiesto accesso al microfono del telefono. La ricezione termina con Esc, Ctrl+Alt+Q o Esci alla console; il telefono resta abbinato finché non revochi PepisOs nelle impostazioni Debug wireless.</p></section>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
-const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
+const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['artcraft','ArtCraft'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
 const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','Collega la macchina':'rete','Rotte memorizzate':'rete','Strumentazione':'stato','Nuova rotta':'rete','Alimentazione':'sistema'};
 for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
 const host=by('settings-tabs');document.querySelector('main header').after(host);
 for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===active);selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+active).focus()}};host.append(b)}
 
-const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notizie','Notizie RSS'],['accesso','Accesso web'],['aggiornamenti','Aggiornamenti']];
+const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notifiche','Notifiche'],['notizie','Notizie RSS'],['accesso','Accesso web'],['aggiornamenti','Aggiornamenti']];
 let systemSection='generale';
 const sectionsByControl={'pepis-language':'generale','touchpad-tap':'generale','browser-reset':'generale','drift-form':'energia','suspend':'energia','ota-check':'aggiornamenti'};
 for(const [control,key] of Object.entries(sectionsByControl)){
@@ -624,12 +642,13 @@ function bindPreferences(id,path,fields){
  }
  function paint(el,v){
   if(el.type==='checkbox')el.checked=v;else el.value=Array.isArray(v)?v.join('\n'):v;
+  if(id==='notification')notificationPreview();
   if(id==='news')newsModes.forEach(updateNewsSlider);
   if(id==='drift'){by('drift-detail-box').hidden=by('drift-quality').value!=='manual';by('drift-detail-value').value=by('drift-detail').value+' / 4'}
   if(id==='drift')by('drift-clock-options').hidden=by('drift-clock-level').disabled=!by('drift-clock').checked;
  }
  async function load(){
-  if(loaded||loading||active!=='sistema'||systemSection!==(id==='news'?'notizie':'energia'))return;
+  if(loaded||loading||active!=='sistema'||systemSection!==(id==='news'?'notizie':id==='notification'?'notifiche':'energia'))return;
   loading=true;
   try{
    const cfg=await read('/api/'+path);
@@ -659,6 +678,63 @@ function bindPreferences(id,path,fields){
  form.onsubmit=e=>e.preventDefault();
  window.addEventListener('pepisos:tab',load);
 }
+const craftSelection=new Set();let craftKey='',craftPending=false,craftGeneration=0;
+function craftPaint(s){
+ by('craft-enabled').disabled=craftPending;
+ by('craft-enabled').checked=s.enabled;by('craft-auto').checked=s.auto;
+ by('craft-options').hidden=!s.enabled;by('craft-refresh').disabled=s.busy||craftPending;
+ const key=JSON.stringify([s.apps,s.busy]);
+ if(craftKey!==key){
+  craftKey=key;by('craft-list').replaceChildren();
+  for(const a of s.apps){
+   const label=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),name=document.createElement('strong'),meta=document.createElement('small');
+   check.type='checkbox';check.value=a.id;check.disabled=s.busy||!a.version||!!a.installed&&!a.update;
+   if(a.installed&&!a.update)craftSelection.delete(a.id);
+   check.checked=craftSelection.has(a.id);name.textContent=a.name;name.translate=false;
+   meta.textContent=a.update?a.installed+' → '+a.version:a.installed?'✓ '+a.installed:a.version;
+   check.onchange=()=>{if(check.checked)craftSelection.add(a.id);else craftSelection.delete(a.id);by('craft-install').disabled=!craftSelection.size};
+   body.append(name,meta);label.append(check,body);by('craft-list').append(label);
+  }
+ }
+ by('craft-install').disabled=!craftSelection.size||s.busy||craftPending;
+ const status=by('craft-status');status.replaceChildren();
+ const message=s.busy?(s.status||'Installazione in corso…'):s.checked&&s.enabled?'Catalogo aggiornato':'';
+ if(message){const span=document.createElement('span');span.textContent=message;status.append(span)}
+ if(!s.busy&&s.checked&&s.enabled)status.append(' · '+new Date(s.checked*1000).toLocaleString());
+ for(const e of s.errors){const row=document.createElement('span');row.textContent=e;status.append(document.createElement('br'),row)}
+}
+async function craftPoll(){
+ if(active!=='artcraft'||craftPending)return;
+ const generation=++craftGeneration;
+ try{const s=await read('/api/artcraft');if(generation===craftGeneration)craftPaint(s)}
+ catch(e){if(generation===craftGeneration)by('craft-status').textContent=e.message}
+}
+async function craftAction(action,extra={}){
+ if(craftPending)return;craftPending=true;++craftGeneration;
+ for(const id of ['craft-enabled','craft-auto','craft-refresh','craft-install'])by(id).disabled=true;
+ let error='';
+ try{await command('artcraft',{action,...extra})}catch(e){error=e.message}
+ finally{craftPending=false;by('craft-auto').disabled=false;await craftPoll();if(error)by('craft-status').textContent=error}
+}
+by('craft-enabled').onchange=e=>craftAction('enabled',{value:e.target.checked});
+by('craft-auto').onchange=e=>craftAction('auto',{value:e.target.checked});
+by('craft-refresh').onclick=()=>craftAction('refresh');
+by('craft-install').onclick=()=>craftAction('install',{ids:[...craftSelection]});
+window.addEventListener('pepisos:tab',craftPoll);setInterval(craftPoll,2200);
+
+function notificationPreview(replay=false){
+ const pos=by('notification-position').value,size=by('notification-size').value;
+ const image=by('notification-image');
+ const src='/api/notification/image?'+new URLSearchParams({position:pos,size});
+ if(image.getAttribute('src')!==src)image.src=src;
+ image.getAnimations().forEach(animation=>animation.cancel());
+ if(replay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  image.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.77},{opacity:0}],{duration:2600,fill:'forwards'});
+}
+by('notification-replay').onclick=()=>notificationPreview(true);
+by('notification-send').onclick=async()=>{try{await command('notification/preview',{});notificationPreview(true)}catch(e){by('notification-status').textContent=e.message}};
+
+bindPreferences('notification','notification',{'notification-position':'position','notification-size':'size'});
 bindPreferences('idle','idle',{'idle-action':'action','idle-minutes':'minutes'});
 bindPreferences('news','news',{'news-home':'home','news-home-speed':'home_speed','news-saver':'saver','news-saver-speed':'saver_speed','news-urls':'urls'});
 by('drift-detail').oninput=()=>{by('drift-detail-value').value=by('drift-detail').value+' / 4'};

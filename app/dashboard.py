@@ -56,6 +56,48 @@ def gear(d,x,y,r,angle=0):
     d.polygon(points,fill=C['dark'],outline=C['copper'])
     d.ellipse((x-r*.6,y-r*.6,x+r*.6,y+r*.6),outline=C['brass'],width=2)
     d.ellipse((x-5,y-5,x+5,y+5),fill=C['copper'])
+def current_notice(local,state):
+    events=[event for event in (local,state.get('osd')) if event]
+    if not events:return None,0
+    event=max(events,key=lambda e:e['time'])
+    age=time.time()-event['time']
+    if not 0<=age<2.6:return None,0
+    opacity=min(1,age/.25,(2.6-age)/.55)
+    return event,round(255*opacity*opacity*(3-2*opacity))
+
+
+def draw_notice(im,local,state):
+    event,alpha=current_notice(local,state)
+    if not event or not alpha:return
+    options=state.get('notification',{})
+    pos=options.get('position','top-right')
+    scale={'small':.8,'medium':1,'large':1.25}.get(options.get('size'),1)
+    unit=lambda v:round(v*scale)
+    title=language.tr(str(event['label'])).upper()
+    value=language.tr(str(event['text']))
+    value_face=font(unit(18),'bold');label_face=font(unit(11),'bold')
+    width=unit(220);max_width=unit(370)
+    width=min(max_width,max(width,round(max(value_face.getlength(value),label_face.getlength(title)))+unit(66)))
+    h=unit(61);m=18
+    plaque=Image.new('RGBA',(width+3,h+4))
+    d=ImageDraw.Draw(plaque)
+    d.rounded_rectangle((2,3,width+2,h+3),unit(10),fill=(0,0,0,85))
+    d.rounded_rectangle((0,0,width-1,h-1),unit(10),fill=(20,29,30,246),outline=C['brass'],width=unit(2))
+    d.line((unit(45),unit(12),unit(45),h-unit(12)),fill=C['copper'])
+    gear(d,unit(24),h//2,unit(13))
+    for x in (unit(8),width-unit(8)):
+        for y in (unit(7),h-unit(7)):
+            d.ellipse((x-1,y-1,x+1,y+1),fill=C['brass'])
+    for line,face,y,ink in [(title,label_face,9,C['brass']),(value,value_face,26,C['ink'])]:
+        while len(line)>1 and face.getlength(line)>width-unit(68):line=line[:-2]+'…'
+        d.text((unit(55),unit(y)),line,font=face,fill=ink)
+    x=m if pos.endswith('left') else im.width-width-m if pos.endswith('right') else (im.width-width)//2
+    y=m if pos.startswith('top') else im.height-h-m if pos.startswith('bottom') else (im.height-h)//2
+    plaque.putalpha(plaque.getchannel('A').point(lambda a:a*alpha//255))
+    if im.mode=='RGBA':im.alpha_composite(plaque,(x,y))
+    else:im.paste(plaque,(x,y),plaque)
+
+
 LAUNCH_TITLES={'retro':'RETROGAMING','iptv':'IPTV','browser':'CHROME'}
 
 def launch_card(d,box,name,selected,online):
@@ -305,7 +347,9 @@ class Dashboard:
     def poll(self):
         while self.running:
             try:
+                first=not self.s
                 with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+                if first and type(self) is Dashboard:self.notify('PepisOs','Console di bordo')
             except Exception:pass
             time.sleep(.10)
     def notify(self,label,text):self.osd={'label':label,'text':text,'time':time.time()}
@@ -741,9 +785,7 @@ class Dashboard:
                 txt(d,(815,92),title,14,'gold','bold')
                 txt(d,(815,113),description,12,'dim')
         if self.modal:self.draw_modal(d,im)
-        osd=self.osd if self.osd and time.time()-self.osd['time']<2 else s.get('osd')
-        if osd and time.time()-osd['time']<2:
-            panel(d,(360,90,920,180),True);txt(d,(389,105),osd['label'].upper(),14,'brass','bold');txt(d,(389,132),osd['text'],23,'gold','bold',500)
+        draw_notice(im,self.osd,s)
         if draw_cursor:
             from gpu_display import pointer_image
             icon=pointer_image(self.clickable());im.paste(icon,(round(self.cursor[0])-(8 if self.clickable() else 1),round(self.cursor[1])-1),icon)

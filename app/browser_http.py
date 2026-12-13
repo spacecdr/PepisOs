@@ -110,3 +110,249 @@ main{width:min(24rem,85vw)}form{padding:24px;border:1px solid #ba9456;border-rad
 <script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();const p=document.querySelector('p');try{const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.querySelector('input').value})});if(r.ok)location.reload();else p.textContent=r.status===429?'LIMIT':'INVALID'}catch{p.textContent='OFFLINE'}};</script></html>"""
   html=html.replace('LANG','en' if en else 'it').replace('TITLE',title).replace('BUTTON',button).replace('LIMIT','Try again in one minute.' if en else 'Riprova tra un minuto.').replace('INVALID','Incorrect password' if en else 'Password errata').replace('OFFLINE','Connection unavailable' if en else 'Connessione non disponibile')
   handler.send(401,html,'text/html; charset=utf-8')
+
+# The catalogue comes from the Craft Launcher's signed snapshot. Only verified
+# static web archives enter this directory; the panel and apps use separate origins.
+import base64
+import functools
+import http.server
+import mimetypes
+import os
+import re
+import shutil
+import stat
+import tempfile
+import tomllib
+import urllib.parse
+import urllib.request
+import zipfile
+import ota_common
+
+CATALOG_URL='https://getartcraft.com/launcher-catalog.toml'
+CATALOG_KEY=b"""-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEArvYP9xTYyIXT+nJ3kRzhHtkTqbC1UnDCHPvO8iP/qRs=
+-----END PUBLIC KEY-----
+"""
+CRAFT_PORT=8723
+MIB=1024**2
+
+
+def craft_request(url,timeout):
+ return urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'PepisOs-ArtCraft/1.0'}),timeout=timeout)
+
+
+def craft_catalog():
+ def fetch(url,limit):
+  with craft_request(url,25) as response:data=response.read(limit+1)
+  if len(data)>limit:raise ValueError('Catalogo troppo grande')
+  return data
+ raw=fetch(CATALOG_URL,8*MIB)
+ sig=base64.b64decode(fetch(CATALOG_URL+'.sig',1024).strip(),validate=True)
+ with tempfile.TemporaryDirectory() as temp:
+  d=pathlib.Path(temp)
+  (d/'key').write_bytes(CATALOG_KEY);(d/'sig').write_bytes(sig);(d/'data').write_bytes(raw)
+  result=subprocess.run(['openssl','pkeyutl','-verify','-pubin','-inkey',d/'key','-rawin',
+                         '-in',d/'data','-sigfile',d/'sig'],capture_output=True,timeout=10)
+  if result.returncode:raise ValueError('Firma del catalogo ArtCraft non valida')
+ catalog={}
+ for app in tomllib.loads(raw.decode())['apps']:
+  key=app['id'];repo=app['repo'];release=app.get('releases',{}).get('stable') or {}
+  if not re.fullmatch('[a-z0-9][a-z0-9-]{0,50}',key) or not re.fullmatch(r'[\w.-]+/[\w.-]+',repo):continue
+  version=release.get('version','');tag=release.get('tag','')
+  if not re.fullmatch(r'\d+(?:\.\d+){1,3}',version) or not re.fullmatch(r'[\w.-]+',tag):continue
+  for asset in release.get('assets',[]):
+   name=asset['name']
+   if name not in {f'{stem}-web-{version}.zip' for stem in [key,*app.get('former_ids',[])]}:continue
+   url=f'https://github.com/{repo}/releases/download/{tag}/{name}'
+   if asset.get('download_url')!=url or not re.fullmatch('[0-9a-f]{64}',asset.get('sha256','')):continue
+   catalog[key]=dict(name=app['name'],version=version,url=url,sha=asset['sha256'])
+   break
+ if not catalog:raise ValueError('Nessuna versione web nel catalogo firmato')
+ return catalog
+
+
+def extract_web(archive,folder):
+ with zipfile.ZipFile(archive) as z:
+  files=[f for f in z.infolist() if not f.is_dir()]
+  if len(files)>24000 or sum(f.file_size for f in files)>min(1536*MIB,shutil.disk_usage(folder).free-128*MIB):
+   raise ValueError('Spazio insufficiente per estrarre l’app')
+  entries=sorted((f.filename for f in files if pathlib.PurePosixPath(f.filename).name=='index.html'),
+                 key=lambda n:n.count('/'))
+  if not entries or (len(entries)>1 and entries[0].count('/')==entries[1].count('/')):
+   raise ValueError('Pagina iniziale del pacchetto assente o ambigua')
+  prefix=entries[0][:-len('index.html')]
+  seen=set()
+  for f in files:
+   parts=f.filename.split('/')
+   if any(p in ('','.','..') for p in parts) or '\\' in f.filename or stat.S_ISLNK(f.external_attr>>16):
+    raise ValueError('Percorso non valido nello ZIP')
+   if not f.filename.startswith(prefix):continue
+   name=f.filename[len(prefix):]
+   if name in seen:raise ValueError('File duplicato nello ZIP')
+   seen.add(name);path=folder/name;path.parent.mkdir(parents=True,exist_ok=True)
+   with z.open(f) as src,path.open('xb') as out:shutil.copyfileobj(src,out,256*1024)
+
+
+def update_available(app,installed):
+ if not installed:return False
+ version=lambda v:tuple(map(int,v.split('.')))
+ return (version(app['version'])>version(installed['version']) or
+         (app['version']==installed['version'] and app['sha']!=installed['sha']))
+
+
+class ArtCraft:
+ def __init__(self,root,port=CRAFT_PORT):
+  self.root=root;self.port=port;self.lock=threading.RLock()
+  self.state=ota_common.read(root/'state.json',{'enabled':False,'auto':False,'catalog':{},'installed':{},'checked':0})
+  self.busy=False;self.status='';self.errors=[];self.last_try=0;self.server=None
+
+ def save(self,**changes):
+  new={**self.state,**changes};atomic(self.root/'state.json',new);self.state=new
+
+ def snapshot(self):
+  with self.lock:
+   s=self.state
+   rows=[]
+   for key,item in {**s['installed'],**s['catalog']}.items():
+    installed=s['installed'].get(key);latest=s['catalog'].get(key)
+    rows.append(dict(id=key,name=item['name'],version=latest['version'] if latest else '',
+                     installed=installed['version'] if installed else '',update=bool(latest and update_available(latest,installed))))
+   return dict(enabled=s['enabled'],auto=s['auto'],apps=sorted(rows,key=lambda a:a['name'].lower()),
+               checked=s['checked'],busy=self.busy,status=self.status,errors=list(self.errors))
+
+ def links(self):
+  with self.lock:
+   return [dict(name=v['name'],url=f'http://{k}.localhost:{self.port}/')
+           for k,v in sorted(self.state['installed'].items())] if self.state['enabled'] else []
+
+ def configure(self,data):
+  with self.lock:
+   if not isinstance(data,dict):raise ValueError('Operazione non valida')
+   action=data.get('action')
+   if action in ('enabled','auto'):
+    value=data.get('value')
+    if type(value) is not bool:raise ValueError('Valore non valido')
+    if action=='enabled' and value:self.serve()
+    self.save(**{action:value})
+    if value and self.state['enabled'] and not self.busy:self.queue('refresh',[])
+   else:
+    if action not in ('refresh','install') or not self.state['enabled']:raise ValueError('Operazione non disponibile')
+    ids=data.get('ids',[])
+    if not isinstance(ids,list) or any(not isinstance(i,str) or i not in self.state['catalog'] for i in ids):
+     raise ValueError('Selezione non valida')
+    if action=='install' and not ids:raise ValueError('Seleziona almeno una app')
+    self.queue(action,list(dict.fromkeys(ids)))
+   return self.snapshot()
+
+ def queue(self,action,ids):
+  if self.busy:raise ValueError('Operazione ArtCraft già in corso')
+  self.busy=True;self.errors=[];self.status='Verifica catalogo' if action=='refresh' else 'Installazione'
+  threading.Thread(target=self.work,args=(action,ids),daemon=True).start()
+
+ def work(self,action,ids):
+  try:
+   with ota_common.locked(ota_common.GATE,exclusive=False,wait=False):
+    if action=='refresh':
+     self.last_try=time.time()
+     catalog=craft_catalog()
+     with self.lock:
+      self.save(catalog=catalog,checked=int(time.time()))
+      ids=[k for k in catalog if update_available(catalog[k],self.state['installed'].get(k))]
+    for key in ids:
+     with self.lock:
+      if not self.state['enabled'] or (action=='refresh' and not self.state['auto']):break
+      item=self.state['catalog'][key]
+      self.status=item['name']
+     try:self.install(key,item,action=='refresh')
+     except Exception as e:
+      with self.lock:self.errors.append(f"{item['name']} · {e}")
+  except Exception as e:
+   with self.lock:self.errors.append(str(e) or type(e).__name__)
+  finally:
+   with self.lock:self.busy=False;self.status=''
+
+ def install(self,key,item,automatic):
+  parent=self.root/'apps'/key;parent.mkdir(parents=True,exist_ok=True)
+  dest=parent/item['sha']
+  for stale in parent.glob('.stage-*'):
+   if stale.is_dir():shutil.rmtree(stale)
+  if not dest.is_dir():
+   with tempfile.TemporaryDirectory(dir=parent,prefix='.stage-') as name:
+    tmp=pathlib.Path(name);site=tmp/'site';site.mkdir();digest=hashlib.sha256()
+    with craft_request(item['url'],40) as src,(tmp/'download').open('wb') as out:
+     limit=min(512*MIB,shutil.disk_usage(tmp).free-128*MIB);length=0
+     for block in iter(lambda:src.read(256*1024),b''):
+      length+=len(block)
+      if length>limit:raise ValueError('Spazio insufficiente o archivio troppo grande')
+      digest.update(block);out.write(block)
+    if digest.hexdigest()!=item['sha']:raise ValueError('Checksum dello ZIP non valido')
+    extract_web(tmp/'download',site);site.rename(dest)
+  with self.lock:
+   if not self.state['enabled'] or (automatic and not self.state['auto']):return
+   previous=self.state['installed'].get(key,{})
+   old_sha=previous.get('sha') if previous.get('sha')!=item['sha'] else previous.get('previous_sha')
+   self.save(installed={**self.state['installed'],key:dict(name=item['name'],version=item['version'],sha=item['sha'],previous_sha=old_sha)})
+  keep={old_sha,item['sha']}
+  for path in parent.iterdir():
+   if path.is_dir() and path.name not in keep:shutil.rmtree(path)
+
+ def schedule(self):
+  while True:
+   with self.lock:
+    if self.state['enabled'] and not self.busy:
+     try:self.serve()
+     except OSError as e:self.errors=[str(e)]
+     if time.time()>=max(self.last_try+1800,self.state['checked']+86400):self.queue('refresh',[])
+   time.sleep(20)
+
+ def serve(self):
+  if self.server:return
+  server=http.server.ThreadingHTTPServer(('127.0.0.1',self.port),functools.partial(CraftFiles,library=self))
+  self.server=server
+  threading.Thread(target=server.serve_forever,daemon=True).start()
+
+
+class CraftFiles(http.server.BaseHTTPRequestHandler):
+ def __init__(self,*args,library,**kwargs):
+  self.library=library
+  super().__init__(*args,**kwargs)
+ def log_message(self,*args):pass
+ def do_HEAD(self):self.file(False)
+ def do_GET(self):self.file(True)
+ def file(self,body):
+  lib=self.library
+  host=re.fullmatch(r'([a-z0-9-]+)\.localhost:'+str(lib.port),self.headers.get('Host','').lower())
+  path=urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+  with lib.lock:
+   item=lib.state['installed'].get(host[1]) if host and lib.state['enabled'] else None
+  if not item or not path.startswith('/') or any(p in ('.','..') for p in path.split('/')) or '\x00' in path:
+   return self.send_error(404)
+  if path=='/':
+   self.send_response(302)
+   self.send_header('Location','/_v/'+item['sha']+'/')
+   self.send_header('Cache-Control','no-store')
+   self.end_headers();return
+  digest=item['sha']
+  if path.startswith('/_v/'):
+   match=re.fullmatch(r'/_v/([a-f0-9]{64})(/.*)',path)
+   if not match or match[1] not in (digest,item.get('previous_sha')):return self.send_error(404)
+   digest,path=match.groups()
+  root=lib.root/'apps'/host[1]/digest
+  file=root/(path.lstrip('/')+('index.html' if path.endswith('/') else ''))
+  if not file.resolve().is_relative_to(root) or not file.is_file():return self.send_error(404)
+  try:
+   with file.open('rb') as stream:
+    self.send_response(200)
+    self.send_header('Content-Type',mimetypes.guess_type(file.name.removesuffix('.gz'))[0] or 'application/octet-stream')
+    if file.suffix=='.gz':self.send_header('Content-Encoding','gzip')
+    self.send_header('Content-Length',str(os.fstat(stream.fileno()).st_size))
+    self.send_header('Cross-Origin-Opener-Policy','same-origin')
+    self.send_header('Cross-Origin-Embedder-Policy','require-corp')
+    self.send_header('Cross-Origin-Resource-Policy','same-origin')
+    self.send_header('Cache-Control','no-cache')
+    self.end_headers()
+    if body:shutil.copyfileobj(stream,self.wfile,256*1024)
+  except (FileNotFoundError,BrokenPipeError,ConnectionResetError):pass
+
+
+craft=ArtCraft(pathlib.Path('/var/lib/pepisos/artcraft'))
