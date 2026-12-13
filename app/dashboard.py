@@ -556,7 +556,7 @@ class Dashboard:
                     self.gpu=GPUDisplay(self.width,self.height)
             self.wake_console();self.wake_keys.clear();self.wake_contacts.clear()
             self.scene_paused=False;self.scene_event.set()
-            self.input_devices();self.notify('PepisOs','Bentornato alla console')
+            self.input_devices()
     def release_inputs(self):
         for dev in self.devices.values():
             try:dev.ungrab();dev.close()
