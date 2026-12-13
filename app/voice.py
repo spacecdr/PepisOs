@@ -14,6 +14,7 @@ import uuid
 import language
 
 RUNTIME=Path('/opt/pepisos/voice-runtime')
+DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
 COMMANDS={
     'retro':('Retrogaming',('retrogaming','retro gaming','retrò gaming'),{'home'}),
     'games':('Giochiamo',('giochiamo',),{'home'}),
@@ -25,8 +26,8 @@ COMMANDS={
     'mute':('Muto',('muto',),None),
     'poweroff':('Spegni',('spegni',),None),
     'reboot':('Riavvia',('riavvia',),None),
-    'exit':('Esci',('esci',),{'iptv','retro','browser'}),
-    'stop':('Stop',('stop',),{'iptv'}),
+    'exit':('Esci',('esci',),{'iptv','retro','browser','drift'}),
+    'stop':('Stop',('stop',),{'iptv','drift'}),
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
 ENGLISH={
@@ -51,6 +52,10 @@ def context():
                       ('other','pepisos-terminal')]:
         if (Path('/run')/file).exists():return name
     return 'home'
+
+def speech_context():
+    app=context()
+    return 'drift' if app=='home' and DRIFT_ACTIVE.exists() else app
 
 class SpeechResampler:
     """Keep the internal codec at 48 kHz, as required for simultaneous playback."""
@@ -209,8 +214,9 @@ class Voice:
             return self.snapshot()
     def grammar(self,app):
         with self.lock:
-            result={phrase:key for key,(_,phrases,apps) in COMMANDS.items() if self.options[key] and (apps is None or app in apps) for phrase in (ENGLISH[key] if language.selected()=='en' else phrases)}
-            if app in COMMANDS['aliases'][2] and self.options['aliases']:
+            contexts={'home','drift'} if app=='drift' else {app}
+            result={phrase:key for key,(_,phrases,apps) in COMMANDS.items() if self.options[key] and (apps is None or contexts & apps) for phrase in (ENGLISH[key] if language.selected()=='en' else phrases)}
+            if contexts & COMMANDS['aliases'][2] and self.options['aliases']:
                 result.update({k:'tune:'+cid for k,cid in self.aliases.items()})
             return {WAKE_WORD+' '+phrase:action for phrase,action in result.items()}
     def offer(self,pcm):
@@ -232,7 +238,7 @@ class Voice:
                 if now>=check_aliases:
                     with self.lock:self.sync_aliases()
                     check_aliases=now+3
-                app=context();new=(app,self.version,self.enabled,language.selected())
+                app=speech_context();new=(app,self.version,self.enabled,language.selected())
                 if new!=key:
                     for decoder in (mic,reference):
                         if decoder:decoder.close()
@@ -279,7 +285,7 @@ class Voice:
                         self.log.write(event,'scartato: audio in riproduzione')
                     elif now-last_action.get(action,-100)<.7:
                         self.log.write(event,'scartato: ripetizione')
-                    elif not self.enabled or self.version!=key[1] or context()!=app or now-self.last_pcm>2:
+                    elif not self.enabled or self.version!=key[1] or speech_context()!=app or now-self.last_pcm>2:
                         self.log.write(event,'scartato: contesto cambiato o audio scaduto')
                     else:
                         power=action in ('poweroff','reboot')

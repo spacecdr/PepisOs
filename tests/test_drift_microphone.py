@@ -1,0 +1,51 @@
+import array
+import unittest
+import threading
+from unittest.mock import patch
+
+from gpu_display import DriftField
+from microphone import probe_reading, signal_score
+from voice import COMMANDS, Voice
+
+
+class DriftMicrophoneTests(unittest.TestCase):
+    def test_voice_wake_requires_prefix_and_enabled_command(self):
+        voice = Voice.__new__(Voice)
+        voice.lock = threading.RLock()
+        voice.options = dict.fromkeys(COMMANDS, True)
+        voice.aliases = {}
+        with patch('language.selected', return_value='it'):
+            for phrase, action in [('esci', 'exit'), ('stop', 'stop')]:
+                self.assertEqual(voice.grammar('drift')['pepis '+phrase], action)
+                self.assertNotIn(phrase, voice.grammar('drift'))
+                self.assertNotIn('pepis '+phrase, voice.grammar('home'))
+                voice.options[action] = False
+                self.assertNotIn('pepis '+phrase, voice.grammar('drift'))
+
+    def test_clock_returns_within_one_second_in_each_position(self):
+        field = DriftField()
+        for i in range(8):
+            start = i * 29.5
+            _, x, y, alpha = field.clock(start + 24)
+            self.assertGreater(alpha, 200)
+            self.assertEqual(field.clock(start + 29)[3], 0)
+            _, next_x, next_y, next_alpha = field.clock(start + 30)
+            self.assertGreater(next_alpha, 0)
+            self.assertNotEqual((next_x, next_y), (x, y))
+        field.clock_enabled = False
+        self.assertEqual(field.clock(4)[3], 0)
+
+    def test_input_signal_quality(self):
+        def score(amplitudes, offset=0):
+            readings = []
+            for amplitude in amplitudes:
+                pcm = array.array('h', [offset-amplitude, offset+amplitude]*128)
+                readings.append(probe_reading(pcm.tobytes()))
+            return signal_score(readings)
+
+        self.assertIsNone(score([0]*8))
+        self.assertIsNone(score([0]*8, offset=12000))
+        self.assertIsNone(score([32760]*8))
+        self.assertIsNone(score([0]*7+[12000]))
+        self.assertIsNotNone(score([12]*8))
+        self.assertGreater(score([50, 900]*4), score([3000]*8))

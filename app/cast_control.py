@@ -1,8 +1,9 @@
 """Fixed casting commands; no shell, media credentials or arbitrary programs."""
+from ota_common import launch_marker
 import ipaddress,json,os,pathlib,pwd,re,subprocess,tempfile
 STATE=pathlib.Path('/run/pepisos-cast.json')
 REQUEST=pathlib.Path('/run/pepisos-cast-command.json')
-LAUNCH=pathlib.Path('/run/pepisos-cast-launch')
+LAUNCH=launch_marker('cast')
 EXIT=pathlib.Path('/run/pepisos-cast-exit')
 MODES=('airplay','dlna','android')
 def write(path,value):

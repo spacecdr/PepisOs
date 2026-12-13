@@ -12,6 +12,12 @@ DATA=Path('/var/lib/pepisos/ota')
 CONFIG=Path('/etc/pepisos/ota')
 GATE=Path('/run/pepisos-maintenance.lock')
 REPO='https://github.com/spacecdr/PepisOs.git'
+def launch_marker(application, runtime=Path('/run')):
+    if application not in ('retro','iptv','cast'):
+        raise ValueError('Applicazione sconosciuta')
+    namespace = Path(__file__).resolve().parent.name
+    return runtime / ((namespace if namespace=='corebook' else 'pepisos')+'-'+application+'-launch')
+
 FILES = tuple("""
 RELEASE language.py language.js en.json airplay_display.py app_exit.py audio_health.py audit_arcade.py av_manager.py
 browser_control.py browser_home.html browser_http.py browser_launcher.py cast_control.py

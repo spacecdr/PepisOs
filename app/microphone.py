@@ -52,7 +52,10 @@ def inventory():
     managed = set()
     for source in pulse_json('sources'):
         props = source.get('properties') or {}
-        if source['name'].endswith('.monitor') or props.get('device.class') == 'monitor':
+        driver = (source.get('driver') or '').removesuffix('.c')
+        if (source['name'].endswith('.monitor')
+                or props.get('device.class') in ('monitor', 'abstract', 'filter')
+                or driver in ('module-null-source', 'module-remap-source', 'module-virtual-source')):
             continue
         managed.add(str(props.get('alsa.card', '')))
         if source.get('mute'):
@@ -86,7 +89,6 @@ def source_info(candidate):
 @contextmanager
 def route(candidate, trial):
     previous = None
-    gain = []
     try:
         if not candidate.alsa:
             info = source_info(candidate)
@@ -96,17 +98,11 @@ def route(candidate, trial):
             if candidate.port and candidate.port != previous:
                 if pulse('set-source-port', candidate.name, candidate.port)[0]:
                     raise OSError('Porta non disponibile')
-                info = source_info(candidate)
-            levels = [v['value'] for v in info.get('volume', {}).values()]
-            # A very low factory setting can turn real speech into digital silence.
-            if levels and not info.get('mute') and 0 < max(levels) < 0.2 * 65536:
-                if pulse('set-source-volume', candidate.name, '100%')[0] == 0:
-                    gain = levels
+            # Pulse's percentage is logarithmic. On HDA inputs a low percentage
+            # can already mean positive hardware gain. Preserve the mixer setting.
         yield
     finally:
         if trial and not candidate.alsa:
-            if gain:
-                pulse('set-source-volume', candidate.name, *map(str, gain))
             if previous and candidate.port and previous != candidate.port:
                 pulse('set-source-port', candidate.name, previous)
 
@@ -140,16 +136,40 @@ def read_pcm(stream):
     return raw[:len(raw)//2*2]
 
 
-def level(raw):
-    samples = array.array('h', raw)
+def sample_level(samples):
     # Subtract DC; a constant offset is not an acoustic signal.
     mean = sum(samples)/len(samples)
     rms = math.sqrt(max(0, sum(x*x for x in samples)/len(samples) - mean*mean))
     return 20*math.log10(max(1, rms)/32768), max(abs(x) for x in samples)
 
 
+def level(raw):
+    return sample_level(array.array('h', raw))
+
+
+def probe_reading(raw):
+    samples = array.array('h', raw)
+    db, peak = sample_level(samples)
+    clipped = peak >= 32000 and sum(abs(x) >= 32000 for x in samples) > len(samples) * .2
+    return db, clipped, peak
+
+
+def signal_score(readings):
+    clean = sorted(db for db, clipped, _ in readings if not clipped)
+    if len(clean) < 3 or len(clean) * 2 <= len(readings):
+        return None
+    low = clean[(len(clean)-1)//4]
+    high = clean[3*(len(clean)-1)//4]
+    if high < -82:
+        return None
+    # A quiet, modulated signal can beat a louder steady noise floor.
+    return min(high, -40) + min(high-low, 18)
+
+
 def choose(inputs, enabled, current):
     scores = {}
+    quiet = []
+    received = False
     for item in inputs:
         if not enabled():break
         try:
@@ -167,21 +187,23 @@ def choose(inputs, enabled, current):
                         first_frame = now
                         deadline = now + 1
                     if now - first_frame >= .2:
-                        readings.append(level(pcm)[0])
-                if readings:
-                    # Multiple frames must agree, so opening clicks don't win.
-                    scores[item] = sorted(readings)[int(.75*(len(readings)-1))]
+                        readings.append(probe_reading(pcm))
+                if len(readings) >= 3:
+                    received = True
+                    score = signal_score(readings)
+                    if score is not None:
+                        scores[item] = score
+                    elif all(db < -82 and peak < 16 for db, _, peak in readings):
+                        quiet.append(item)
         except OSError:
             continue
-    if inputs and not scores and enabled():
+    if inputs and not received and enabled():
         raise OSError('Ingresso rilevato ma acquisizione non ancora pronta')
-    if not scores:return None
+    if not scores:
+        # A single physical port can be digitally silent until someone speaks.
+        return quiet[0] if len(inputs) == len(quiet) == 1 else None
     best = max(scores, key=scores.get)
-    if scores[best] < SIGNAL_DB:
-        # Valid PCM from one input identifies it even in a quiet room.
-        if current in scores:return current
-        return best if len(scores) == 1 else None
-    if current in scores and scores[current] >= max(SIGNAL_DB,scores[best]-4):return current
+    if current in scores and scores[current] >= scores[best]-4:return current
     return best
 
 

@@ -1038,6 +1038,7 @@
  "Bilanciato veloce": "Balanced performance",
  "Personalizzato": "Custom",
  "Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.": "On the console, open Battery or Hardware specs to choose a power profile.",
+ "Quando Deriva è attivo, «Pepis esci» e «Pepis stop» riportano alla console.": "When Drift is active, “Pepis exit” and “Pepis stop” return to the console.",
  "Inizia ogni comando con «Pepis», anche per i canali. Esempi: «Pepis giochiamo», «Pepis esci», «Pepis canale avanti».": "Start every command with “Pepis”, including channels. Examples: “Pepis play games”, “Pepis exit”, “Pepis next channel”.",
  "Salva solo il nome o la frase del canale. Per esempio, salva «cinema» e pronuncia «Pepis cinema» dalla console o da IPTV.": "Save just the channel name or phrase. For example, save “cinema” and say “Pepis cinema” from the console or IPTV.",
  "Se il canale si interrompe o si blocca, PepisOs prova a riaprirlo tre volte. Se i tentativi falliscono, attende 30 secondi e riparte.": "If the channel stops or freezes, PepisOs tries to reopen it three times. If all attempts fail, it waits 30 seconds and tries again.",
@@ -1058,5 +1059,12 @@
   "Automatica": "Automatic",
   "Leggera": "Light",
   "Completa": "Full",
-  "Qualità di Deriva non valida": "Invalid Drift quality"
+  "Qualità di Deriva non valida": "Invalid Drift quality",
+  "Manuale": "Manual",
+  "Dettaglio delle scie": "Streak detail",
+  "Dettaglio consigliato": "Recommended detail",
+  "In attesa di una misura": "Waiting for a measurement",
+  "Dettaglio non valido": "Invalid detail level",
+  "Verifica GitHub rinviata. Riprova alla connessione.": "GitHub check deferred until connectivity returns.",
+  "In attesa della rete": "Waiting for network"
 }

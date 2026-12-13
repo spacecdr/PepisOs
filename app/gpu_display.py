@@ -137,10 +137,11 @@ class DriftField:
         self.clock_key=None
         self.clock_image=None
 
-    def configure(self,quality):
-        if quality==self.quality:return
+    def configure(self,quality,manual=2):
+        if quality==self.quality and (quality!='manual' or manual==self.manual):return
+        self.manual=manual
         self.quality=quality
-        self.detail={'full':0,'light':3}.get(quality,2)
+        self.detail=4-manual if quality=='manual' else 2
         self.sites=self.grids[self.detail]
         self.sample_time=0.
         self.sample_frames=0
@@ -150,7 +151,6 @@ class DriftField:
         return 1/(30,24,20,16)[self.detail] if gpu else 1/(18,16,14,12)[self.detail]
 
     def observe(self,cost,gpu):
-        if self.quality!='auto':return
         self.sample_time+=cost
         self.sample_frames+=1
         if self.sample_frames<12:return
@@ -158,11 +158,16 @@ class DriftField:
         self.sample_time=0.
         self.sample_frames=0
         self.fast_windows=self.fast_windows+1 if ratio<.32 else 0
+        if self.quality=='manual':
+            suggested=min(3,self.detail+1) if ratio>.85 else self.detail
+            self.recommendation=4-suggested
+            return
         if ratio>.85 and self.detail<3:self.detail+=1
         elif self.fast_windows>=12 and self.detail>0:
             self.detail-=1
             self.fast_windows=0
         self.sites=self.grids[self.detail]
+        self.recommendation=4-self.detail
 
     def streaks(self,t):
         from math import sin,cos
@@ -193,11 +198,13 @@ class DriftField:
             draw=ImageDraw.Draw(image)
             draw.text((round(115*scale),round(53*scale)),minute,font=face,anchor='mm',fill=(245,223,174),stroke_width=round(2*scale),stroke_fill=(25,28,25))
             self.clock_key=(minute,self.clock_level);self.clock_image=image
-        cycle=elapsed%36
+        # Fade out at 29 s, move while invisible and start fading back in half a second later.
+        period=29.5
+        cycle=elapsed%period
         opacity=max(0,min(1,cycle/4,(29-cycle)/5))
         opacity=opacity*opacity*(3-2*opacity)
         positions=((.76,.72),(.13,.21),(.68,.24),(.22,.71))
-        x,y=positions[int(elapsed//36)%len(positions)]
+        x,y=positions[int(elapsed//period)%len(positions)]
         return self.clock_image,round((self.width-self.clock_image.width)*x),round((self.height-self.clock_image.height)*y),round(opacity*242)
 
     def framebuffer(self,elapsed):

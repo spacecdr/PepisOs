@@ -1,4 +1,5 @@
 """Power controls and inactivity policy shared with the home screen."""
+from ota_common import launch_marker
 from ota_common import local_open
 import json, subprocess, threading
 from pathlib import Path
@@ -7,7 +8,7 @@ RUNTIME=Path('/run')
 
 def playback_protected():
  # Casting can carry audio without a window or any updating video frames.
- if any((RUNTIME/name).exists() for name in ('pepisos-cast.json','pepisos-cast-launch','pepisos-iptv-launch')):
+ if (RUNTIME/'pepisos-cast.json').exists() or any(launch_marker(app,RUNTIME).exists() for app in ('cast','iptv')):
   return True
  if not (RUNTIME/'pepisos-iptv.sock').exists():return False
  if (RUNTIME/'pepisos-iptv-playing').exists():return True

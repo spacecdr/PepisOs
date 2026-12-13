@@ -1,4 +1,5 @@
 """Bouquets, local playback controls and channel names for voice shortcuts."""
+from ota_common import launch_marker
 import json, pathlib, re, socket, threading, time, urllib.parse
 from iptv_store import Store
 store=Store()
@@ -27,7 +28,7 @@ def remote(action):
  if action not in ACTIONS:raise ValueError('Comando sconosciuto')
  if action=='launch':
   if pathlib.Path('/run/pepisos-iptv.sock').exists():return
-  pathlib.Path('/run/pepisos-iptv-launch').touch();return
+  launch_marker('iptv').touch();return
  send_local(action)
 def send_local(action):
  with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
@@ -39,7 +40,7 @@ def play_shortcut(cid,online,app_busy):
   if not any(r['id']==cid and r['enabled'] for r in rows):raise ValueError('Associazione assente o bouquet disabilitato')
   if not online:raise ValueError('Per avviare IPTV serve una connessione Internet')
   player=pathlib.Path('/run/pepisos-iptv.sock')
-  launch=pathlib.Path('/run/pepisos-iptv-launch')
+  launch=launch_marker('iptv')
   if not player.exists():
    if app_busy:raise ValueError('Torna alla console per avviare IPTV')
    launch.touch()

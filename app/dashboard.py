@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 from ota_common import local_open
 from display_session import tty_mode, terminal_open
+from voice import DRIFT_ACTIVE
 import instruments
 import ota_common
 import language
@@ -241,6 +242,7 @@ class Dashboard:
         self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.energy_choice=None;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
         self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(994,32,1048,83)),('installer',(1058,32,1112,83)),('cast',(1122,32,1176,83)),('power',(1186,32,1240,83))]
         self.last_activity=time.monotonic()
+        DRIFT_ACTIVE.unlink(missing_ok=True)
         self.drift=None
         self.drift_renderer=None
         self.drift_started=0
@@ -348,6 +350,7 @@ class Dashboard:
         self.corner_since=None
         self.last_activity=time.monotonic()
         if self.drift is not None:
+            DRIFT_ACTIVE.unlink(missing_ok=True)
             if self.drift_renderer:self.drift_renderer.close()
             self.drift_renderer=None
             self.drift=None
@@ -391,6 +394,9 @@ class Dashboard:
             self.corner_since=None
 
     def update_drift(self,now):
+        if self.drift is not None and not DRIFT_ACTIVE.exists():
+            self.wake_console()
+            return
         cfg=self.s.get('screensaver')
         timing=(cfg['enabled'],cfg['minutes']) if cfg else None
         if timing!=self.saver_options:
@@ -422,7 +428,8 @@ class Dashboard:
             self.drift=DriftField(W,H)
             self.drift_started=now
             if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
-        self.drift.configure(cfg.get('quality','auto'))
+            DRIFT_ACTIVE.touch()
+        self.drift.configure(cfg.get('quality','auto'),cfg.get('detail',2))
         self.drift.clock_enabled=cfg.get('clock',True)
         self.drift.clock_level=cfg.get('clock_level',1)
 
@@ -832,13 +839,13 @@ class Dashboard:
                 if countdown and self.modal is None:
                     self.modal='ota';self.modal_focus=0
                 elif self.modal=='ota' and not countdown:self.modal=None
-                retro_launch=pathlib.Path('/run/pepisos-retro-launch')
+                retro_launch=ota_common.launch_marker('retro')
                 if retro_launch.exists():
                     retro_launch.unlink(missing_ok=True);self.activate('retro')
-                cast_launch=pathlib.Path('/run/pepisos-cast-launch')
+                cast_launch=ota_common.launch_marker('cast')
                 if cast_launch.exists():
                     cast_launch.unlink(missing_ok=True);self.activate('cast')
-                launch=pathlib.Path('/run/pepisos-iptv-launch')
+                launch=ota_common.launch_marker('iptv')
                 if launch.exists():
                     launch.unlink(missing_ok=True);self.activate('iptv')
                 if now-self.last_device>2:
@@ -919,7 +926,12 @@ class Dashboard:
                     report={'screensaver':self.drift is not None,'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
                     pathlib.Path('/run/pepisos-ui.json').write_text(json.dumps(report))
                     stats={'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
-                    if saver:stats.update(drift_quality=self.drift.quality,drift_sites=len(self.drift.sites))
+                    if saver:
+                        stats.update(drift_quality=self.drift.quality,drift_sites=len(self.drift.sites))
+                        recommended=getattr(self.drift,'recommendation',None)
+                        if recommended and recommended!=getattr(self,'last_recommendation',None):
+                            pathlib.Path('/run/pepisos-drift-advice').write_text(str(recommended))
+                            self.last_recommendation=recommended
                     pathlib.Path('/run/pepisos-render.json').write_text(json.dumps(stats));last_report=now
                     if stamp-window>10:frames=0;window=stamp
         finally:

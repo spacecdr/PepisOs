@@ -17,6 +17,8 @@ class PlaybackIdleTests(unittest.TestCase):
         self.addCleanup(stack.close)
         self.runtime = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         stack.enter_context(patch.object(power, 'RUNTIME', self.runtime))
+        self.drift_active = self.runtime / 'pepisos-drift-active'
+        stack.enter_context(patch('dashboard.DRIFT_ACTIVE', self.drift_active))
 
     def test_receiver_modes_and_channel_reconnect(self):
         state = self.runtime / 'pepisos-cast.json'
@@ -73,6 +75,7 @@ class PlaybackIdleTests(unittest.TestCase):
         board.scene_event = threading.Event()
         board.drift_renderer = None
         board.corner_since = board.last_activity = 0
+        self.drift_active.touch()
         marker = self.runtime / 'pepisos-cast.json'
         marker.touch()
         with patch('voice.context', return_value='home'), patch('time.monotonic', return_value=1000):

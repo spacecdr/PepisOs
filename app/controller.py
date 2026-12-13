@@ -8,7 +8,7 @@ import touchpad
 import instruments
 import secrets,pwd
 import power
-from voice import Voice
+from voice import DRIFT_ACTIVE, Voice
 import microphone
 voice=None
 av=None
@@ -284,8 +284,11 @@ def screensaver_options(value):
     if type(clock) is not bool or type(level) is not int or not 1<=level<=5:
         raise ValueError('Impostazioni orologio non valide')
     quality=value.get('quality','auto')
-    if quality not in ('auto','light','full'):raise ValueError('Qualità di Deriva non valida')
-    return {'enabled':value['enabled'],'minutes':minutes,'clock':clock,'clock_level':level,'quality':quality}
+    if quality not in ('auto','light','full','manual'):raise ValueError('Qualità di Deriva non valida')
+    detail=value.get('detail',1 if quality=='light' else 4 if quality=='full' else 2)
+    if type(detail) is not int or not 1<=detail<=4:raise ValueError('Dettaglio non valido')
+    if quality in ('light','full'):quality='manual'
+    return {'enabled':value['enabled'],'minutes':minutes,'clock':clock,'clock_level':level,'quality':quality,'detail':detail}
 
 try:saver=screensaver_options(settings.get('screensaver'))
 except ValueError:saver=screensaver_options({'enabled':True,'minutes':5})
@@ -462,6 +465,13 @@ def hardware_loop():
         count+=1;time.sleep(1)
 
 def spoken(action,app):
+    if app=='drift':
+        if action in ('exit','stop'):
+            try:DRIFT_ACTIVE.unlink()
+            except FileNotFoundError:return False
+            idle_monitor.reset()
+            return True
+        app='home'
     idle_monitor.reset()
     if action in ('up','down','mute'):
         controls('mute' if action=='mute' else 'voice_'+action)
@@ -476,8 +486,7 @@ def spoken(action,app):
     elif app=='home' and action in ('retro','games','iptv'):
         if mic_suspended:return False
         if action=='iptv' and not state.get('internet'):return False
-        launch = '/run/pepisos-iptv-launch' if action == 'iptv' else '/run/pepisos-retro-launch'
-        pathlib.Path(launch).touch()
+        ota_common.launch_marker('iptv' if action=='iptv' else 'retro').touch()
     elif app=='iptv' and (action in ('next','previous','exit','stop') or action.startswith('tune:')):
         iptv_http.send_local('exit' if action=='stop' else action)
     elif app=='browser' and action=='exit':
@@ -567,7 +576,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path=='/api/voice':return self.send(200,voice.snapshot())
         if path=='/api/idle':return self.send(200,state['idle'])
         if path=='/api/news':return self.send(200,dict(instruments.news_options(settings.get('news',news_cfg)),**news_reader.status))
-        if path=='/api/screensaver':return self.send(200,state['screensaver'])
+        if path=='/api/screensaver':
+            try:advice=int(pathlib.Path('/run/pepisos-drift-advice').read_text())
+            except (OSError,ValueError):advice=None
+            return self.send(200,{**state['screensaver'],'recommended':advice})
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
         if path=='/api/ota':return self.send(200,ota_common.public_snapshot())

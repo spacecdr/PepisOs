@@ -7,7 +7,7 @@
 <section class="plate"><h2>Collega la macchina</h2><form id="connect"><label for="network">Nome della rete (SSID)</label><input id="network" name="ssid" autocomplete="off" maxlength="32" required placeholder="Scegli dall’elenco o scrivi qui"><label for="security">Sicurezza</label><select id="security"><option value="wpa-psk">WPA / WPA2 personale</option><option value="sae">WPA3 personale</option><option value="open">Rete aperta</option></select><label for="password">Password Wi-Fi</label><input id="password" type="password" autocomplete="new-password" placeholder="Password della rete"><label><input type="checkbox" id="show"> Mostra password</label><br><label><input type="checkbox" id="hidden"> Rete nascosta</label><p class="note">Le credenziali restano sul PepisOs. Se la connessione fallisce, torna su PepisOs-Setup per riprovare.</p><button class="primary" id="submit">Connetti</button></form><p class="note">Il cambio rete interrompe il collegamento al portale. Dopo il collegamento alla rete scelta, usa l’indirizzo mostrato sullo schermo del PepisOs.</p></section>
 <section class="plate wide"><h2>Rotte memorizzate</h2><div id="saved"></div><p class="note">Le password sono conservate in file accessibili soltanto all’amministratore del dispositivo e non vengono restituite dal pannello.</p></section>
 <section class="plate wide"><h2>Strumentazione</h2><div class="instruments"><div class="instrument"><div class="eyebrow">Volume</div><div class="reading" id="volval">—</div><input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume"><button id="mute">Audio / muto</button><div id="audio" class="note"></div></div><div class="instrument"><div class="eyebrow">Luminosità</div><div class="reading" id="lightval">—</div><input id="brightness" type="range" min="5" max="100" step="5" aria-label="Luminosità"></div><div class="instrument"><div class="eyebrow">Accumulatore</div><div class="reading" id="battery">—</div><p id="charging" class="note"></p><p id="autonomy" class="note"></p></div></div><hr style="border:0;border-top:1px solid #987b4c44;margin:28px 0"><div class="row"><strong>Microfono · livello in tempo reale</strong><span id="micdb">—</span></div><div class="meter"><div id="micbar"></div></div><p id="micstatus" class="note"></p><p class="note">Il microfono misura solo il livello sul PepisOs: nessuna registrazione e nessuna trasmissione audio.</p></section>
-<section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><p class="note" style="text-align:center;margin-top:35px">PepisOs · CONSOLE DI BORDO · DIETPI</p><style>
+<section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><style>
 
 
 .remote-dimmer{position:fixed;inset:0;z-index:8;background:#080e10bf;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -149,7 +149,10 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <div id="drift-clock-options" hidden><label for="drift-clock-level">Ingrandimento orologio</label>
 <select id="drift-clock-level"><option value="1">1×</option><option value="2">1.5×</option><option value="3">2×</option><option value="4">2.5×</option><option value="5">3×</option></select></div>
 <label for="drift-quality">Qualità di Deriva</label>
-<select id="drift-quality"><option value="auto">Automatica</option><option value="light">Leggera</option><option value="full">Completa</option></select>
+<select id="drift-quality"><option value="auto">Automatica</option><option value="manual">Manuale</option></select>
+<div id="drift-detail-box" hidden><label for="drift-detail">Dettaglio delle scie</label>
+<input id="drift-detail" type="range" min="1" max="4" step="1" aria-describedby="drift-advice"><output id="drift-detail-value" for="drift-detail"></output></div>
+<p class="note" id="drift-advice"><span>Dettaglio consigliato</span> · <span id="drift-recommended">In attesa di una misura</span></p>
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
 </fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
@@ -307,6 +310,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 </script>
 <section class="plate wide" data-panel="voce"><h2>Comandi vocali</h2>
 <p>Inizia ogni comando con «Pepis», anche per i canali. Esempi: «Pepis giochiamo», «Pepis esci», «Pepis canale avanti».</p>
+<p>Quando Deriva è attivo, «Pepis esci» e «Pepis stop» riportano alla console.</p>
 <label class="touchpad-option"><input id="voice-master" type="checkbox"> Riconoscimento vocale</label>
 <p id="voice-state" aria-live="polite"></p><div id="voice-commands" class="voice-grid"></div><p id="voice-message" role="status"></p></section>
 <style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
@@ -607,6 +611,7 @@ function bindPreferences(id,path,fields){
  function paint(el,v){
   if(el.type==='checkbox')el.checked=v;else el.value=Array.isArray(v)?v.join('\n'):v;
   if(id==='news')newsModes.forEach(updateNewsSlider);
+  if(id==='drift'){by('drift-detail-box').hidden=by('drift-quality').value!=='manual';by('drift-detail-value').value=by('drift-detail').value+' / 4'}
   if(id==='drift')by('drift-clock-options').hidden=by('drift-clock-level').disabled=!by('drift-clock').checked;
  }
  async function load(){
@@ -642,7 +647,14 @@ function bindPreferences(id,path,fields){
 }
 bindPreferences('idle','idle',{'idle-action':'action','idle-minutes':'minutes'});
 bindPreferences('news','news',{'news-home':'home','news-home-speed':'home_speed','news-saver':'saver','news-saver-speed':'saver_speed','news-urls':'urls'});
-bindPreferences('drift','screensaver',{'drift-enabled':'enabled','drift-minutes':'minutes','drift-quality':'quality','drift-clock':'clock','drift-clock-level':'clock_level'});
+by('drift-detail').oninput=()=>{by('drift-detail-value').value=by('drift-detail').value+' / 4'};
+async function driftAdvice(){
+ if(active!=='sistema'||systemSection!=='energia'||document.hidden)return;
+ try{const cfg=await read('/api/screensaver');if(cfg.recommended)by('drift-recommended').textContent=cfg.recommended+' / 4'}catch{}
+}
+window.addEventListener('pepisos:tab',driftAdvice);
+setInterval(driftAdvice,8000);
+bindPreferences('drift','screensaver',{'drift-enabled':'enabled','drift-minutes':'minutes','drift-quality':'quality','drift-detail':'detail','drift-clock':'clock','drift-clock-level':'clock_level'});
 
 let touchpadSaving=false;
 async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}
@@ -657,7 +669,7 @@ function paintOta(){
  if(s.deadline && s.phase==='countdown')line+=' · aggiornamento tra '+Math.max(0,Math.ceil(s.deadline-Date.now()/1000))+' s';
  if(ver && s.deferred_until>Date.now()/1000)line+=' · rimandato fino al '+new Date(s.deferred_until*1000).toLocaleString();
  if(s.checked)line+=' · ultimo controllo '+new Date(s.checked*1000).toLocaleString();
- by('ota-info').textContent=checking?'Verifica GitHub in corso…':line+(s.error?' · '+s.error:'');
+ by('ota-info').textContent=checking?'Verifica GitHub in corso…':line+(s.network_pending?' · In attesa della rete':'')+(s.error?' · '+s.error:'');
  by('ota-auto').checked=!!s.auto;
  by('ota-install').hidden=!ver||s.phase==='installing';
  by('ota-defer').hidden=!ver||(!s.auto&&!s.manual)||s.phase==='installing';
@@ -686,7 +698,7 @@ selectTab(location.hash.slice(1)||'stato');loadSystems().then(()=>{if(active==='
 });
 </script>
 
-<p class="system-release"><small>ver. {{PEPISOS_RELEASE}}</small></p>
+<footer class="system-release"><small>PepisOs · CONSOLE DI BORDO · DIETPI · ver. {{PEPISOS_RELEASE}}</small></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);for(const action of ['suspend','reboot','poweroff'])document.getElementById(action).onclick=async()=>{if(!await panelChoice({suspend:'Sospendi',reboot:'Riavvia',poweroff:'Spegni'}[action],{suspend:'Sospendere il PepisOs? Potrai riattivarlo dal dispositivo.',reboot:'Riavviare il PepisOs?',poweroff:'Spegnere il PepisOs? Per riaccenderlo dovrai usare il pulsante fisico.'}[action],{suspend:'Sospendi',reboot:'Riavvia',poweroff:'Spegni'}[action]))return;try{const r=await fetch('/api/power',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});if(!r.ok)throw Error('Comando non riuscito');document.getElementById('powerstatus').textContent={suspend:'Sospensione richiesta.',reboot:'Riavvio richiesto. Attendi e ricarica la pagina.',poweroff:'Spegnimento richiesto.'}[action]}catch(e){document.getElementById('powerstatus').textContent=e.message}};let lastSaved='',lastNetworks='',snapshot={},noticeTimer;

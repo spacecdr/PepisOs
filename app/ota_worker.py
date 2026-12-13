@@ -1,4 +1,5 @@
 """Verify signed Git tags; apply a complete application release on an idle appliance."""
+from ota_common import launch_marker
 from ota_common import local_open
 import json
 import os
@@ -20,12 +21,28 @@ MARKER=TRANSACTION/'ready.json'
 BOOT=Path('/proc/sys/kernel/random/boot_id')
 
 def git(*args):
-    env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null')
+    env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',LC_ALL='C')
     return sp.check_output(['git','-c','gpg.format=ssh','-c','gpg.ssh.allowedSignersFile='+str(CONFIG/'allowed_signers'),
                             *map(str,args)],env=env,timeout=90,stderr=sp.PIPE)
 
+class RepositoryUnavailable(Exception):
+    pass
+
+def remote_git(*args):
+    try:return git(*args)
+    except sp.TimeoutExpired as exc:raise RepositoryUnavailable() from exc
+    except sp.CalledProcessError as exc:
+        # Keep repository/authentication errors and malformed tags distinguishable
+        # from network unavailability. Run git in the C locale (see git()).
+        error=(exc.stderr or b'').lower()
+        transient=(b'could not resolve',b'failed to connect',b'could not connect',b'network is unreachable',
+                   b'connection timed out',b'connection reset',b'network is down',b'tls connection was non-properly terminated',
+                   b'the requested url returned error: 5',b'http/2 stream',b'early eof',b'failure when receiving data')
+        if any(reason in error for reason in transient):raise RepositoryUnavailable() from exc
+        raise
+
 def check():
-    tags=git('ls-remote','--tags','--refs',REPO).decode().splitlines()
+    tags=remote_git('ls-remote','--tags','--refs',REPO).decode().splitlines()
     releases={}
     for line in tags:
         oid,ref=line.split()
@@ -36,7 +53,7 @@ def check():
     latest=max(releases,key=version)
     if not CACHE.exists():git('init','--bare',CACHE)
     tag='v'+latest
-    git('-C',CACHE,'fetch','--depth=1','--no-tags',REPO,'refs/tags/'+tag)
+    remote_git('-C',CACHE,'fetch','--depth=1','--no-tags',REPO,'refs/tags/'+tag)
     oid=git('-C',CACHE,'rev-parse','FETCH_HEAD').decode().strip()
     if oid!=releases[latest]:raise ValueError('Release cambiata durante la verifica')
     git('-C',CACHE,'verify-tag',oid)
@@ -57,7 +74,7 @@ def get_json(path):
 def idle():
     from voice import context
     if context()!='home':return False
-    if any((Path('/run')/name).exists() for name in ('pepisos-retro-launch','pepisos-iptv-launch','pepisos-cast-launch')):return False
+    if any(launch_marker(app).exists() for app in ('retro','iptv','cast')):return False
     for unit in ('pepisos-clone','pepisos-installer','pepisos-terminal'):
         if sp.run(['systemctl','is-active','--quiet',unit]).returncode==0:return False
     try:
@@ -188,10 +205,20 @@ def retire_gparted(root=Path('/')):
 
 
 def process():
+    # Also covers an upgrade performed by a previous-generation updater.
+    boot_marker=Path('/run/pepisos-boot-display-configured')
+    if not boot_marker.exists():
+        from offline_update import configure_boot_display
+        with locked(GATE,wait=False):configure_boot_display(Path('/'))
+        boot_marker.touch()
     if Path('/etc/grub.d/12_pepisos_gparted').exists() or Path('/boot/live/gparted.iso').exists():
         with locked(GATE,wait=False):retire_gparted()
     s=snapshot()
-    if not s.get('available'):return
+    if not s.get('available'):
+        if APP.name=='corebook':
+            from offline_update import migrate_installed_layout
+            migrate_installed_layout()
+        return
     if version(s['available'])<=version((APP/'RELEASE').read_text().strip()):
         with state() as current:current.update(available='',phase='current',manual=False,deadline=0)
         return
@@ -218,6 +245,20 @@ def process():
     if done:
         with state() as current:current.update(available='',phase='installed',manual=False,deadline=0,error='')
 
+NETWORK_RETRY=Path('/run/pepisos-ota-retry.json')
+
+def network_ready():
+    for args in (('route','get','1.1.1.1'),('-6','route','get','2606:4700:4700::1111')):
+        if sp.run(['ip',*args],stdout=sp.DEVNULL,stderr=sp.DEVNULL).returncode==0:return True
+    return False
+
+def defer_network_check():
+    retry=read(NETWORK_RETRY,{})
+    delay=min(900,max(30,retry.get('delay',0)*2))
+    atomic(NETWORK_RETRY,dict(delay=delay,after=time.monotonic()+delay))
+    with state() as s:s.update(checking=False,network_pending=True,error='')
+    print('Controllo OTA in attesa della rete',flush=True)
+
 def main(mode):
     DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
     with locked(DATA/'worker.lock',wait=mode in ('check','recover')):
@@ -226,13 +267,26 @@ def main(mode):
                 restore(APP,TRANSACTION)
                 with state() as s:s.update(phase='error',error='Aggiornamento interrotto: versione precedente ripristinata.',manual=False,deadline=0,deferred_until=time.time()+86400)
             return
+        if mode=='process' and NETWORK_RETRY.exists():
+            if time.monotonic()>=read(NETWORK_RETRY,{}).get('after',0):
+                if network_ready():sp.run(['systemctl','start','--no-block','pepisos-ota-network.service'],check=True)
+                else:defer_network_check()
         if mode in ('network','check'):
             if mode=='network':
                 stamp=Path('/run/pepisos-ota-network')
-                if stamp.exists() and 0<=time.time()-stamp.stat().st_mtime<120:return
-                stamp.touch()
+                if not NETWORK_RETRY.exists() and stamp.exists() and 0<=time.time()-stamp.stat().st_mtime<120:return
+            if not network_ready():
+                defer_network_check()
+                return
             with state() as s:s.update(checking=True)
-            try:check()
+            try:
+                check()
+                Path('/run/pepisos-ota-network').touch()
+                NETWORK_RETRY.unlink(missing_ok=True)
+                with state() as s:s.update(network_pending=False)
+            except RepositoryUnavailable:
+                defer_network_check()
+                return
             finally:
                 with state() as s:s.update(checking=False)
         process()
@@ -245,7 +299,8 @@ if __name__=='__main__':
         print(type(exc).__name__,str(exc),flush=True)
         with state() as s:
             if mode in ('network','check'):
-                s.update(error='Verifica GitHub non riuscita. Riprova quando la rete è disponibile.')
+                NETWORK_RETRY.unlink(missing_ok=True)
+                s.update(network_pending=False,error='Verifica GitHub non riuscita. Riprova quando la rete è disponibile.')
             else:
                 s.update(error='Aggiornamento non completato. Verifica il registro del servizio.',phase='error',
                          manual=False,deadline=0,deferred_until=time.time()+86400)
