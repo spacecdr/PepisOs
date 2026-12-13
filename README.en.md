@@ -8,7 +8,7 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 **[Download PepisOs 3.2 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.2/PepisOs-3.2-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.2)
 
-Save the ZIP and `SHA256SUMS` in the same folder. Verify with `sha256sum -c SHA256SUMS`, then extract the 3.2 ZIP with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+Download the ZIP and extract the image with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
 
 Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
 
@@ -16,14 +16,14 @@ Connect to the same LAN and open [the control panel](http://pepisos.local/telegr
 
 The first browser to open a PepisOs page supplies its preferred language. The system currently supports Italian and English. Choose **Sistema → Lingua** or **System → Language** to override it for the appliance. The microphone meter works independently of voice recognition. Spoken commands are processed locally.
 
-The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system partition and a suitable clean ext4, NTFS, FAT16 or FAT32 data partition. For NTFS, fully shut down Windows first and allow its disk check on the next boot. Back up your files before resizing.
+The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Back up your files before resizing.
 
 [PepisOs 3.2](https://github.com/spacecdr/PepisOs/releases/tag/v3.2) is available as a signed OTA update through the web panel and as a bootable USB image.
 
 ## What’s new in PepisOs 3.2
 
 - **ArtCraft in the web panel.** Browse the signed web app catalogue, select one or more apps and launch them from the Chrome start page. Each card shows download size, installed size and available updates. A progress bar tracks download and extraction separately. Update manually or enable automatic updates with console notifications.
-- **Installer and OTA.** Both installers let you include or exclude installed ArtCraft apps even when ArtCraft is disabled. Upgrades restore missing distribution components, migrate legacy CoreBook paths and services, and preserve personal data. The OTA worker wakes for network retries, deferred updates and countdowns.
+- **Installer and OTA.** Both installers let you include or exclude installed ArtCraft apps even when ArtCraft is disabled. Updates restore missing system components and keep your data and preferences.
 - **Console performance.** The home screen updates the pointer, microphone and instruments independently and scrolls the news ticker on the GPU. Wi-Fi, volume and hardware inventory respond to device events. Steampunk notifications fade in and out with seven positions, three sizes and a preview in the web panel.
 - **Voice and Chrome.** Microphone selection uses the input signal. “Pepis Chrome” opens the browser and the voice exit command closes its session cleanly. The exit and stop commands can also dismiss Drift.
 - **Drift, boot and device status.** Choose automatic detail or four manual levels with a performance-based recommendation. The clock returns within a second of fading out. Plymouth covers the handover to the console. The web panel identifies the computer, CPU, RAM, GPU, sound devices, disks, boot disk, active network interface and panel addresses.
@@ -54,6 +54,20 @@ After five minutes on the idle home console, copper, brass and patinated-green s
 
 The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation and Vosk. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).
 
-### Preparing the system payload
+## FAQ
+
+### What if the update from 3.1 stops?
+
+Retry from **System → Updates**. If the service log says `fetch ... timed out after 90 seconds` during the upgrade to 3.2, open the terminal procedure in the [Italian FAQ](README.md#laggiornamento-dalla-31-si-interrompe-come-riprovo). Run the commands as root on the 3.1 device, then check again in the panel and select **Install**. Version 3.2 allows 30 minutes for future update downloads.
+
+### How do I verify my ZIP?
+
+Download `SHA256SUMS` from the same release into the folder containing the ZIP. From that folder run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. Look for the ZIP filename followed by `OK`.
+
+### Why is my partition missing from “Shrink and install alongside”?
+
+Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system partition and a suitable clean ext4, NTFS, FAT16 or FAT32 data partition. For NTFS, fully shut down Windows first and allow its disk check on the next boot.
+
+### How is the system payload prepared for a release?
 
 Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. Include the result in the signed tag and at `/usr/share/pepisos/system-release/VERSION` on the image. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.

@@ -23,7 +23,7 @@ La [ver. **3.2**](https://github.com/spacecdr/PepisOs/releases/tag/v3.2) è disp
 ## Novità di PepisOs 3.2
 
 - **ArtCraft nel Telegrafo.** Sfoglia il catalogo firmato delle app web, scegli una o più app e aprile dalla pagina iniziale di Chrome. Ogni scheda mostra la dimensione del download, lo spazio della versione installata e gli aggiornamenti disponibili. La barra distingue download ed estrazione. Puoi aggiornare a mano o attivare gli aggiornamenti automatici con notifica sulla console.
-- **Installatore e OTA.** Nelle copie da terminale o interfaccia puoi includere o escludere le app ArtCraft presenti sul disco anche se il servizio è disabilitato. Gli aggiornamenti ripristinano i componenti di distribuzione mancanti, migrano i vecchi percorsi e servizi CoreBook e conservano i dati personali. L’OTA gestisce rete assente, rinvii e conto alla rovescia con risvegli su evento.
+- **Installatore e OTA.** Nelle copie da terminale o interfaccia puoi includere o escludere le app ArtCraft presenti sul disco anche se il servizio è disabilitato. Quando aggiorni, PepisOs ripristina i componenti mancanti e conserva i tuoi dati e le tue preferenze.
 - **Console e prestazioni.** La home aggiorna separatamente cursore, microfono e strumenti e fa scorrere le notizie sulla GPU. Wi-Fi, volume e inventario hardware reagiscono ai cambiamenti delle periferiche. Le notifiche steampunk compaiono in dissolvenza, con sette posizioni, tre dimensioni e anteprima nel Telegrafo.
 - **Voce e Chrome.** Il sistema seleziona l’ingresso microfonico dal segnale reale. «Pepis Chrome» apre il browser, «Pepis giochiamo» avvia il retrogaming e «Pepis esci» chiude Chrome salvando la sessione. «Pepis esci» e «Pepis stop» riportano alla home anche da Deriva.
 - **Deriva, avvio e stato della centrale.** Il salvaschermo offre dettaglio automatico o quattro livelli manuali con un consiglio basato sulle prestazioni. L’orologio riappare entro un secondo dalla dissolvenza. Plymouth accompagna il passaggio alla console. Il Telegrafo riporta modello, CPU, RAM, grafica, audio, dischi e disco di avvio, interfaccia attiva e indirizzi del pannello.
@@ -62,8 +62,8 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 
 ## Primo avvio
 
-1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI** e il file **SHA256SUMS**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
-2. **Scrivi l’immagine.** Su Linux puoi verificare il download con `sha256sum -c SHA256SUMS`. Estrai lo ZIP della 3.2 con il gestore archivi e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
+1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
+2. **Scrivi l’immagine.** Estrai lo ZIP della 3.2 con il gestore archivi e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
 3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
 4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
 
@@ -75,12 +75,51 @@ Il primo browser suggerisce la lingua del sistema. Puoi cambiarla per l’intero
 
 PepisOs controlla le release firmate quando si collega alla rete. L’installazione è manuale per impostazione iniziale. Se abiliti gli aggiornamenti automatici, PepisOs attende che la console sia libera e mostra un **conto alla rovescia di 60 secondi**. Puoi installare subito o rimandare di 24 ore. Gli aggiornamenti applicativi conservano librerie e impostazioni.
 
-L’installatore grafico e il comando `pepisos-installa` permettono di copiare il sistema con il bootloader su un disco intero o su una singola partizione. **Riduci e affianca** mostra i GiB assegnabili a una nuova partizione e il riepilogo prima della conferma. Richiede un disco GPT diverso da quello di avvio, completamente smontato, con EFI FAT e una partizione dati ext4, NTFS, FAT16 o FAT32 idonea. Per NTFS spegni Windows completamente e lascia completare il controllo del volume al successivo avvio. Volumi cifrati, ibernati o con errori sono esclusi. Fai un backup dei dati prima del ridimensionamento. Puoi scegliere separatamente ROM, IPTV, profilo browser e reti Wi-Fi. Per un’installazione PepisOs già presente è disponibile l’aggiornamento.
+L’installatore grafico e il comando `pepisos-installa` permettono di copiare il sistema con il bootloader su un disco intero o su una singola partizione. **Riduci e affianca** mostra i GiB assegnabili a una nuova partizione e il riepilogo prima della conferma. Fai un backup prima di ridimensionare una partizione. Puoi scegliere separatamente ROM, IPTV, profilo browser e reti Wi-Fi. Per un’installazione PepisOs già presente è disponibile l’aggiornamento.
 
 ## Sotto la scocca
 
 DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e SDL la grafica, PulseAudio le uscite audio. [Codice delle applicazioni](app/) · [Configurazione del sistema](bootstrap/) · [Componenti e licenze](THIRD-PARTY.md)
 
-### Preparazione del contenuto di sistema
+## FAQ
+
+### L’aggiornamento dalla 3.1 si interrompe. Come riprovo?
+
+Nel Telegrafo apri **Sistema → Aggiornamenti** e ripeti la ricerca. Se il problema si ripresenta durante il passaggio dalla 3.1 alla 3.2, controlla il registro del servizio. La procedura qui sotto serve quando il download supera i 90 secondi concessi dalla 3.1 e compare `fetch ... timed out after 90 seconds`. Dalla 3.2 il limite è di 30 minuti.
+
+<details>
+<summary>Recupero da terminale per la versione 3.1</summary>
+
+Apri un terminale come root sul computer con PepisOs 3.1. Questi comandi scaricano il tag 3.2 in una cartella temporanea, ne verificano la firma e lo rendono disponibile al Telegrafo.
+
+```sh
+(
+  set -eu
+  cd /var/lib/pepisos/ota
+  stage=$(mktemp -d "$PWD/download.XXXXXX")
+  git init --bare "$stage/release.git"
+  git -C "$stage/release.git" fetch --no-tags --depth=1 https://github.com/spacecdr/PepisOs.git refs/tags/v3.2:refs/pepisos/preload/v3.2
+  git -C "$stage/release.git" -c gpg.ssh.allowedSignersFile=/etc/pepisos/ota/allowed_signers verify-tag refs/pepisos/preload/v3.2
+  (
+    flock -x 9
+    if test -d release.git; then mv release.git "$stage/precedente.git"; fi
+    mv "$stage/release.git" release.git
+  ) 9>worker.lock
+)
+```
+
+Quando i comandi terminano con successo, torna in **Sistema → Aggiornamenti**, ripeti la ricerca e premi **Installa**.
+
+</details>
+
+### Come verifico lo ZIP scaricato?
+
+Scarica `SHA256SUMS` dalla stessa release e mettilo nella cartella dello ZIP. Su Linux apri un terminale in quella cartella ed esegui `sha256sum -c SHA256SUMS`. Su macOS usa `shasum -a 256 -c SHA256SUMS`. Il risultato atteso è il nome dello ZIP seguito da `OK`.
+
+### Perché una partizione non compare in «Riduci e affianca»?
+
+L’opzione richiede un disco GPT diverso da quello di avvio, completamente smontato, con EFI FAT e una partizione dati ext4, NTFS, FAT16 o FAT32 idonea. Per NTFS spegni Windows completamente e lascia completare il controllo del volume al successivo avvio. Volumi cifrati, ibernati o con errori sono esclusi.
+
+### Come si prepara il contenuto di sistema per una release?
 
 Per preparare una release, genera `system-release` dalla radice Linux pulita usata per lo ZIP con `python3 tools/system_payload.py RADICE_PULITA DIRECTORY_NUOVA`. Includi il risultato nel tag firmato e in `/usr/share/pepisos/system-release/VERSIONE` nell’immagine. Il pannello, i servizi, i core, i modelli vocali, i temi e le dipendenze hanno così la stessa sorgente. I pacchetti Debian mancanti richiedono l’accesso ai repository. L’installatore su disco rimovibile prepara i file sul disco di destinazione e completa i pacchetti al suo primo avvio. ROM, salvataggi, catalogo IPTV, reti, profili e preferenze personali restano sul dispositivo aggiornato.
