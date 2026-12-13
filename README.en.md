@@ -22,7 +22,7 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Back up your files before resizing.
 
-[PepisOs 3.2](https://github.com/spacecdr/PepisOs/releases/tag/v3.2) is available as a signed OTA update through the web panel and as a bootable USB image.
+[PepisOs 3.3](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) fixes PhotoCraft Web 0.24.6 getting stuck on “Loading PhotoCraft…”. Install the update from **System → Updates**, then reopen the app. Version 3.3 is OTA-only. For a new USB drive, start with the 3.2 image and update from the panel.
 
 ## What’s new in PepisOs 3.2
 
@@ -62,7 +62,7 @@ The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium,
 
 ### What if the update from 3.1 stops?
 
-Retry from **System → Updates**. If the service log says `fetch ... timed out after 90 seconds` during the upgrade to 3.2, open the terminal procedure in the [Italian FAQ](README.md#laggiornamento-dalla-31-si-interrompe-come-riprovo). Run the commands as root on the 3.1 device, then check again in the panel and select **Install**. Version 3.2 allows 30 minutes for future update downloads.
+Retry from **System → Updates**. If the service log says `fetch ... timed out after 90 seconds` during the upgrade to 3.3, open the terminal procedure in the [Italian FAQ](README.md#laggiornamento-dalla-31-si-interrompe-come-riprovo). Run the commands as root on the 3.1 device, then check again in the panel and select **Install**. Version 3.2 allows 30 minutes for future update downloads.
 
 ### How do I verify my ZIP?
 

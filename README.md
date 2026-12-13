@@ -18,7 +18,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-La [ver. **3.2**](https://github.com/spacecdr/PepisOs/releases/tag/v3.2) è disponibile dal Telegrafo come aggiornamento OTA firmato e come immagine USB avviabile.
+La [ver. **3.3**](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) corregge l’avvio di PhotoCraft Web 0.24.6. Se l’app restava su «Loading PhotoCraft…», apri **Telegrafo → Sistema → Aggiornamenti**, installa la 3.3 e riaprila. La 3.3 è solo OTA. Per una nuova chiavetta parti dallo ZIP 3.2 e aggiorna dal Telegrafo.
 
 ## Novità di PepisOs 3.2
 
@@ -62,7 +62,7 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 
 ## Primo avvio
 
-1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
+1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.2)
 2. **Scrivi l’immagine.** Puoi usare [balenaEtcher](https://etcher.io/) su Windows, macOS o Linux. Premi **Flash from file** e apri `PepisOs-3.2-x86_64-UEFI.img.zip` direttamente. Con **Select target** scegli la chiavetta e controllane nome e capacità. **Flash!** cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica prima di rimuoverla.
 3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
 4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
@@ -87,12 +87,12 @@ DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e
 
 ### L’aggiornamento dalla 3.1 si interrompe. Come riprovo?
 
-Nel Telegrafo apri **Sistema → Aggiornamenti** e ripeti la ricerca. Se il problema si ripresenta durante il passaggio dalla 3.1 alla 3.2, controlla il registro del servizio. La procedura qui sotto serve quando il download supera i 90 secondi concessi dalla 3.1 e compare `fetch ... timed out after 90 seconds`. Dalla 3.2 il limite è di 30 minuti.
+Nel Telegrafo apri **Sistema → Aggiornamenti** e ripeti la ricerca. Se il problema si ripresenta durante il passaggio dalla 3.1 alla 3.3, controlla il registro del servizio. La procedura qui sotto serve quando il download supera i 90 secondi concessi dalla 3.1 e compare `fetch ... timed out after 90 seconds`. Dalla 3.2 il limite è di 30 minuti.
 
 <details>
 <summary>Recupero da terminale per la versione 3.1</summary>
 
-Apri un terminale come root sul computer con PepisOs 3.1. Questi comandi scaricano il tag 3.2 in una cartella temporanea, ne verificano la firma e lo rendono disponibile al Telegrafo.
+Apri un terminale come root sul computer con PepisOs 3.1. Questi comandi scaricano il tag 3.3 in una cartella temporanea, ne verificano la firma e lo rendono disponibile al Telegrafo.
 
 ```sh
 (
@@ -100,8 +100,8 @@ Apri un terminale come root sul computer con PepisOs 3.1. Questi comandi scarica
   cd /var/lib/pepisos/ota
   stage=$(mktemp -d "$PWD/download.XXXXXX")
   git init --bare "$stage/release.git"
-  git -C "$stage/release.git" fetch --no-tags --depth=1 https://github.com/spacecdr/PepisOs.git refs/tags/v3.2:refs/pepisos/preload/v3.2
-  git -C "$stage/release.git" -c gpg.ssh.allowedSignersFile=/etc/pepisos/ota/allowed_signers verify-tag refs/pepisos/preload/v3.2
+  git -C "$stage/release.git" fetch --no-tags --depth=1 https://github.com/spacecdr/PepisOs.git refs/tags/v3.3:refs/pepisos/preload/v3.3
+  git -C "$stage/release.git" -c gpg.ssh.allowedSignersFile=/etc/pepisos/ota/allowed_signers verify-tag refs/pepisos/preload/v3.3
   (
     flock -x 9
     if test -d release.git; then mv release.git "$stage/precedente.git"; fi
