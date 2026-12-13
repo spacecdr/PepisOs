@@ -538,7 +538,7 @@ def battery_data(estimators):
         break
     return result
 
-def controls(action,value=None):
+def controls(action,value=None,*,brightness_step=5):
     global mic_suspended
     if action=='mic_suspend':mic_suspended=bool(value);return
     with control_lock:
@@ -552,7 +552,7 @@ def controls(action,value=None):
             for p in backlights():
                 try:
                     maximum=int(read(p/'max_brightness'));cur=int(read(p/'brightness'))
-                    val=int(value) if action=='brightness' else round(cur/maximum*100)+(5 if action.endswith('up') else -5)
+                    val=int(value) if action=='brightness' else round(cur/maximum*100)+(brightness_step if action.endswith('up') else -brightness_step)
                     val=max(5,min(100,val));(p/'brightness').write_text(str(max(1,round(maximum*val/100))))
                 except (OSError,ValueError):continue
                 settings['brightness']=val;update(brightness=val);label='Luminosità';shown=str(val)+'%'
@@ -672,7 +672,7 @@ def spoken(action,app):
     if action in ('up','down','mute'):
         controls('mute' if action=='mute' else 'voice_'+action)
     elif action in ('brightness_up','brightness_down'):
-        controls(action)
+        controls(action,brightness_step=10)
     elif action in power.COMMANDS:
         update(osd={'label':'Alimentazione','text':{'poweroff':'Spegnimento','reboot':'Riavvio','suspend':'Sospensione'}[action],'time':time.time()})
         power.request(action,'Voce')
@@ -687,6 +687,9 @@ def spoken(action,app):
         ota_common.launch_marker(action).touch()
     elif app=='iptv' and (action in ('next','previous','exit') or action.startswith('tune:')):
         iptv_http.send_local(action)
+    elif app=='cast' and action=='exit':
+        import cast_control
+        cast_control.command('exit')
     elif app=='browser' and action=='exit':
         import browser_control
         browser_control.command('exit')

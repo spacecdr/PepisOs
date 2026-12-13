@@ -31,7 +31,7 @@ COMMANDS={
     'poweroff':('Spegni / Arresta',('spegni','arresta'),None),
     'suspend':('Sospendi',('sospendi',),None),
     'reboot':('Riavvia',('riavvia',),None),
-    'exit':('Esci / Stop',('esci','stop'),{'iptv','retro','browser','drift'}),
+    'exit':('Esci / Stop',('esci','stop'),{'iptv','retro','browser','drift','cast'}),
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
 DESCRIPTIONS={
@@ -43,7 +43,7 @@ DESCRIPTIONS={
     "poweroff": "Spegne completamente il computer.",
     "suspend": "Mette in pausa il computer. Al risveglio ritrovi la sessione.",
     "reboot": "Riavvia il computer e ricarica PepisOs.",
-    "exit": "Torna alla console da un gioco, IPTV, Chrome o Deriva.",
+    "exit": "Torna alla console da un gioco, IPTV, Chrome, Ricezione o Deriva.",
     "aliases": "Apre il canale associato alla frase dalla console o da IPTV."
 }
 ENGLISH={
@@ -65,7 +65,7 @@ def alias_phrase(text):
 
 def context():
     for name,file in [('iptv','pepisos-iptv.sock'),('retro','pepisos-retro.json'),
-                      ('browser','pepisos-browser.json'),('other','pepisos-cast.json'),
+                      ('browser','pepisos-browser.json'),('cast','pepisos-cast.json'),
                       ('other','pepisos-terminal')]:
         if (Path('/run')/file).exists():return name
     return 'home'
@@ -275,7 +275,7 @@ class Voice:
                     if phrases:mic=Decoder(self.load(),phrases)
                     key=new
                 self.status='Disattivato' if not self.enabled else ('In ascolto' if now-self.last_pcm<3 else 'In attesa del microfono') if mic else 'Nessun comando attivo'
-                if mic and app in ('retro','iptv','browser') and not monitor and now>=retry:
+                if mic and app in ('retro','iptv','browser','cast') and not monitor and now>=retry:
                     # Decode the output monitor separately to reject commands actually spoken by the TV.
                     monitor=subprocess.Popen(['parec','--server=unix:/run/pepisos-audio/native','--device=@DEFAULT_MONITOR@','--raw','--format=s16le','--rate=16000','--channels=1','--latency-msec=60'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
                     os.set_blocking(monitor.stdout.fileno(),False)

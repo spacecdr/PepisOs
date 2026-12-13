@@ -24,9 +24,9 @@ The system checks the public release repository when the network connects. Manua
 
 [PepisOs 3.3](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) fixes PhotoCraft Web 0.24.6 getting stuck on “Loading PhotoCraft…”. Install the update from **System → Updates**, then reopen the app. Version 3.3 is OTA-only. For a new USB drive, start with the 3.2 image and update from the panel.
 
-Under **Voice**, “Pepis sleep” suspends the computer. Each pair shares one switch: **Shut down / Power off**, **Exit / Stop**, **Retro gaming / Play games** and **IPTV / TV**. If your device already runs 3.3 and the **AirPlay / Cast screen** switch is missing, follow the [same-version update instructions](README.md#ho-già-la-33-come-ricevo-i-nuovi-comandi-vocali).
+Under **Voice**, “Pepis sleep” suspends the computer. Each pair shares one switch: **Shut down / Power off**, **Exit / Stop**, **Retro gaming / Play games** and **IPTV / TV**. If your device already runs 3.3 and **Exit / Stop** does not mention the receiver, follow the [same-version update instructions](README.md#ho-già-la-33-come-ricevo-i-nuovi-comandi-vocali).
 
-“Pepis brightness up” and “Pepis brightness down” adjust a supported display by five percentage points. From the console, “Pepis AirPlay” or “Pepis cast screen” opens the receiver.
+“Pepis brightness up” and “Pepis brightness down” adjust a supported display by ten percentage points. From the console, “Pepis AirPlay” or “Pepis cast screen” opens the receiver. Say “Pepis exit” or “Pepis stop” to close the receiver and return to the console.
 
 ## What’s new in PepisOs 3.2
 

@@ -15,12 +15,13 @@ class DriftMicrophoneTests(unittest.TestCase):
         voice.options = dict.fromkeys(COMMANDS, True)
         voice.aliases = {}
         with patch('language.selected', return_value='it'):
-            for app in ('iptv','retro','browser','drift'):
+            for app in ('iptv','retro','browser','drift','cast'):
                 for phrase in ('esci','stop'):
                     self.assertEqual(voice.grammar(app)['pepis '+phrase], 'exit')
                     self.assertNotIn(phrase, voice.grammar(app))
                     self.assertNotIn('pepis '+phrase, voice.grammar('home'))
-            for app in ('home','drift','iptv','browser','retro','other'):
+                    self.assertNotIn('pepis '+phrase, voice.grammar('other'))
+            for app in ('home','drift','iptv','browser','retro','cast','other'):
                 for direction,verb in [('up','alza'),('down','abbassa')]:
                     for article in ('','la '):
                         phrase=verb+' '+article+'luminosità'
