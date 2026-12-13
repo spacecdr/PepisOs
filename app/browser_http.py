@@ -426,6 +426,9 @@ class CraftFiles(http.server.BaseHTTPRequestHandler):
    digest,path=match.groups()
   root=lib.root/'apps'/host[1]/digest
   file=root/(path.lstrip('/')+('index.html' if path.endswith('/') else ''))
+  # PhotoCraft 0.24.6 imports ./snippets from app/ but ships snippets/ at the site root.
+  if host[1]=='photocraft' and path.startswith('/app/snippets/') and not file.exists():
+   file=root/path.removeprefix('/app/')
   if not file.resolve().is_relative_to(root) or not file.is_file():return self.send_error(404)
   try:
    with file.open('rb') as stream:
