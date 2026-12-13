@@ -10,7 +10,7 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.2-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
 
-![balenaEtcher with the PepisOs 3.2 ZIP selected, ready to choose a USB drive](docs/images/balena-etcher-pepisos.png)
+<a href="docs/images/balena-etcher-pepisos.png"><img src="docs/images/balena-etcher-pepisos.png" width="400" alt="balenaEtcher with the PepisOs 3.2 ZIP selected, ready to choose a USB drive"></a>
 
 Select the USB drive from the computer’s UEFI boot menu with Secure Boot disabled.
 

@@ -23,5 +23,8 @@ figcaption{margin-top:.65rem;font-size:.88rem}.gallery{margin-top:2rem;grid-temp
 .details{grid-template-columns:repeat(3,minmax(0,1fr))}.details p{font-size:.98rem}
 ol{padding-left:1.5rem;margin-block:1.1rem}li{padding-left:.2rem;margin:.5rem 0}li::marker{color:var(--gold)}strong{color:var(--ink)}
 code{color:#e6d3ac;font-size:.94em;overflow-wrap:anywhere}#avvio p,#avvio li{max-width:84ch}.resources{justify-content:flex-start}.resources a{font-weight:620}
+.usb-guide{display:grid;align-items:center;gap:clamp(1rem,3vw,2.5rem);margin-block:1.1rem;grid-template-columns:minmax(0,1fr) minmax(0,25rem)}
+.usb-guide ol{margin:0}.usb-guide figure{width:100%;max-width:25rem}
+@media(max-width:54rem){.usb-guide{grid-template-columns:1fr}}
 footer{padding-block:1.7rem;color:var(--gold);font-size:.9rem}.skip{position:absolute;left:1rem;top:-5rem;background:var(--bg);padding:.5rem 1rem}.skip:focus{top:0}
 @media(max-width:700px){.intro,.console,.details{grid-template-columns:1fr}.download{text-align:left}.gallery{grid-template-columns:1fr}.gallery figure:nth-child(2){max-width:18rem;justify-self:center}nav,.resources,footer{flex-wrap:wrap}nav{gap:.15rem .8rem;padding-block:.6rem}nav div,footer div{gap:.45rem 1rem}nav div{font-size:.85rem}.cover{margin-top:1rem}footer{align-items:flex-start}}
