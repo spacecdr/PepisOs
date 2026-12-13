@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -30,6 +31,58 @@ def dependencies():
                        env={**os.environ, 'DEBIAN_FRONTEND': 'noninteractive'})
 
 
+def cache_in_use(cache, lock_info):
+    """Also catch Git children that outlived their 2.7 OTA worker."""
+    for process in Path('/proc').iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            # Git can close shallow.lock before committing its rename.
+            name = (process / 'comm').read_text(errors='replace').strip()
+            if name == 'git' or name.startswith('git-'):
+                cwd = (process / 'cwd').resolve(strict=True)
+                if cwd == cache or cache in cwd.parents:
+                    return True
+                env = (process / 'environ').read_bytes().split(b'\0')
+                args = (process / 'cmdline').read_bytes().split(b'\0')
+                for value in [*args, *env]:
+                    if value.startswith((b'--git-dir=', b'GIT_DIR=')):
+                        if (cwd / os.fsdecode(value.split(b'=', 1)[1])).resolve() == cache:
+                            return True
+                    elif value == os.fsencode(cache):
+                        return True
+            for fd in (process / 'fd').iterdir():
+                try:
+                    if os.path.samestat(fd.stat(), lock_info):
+                        return True
+                except FileNotFoundError:
+                    continue
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+    return False
+
+
+def recover_shallow_lock(cache):
+    # All appliance OTA writers take worker.lock before entering this function.
+    lock = cache / 'shallow.lock'
+    try:
+        info = lock.lstat()
+    except FileNotFoundError:
+        return
+    if not stat.S_ISREG(info.st_mode):
+        raise RuntimeError('Il lock Git non è un file regolare: ' + str(lock))
+    if cache_in_use(cache.resolve(), info):
+        raise RuntimeError('Git sta usando la cache OTA. Attendi che finisca e rilancia lo stesso comando.')
+    try:
+        current = lock.lstat()
+    except FileNotFoundError:
+        return
+    if not os.path.samestat(current, info) or current.st_ctime_ns != info.st_ctime_ns:
+        raise RuntimeError('Il lock Git è cambiato. Rilancia il comando al termine del download in corso.')
+    lock.unlink()
+    print('Rimosso il lock residuo del download OTA precedente.', flush=True)
+
+
 def download(ota):
     signers = ota.CONFIG / 'allowed_signers'
     if not signers.is_file():
@@ -39,6 +92,7 @@ def download(ota):
                GIT_CONFIG_NOSYSTEM='1')
     if not ota.CACHE.exists():
         subprocess.run([*args, 'init', '--bare', str(ota.CACHE)], env=env, check=True)
+    recover_shallow_lock(ota.CACHE)
     ref = 'refs/pepisos/download/v' + RELEASE
     local = [*args, '-C', str(ota.CACHE)]
     print('Scarico la 3.3 da GitHub e ne verifico la firma…', flush=True)
