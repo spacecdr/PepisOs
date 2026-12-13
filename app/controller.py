@@ -348,6 +348,39 @@ def disk_inventory():
     return sorted(disks,key=lambda item:(not item['system'],item['path']))
 
 
+def graphics_names(devices,renderer):
+    vendors={'Intel Corporation':'Intel','NVIDIA Corporation':'NVIDIA',
+             'Advanced Micro Devices, Inc. [AMD/ATI]':'AMD','ATI Technologies Inc':'ATI'}
+    names=[]
+    for vendor,device in devices:
+        brand=vendors.get(vendor,vendor)
+        # Match the actual renderer only on an unambiguous single-adapter system.
+        if (len(devices)==1 and brand in ('Intel','AMD','NVIDIA')
+                and re.search(r'\b'+brand+r'\b',renderer,re.I)
+                and not re.search(r'llvmpipe|softpipe|software',renderer,re.I)):
+            name=re.sub(r'^Mesa\s+|\((?:R|TM)\)','',renderer,flags=re.I)
+            name=re.split(r'\s+\(',name,1)[0].split('/PCIe/')[0]
+        else:
+            labels=re.findall(r'\[([^\]]+)\]',device)
+            name=next((x for x in labels if re.search(r'Radeon|GeForce|Quadro|Arc|Graphics|RTX|GTX',x,re.I)),device)
+            model=re.search(r'\b((?:(?:UHD|HD|Iris(?: Plus| Xe)?|Arc) Graphics|GeForce|Quadro|Radeon)\b.*)',name,re.I)
+            if model:name=model[1]
+            name=re.sub(r'\s+(?:Integrated Graphics Controller|Graphics Controller|VGA compatible controller)$',
+                        ' Graphics',name,flags=re.I)
+        name=' '.join(name.split())
+        if not name.lower().startswith(brand.lower()+' '):name=brand+' '+name
+        names.append(name)
+    return names
+
+
+def audio_name(card,codecs):
+    # HDMI and analog codecs can be endpoints on one physical sound card.
+    analog=[c for c in codecs if not re.search(r'\b(?:HDMI|DisplayPort)\b',c,re.I)]
+    if analog:return ' / '.join(dict.fromkeys(analog))
+    if codecs:return codecs[0]
+    return re.sub(r'^HDA (.+?) PCH$',r'\1 HDA',card)
+
+
 def machine_specs():
     cpuinfo=read('/proc/cpuinfo')
     model=re.search(r'^model name\s*:\s*(.+)$',cpuinfo,re.M)
@@ -365,11 +398,14 @@ def machine_specs():
     names=[read(dmi/k) for k in ('sys_vendor','product_name')]
     machine=' '.join(s for s in dict.fromkeys(names) if s and s.lower() not in
                      ('to be filled by o.e.m.','system product name','system manufacturer','default string','unknown'))
-    graphics=[]
+    devices=[]
     for line in run(['lspci','-Dmm'],3)[1].splitlines():
         fields=shlex.split(line)
         if len(fields)>=4 and fields[1] in ('VGA compatible controller','3D controller','Display controller'):
-            graphics.append(' '.join(fields[2:4]))
+            devices.append((fields[2],fields[3]))
+    try:renderer=json.loads(read('/run/pepisos-render.json','{}')).get('gpu') or ''
+    except ValueError:renderer=''
+    graphics=graphics_names(devices,renderer)
     if not graphics:
         for card in pathlib.Path('/sys/class/drm').glob('card[0-9]*'):
             driver=card/'device/driver'
@@ -383,7 +419,7 @@ def machine_specs():
                 with path.open() as stream:line=stream.readline().strip()
             except OSError:continue
             if line.startswith('Codec: '):codecs.append(line[7:])
-        audio.append(' · '.join([name,*dict.fromkeys(codecs)]))
+        audio.append(audio_name(name,codecs))
     return dict(cpu=cpu,threads=os.cpu_count(),cores=len(cores) or None,
                 machine=machine,graphics=graphics,audio_cards=audio,disks=disk_inventory(),
                 ram_gib=round(int(memory[1])/1024**2,1) if memory else None,
