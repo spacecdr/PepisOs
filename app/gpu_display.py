@@ -125,14 +125,44 @@ class DriftField:
     def __init__(self,width=1280,height=720):
         import math
         self.width,self.height=width,height
-        step=18
-        self.sites=[(x+(row%2)*step/2,y) for row,y in enumerate(range(-54,height+55,step))
-                    for x in range(-54,width+55,step)]
+        # Geometry buffers are allocated for the densest grid only once.
+        self.grids=[[(x+(row%2)*step/2,y) for row,y in enumerate(range(-54,height+55,step))
+                     for x in range(-54,width+55,step)] for step in (18,28,42,60)]
+        self.quality=None
+        self.detail=0
+        self.sites=self.grids[0]
         self.phase=int.from_bytes(os.urandom(2),'little')/65536*math.tau
         self.clock_enabled=True
         self.clock_level=1
         self.clock_key=None
         self.clock_image=None
+
+    def configure(self,quality):
+        if quality==self.quality:return
+        self.quality=quality
+        self.detail={'full':0,'light':3}.get(quality,2)
+        self.sites=self.grids[self.detail]
+        self.sample_time=0.
+        self.sample_frames=0
+        self.fast_windows=0
+
+    def frame_budget(self,gpu):
+        return 1/(30,24,20,16)[self.detail] if gpu else 1/(18,16,14,12)[self.detail]
+
+    def observe(self,cost,gpu):
+        if self.quality!='auto':return
+        self.sample_time+=cost
+        self.sample_frames+=1
+        if self.sample_frames<12:return
+        ratio=self.sample_time/self.sample_frames/self.frame_budget(gpu)
+        self.sample_time=0.
+        self.sample_frames=0
+        self.fast_windows=self.fast_windows+1 if ratio<.32 else 0
+        if ratio>.85 and self.detail<3:self.detail+=1
+        elif self.fast_windows>=12 and self.detail>0:
+            self.detail-=1
+            self.fast_windows=0
+        self.sites=self.grids[self.detail]
 
     def streaks(self,t):
         from math import sin,cos
@@ -189,7 +219,7 @@ class DriftRenderer:
         import struct
         self.field=field;self.display=display;self.clock_key=None;self.texture_size=None
         self.vertex=struct.Struct('=ff4Bff')
-        n=len(field.sites);self.buffer=c.create_string_buffer(n*4*self.vertex.size)
+        n=len(field.grids[0]);self.buffer=c.create_string_buffer(n*4*self.vertex.size)
         self.indices=(c.c_int*(6*n))(*(j*4+k for j in range(n) for k in (0,1,2,2,1,3)))
         lib=display.sdl
         lib.SDL_RenderGeometryRaw.argtypes=[c.c_void_p,c.c_void_p,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_void_p,c.c_int,c.c_int,c.c_void_p,c.c_int,c.c_int]
@@ -210,7 +240,7 @@ class DriftRenderer:
                 offset+=stride
         address=c.addressof(self.buffer)
         d.check(lib.SDL_RenderGeometryRaw(d.renderer,None,address,stride,address+8,stride,None,0,
-                                          offset//stride,self.indices,len(self.indices),4),'drift geometry')
+                                          offset//stride,self.indices,6*len(self.field.sites),4),'drift geometry')
         clock,x,y,alpha=self.field.clock(elapsed)
         if alpha:
             if self.texture_size!=clock.size:

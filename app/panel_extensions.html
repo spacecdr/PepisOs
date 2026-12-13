@@ -139,6 +139,8 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <label class="touchpad-option"><input id="drift-clock" type="checkbox" aria-controls="drift-clock-options"> Mostra orologio</label>
 <div id="drift-clock-options" hidden><label for="drift-clock-level">Ingrandimento orologio</label>
 <select id="drift-clock-level"><option value="1">1×</option><option value="2">1.5×</option><option value="3">2×</option><option value="4">2.5×</option><option value="5">3×</option></select></div>
+<label for="drift-quality">Qualità di Deriva</label>
+<select id="drift-quality"><option value="auto">Automatica</option><option value="light">Leggera</option><option value="full">Completa</option></select>
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
 </fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
@@ -631,7 +633,7 @@ function bindPreferences(id,path,fields){
 }
 bindPreferences('idle','idle',{'idle-action':'action','idle-minutes':'minutes'});
 bindPreferences('news','news',{'news-home':'home','news-home-speed':'home_speed','news-saver':'saver','news-saver-speed':'saver_speed','news-urls':'urls'});
-bindPreferences('drift','screensaver',{'drift-enabled':'enabled','drift-minutes':'minutes','drift-clock':'clock','drift-clock-level':'clock_level'});
+bindPreferences('drift','screensaver',{'drift-enabled':'enabled','drift-minutes':'minutes','drift-quality':'quality','drift-clock':'clock','drift-clock-level':'clock_level'});
 
 let touchpadSaving=false;
 async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}

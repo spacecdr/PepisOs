@@ -283,7 +283,9 @@ def screensaver_options(value):
     level=value.get('clock_level',1)
     if type(clock) is not bool or type(level) is not int or not 1<=level<=5:
         raise ValueError('Impostazioni orologio non valide')
-    return {'enabled':value['enabled'],'minutes':minutes,'clock':clock,'clock_level':level}
+    quality=value.get('quality','auto')
+    if quality not in ('auto','light','full'):raise ValueError('Qualità di Deriva non valida')
+    return {'enabled':value['enabled'],'minutes':minutes,'clock':clock,'clock_level':level,'quality':quality}
 
 try:saver=screensaver_options(settings.get('screensaver'))
 except ValueError:saver=screensaver_options({'enabled':True,'minutes':5})
@@ -474,7 +476,8 @@ def spoken(action,app):
     elif app=='home' and action in ('retro','games','iptv'):
         if mic_suspended:return False
         if action=='iptv' and not state.get('internet'):return False
-        pathlib.Path('/run/pepisos-'+('iptv' if action=='iptv' else 'retro')+'-launch').touch()
+        launch = '/run/pepisos-iptv-launch' if action == 'iptv' else '/run/pepisos-retro-launch'
+        pathlib.Path(launch).touch()
     elif app=='iptv' and (action in ('next','previous','exit','stop') or action.startswith('tune:')):
         iptv_http.send_local('exit' if action=='stop' else action)
     elif app=='browser' and action=='exit':

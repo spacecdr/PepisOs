@@ -1053,5 +1053,10 @@
  "Mostra altri eventi": "Show more events",
  "Registro di sistema parzialmente disponibile.": "System journal partially available.",
  "Nessun evento corrispondente.": "No matching events.",
- "Impossibile leggere il registro.": "Could not read the logs."
+ "Impossibile leggere il registro.": "Could not read the logs.",
+  "Qualità di Deriva": "Drift quality",
+  "Automatica": "Automatic",
+  "Leggera": "Light",
+  "Completa": "Full",
+  "Qualità di Deriva non valida": "Invalid Drift quality"
 }

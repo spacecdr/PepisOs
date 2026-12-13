@@ -38,6 +38,9 @@ class Manager:
  def __init__(self,settings):
   self.settings=settings;self.lock=threading.RLock();self.state={'available':False,'powered':False,'busy':False,'scanning':False,'devices':[],'message':'Avvio Bluetooth…','prompt':None,'audio':{'kind':'internal','label':'Altoparlanti PepisOs'},'displays':[]}
   self.audio_health=Monitor()
+  self.card_attempts={}
+  self.fallback_modules={}
+  self.audio_grace=time.monotonic()+10
   self.bus=None;self.pending=None;self.callbacks=None;self.last_route=None;self.last_volume=None;self.scan_generation=0;self.display_route=None
  def snapshot(self):
   with self.lock:return copy.deepcopy(self.state)
@@ -188,15 +191,47 @@ class Manager:
   try:self.route_display()
   except Exception as e:print('Display routing:',type(e).__name__,flush=True)
   return True
+ def recover_playback_cards(self,cards,sinks):
+  # Give Pulse/udev time to initialize before trying a missing ALSA card.
+  if time.monotonic()<self.audio_grace:return
+  def card_id(item):return str((item.get('properties') or {}).get('alsa.card',''))
+  for idx,module in list(self.fallback_modules.items()):
+   native=[s for s in sinks if card_id(s)==idx and str(s.get('owner_module'))!=module]
+   fallback=[s for s in sinks if str(s.get('owner_module'))==module]
+   if native and fallback:
+    # Let the native profile take over if udev caught up. Keep live streams
+    # attached and defer removal while a fallback capture source is in use.
+    captures={s['index'] for s in pulse_json('sources') if str(s.get('owner_module'))==module}
+    if any(s.get('source') in captures for s in pulse_json('source-outputs')):continue
+    for stream in pulse_json('sink-inputs'):
+     if any(s['index']==stream['sink'] for s in fallback):
+      pulse('move-sink-input',stream['index'],native[0]['name'])
+    if any(any(s['index']==t['sink'] for s in fallback) for t in pulse_json('sink-inputs')):continue
+    if pulse('unload-module',module)[0]==0:self.fallback_modules.pop(idx)
+   elif not any(str(c.get('owner_module'))==module for c in cards):
+    self.fallback_modules.pop(idx)
+  if any(s['name'].startswith(('alsa_output.','pepisos_internal')) for s in sinks):return
+  managed={card_id(c) for c in cards+sinks}
+  playback={p.parent.name[4:] for p in pathlib.Path('/proc/asound').glob('card[0-9]*/pcm*p')}
+  for idx in set(self.card_attempts)-playback:self.card_attempts.pop(idx)
+  for idx in playback-managed:
+   attempts,due=self.card_attempts.get(idx,(0,0))
+   if attempts<3 and time.monotonic()>=due:
+    self.card_attempts[idx]=(attempts+1,time.monotonic()+15)
+    status,module=pulse('load-module','module-alsa-card','device_id='+idx)
+    if status==0 and module.isdigit():self.fallback_modules[idx]=module
+
  def route_audio(self,devices):
   displays=display_inventory();hdmi=any(d['connector'].startswith(('HDMI','DP-')) for d in displays)
   connected={d['address'].replace(':','_').lower() for d in devices if d['connected']}
-  for card in pulse_json('cards'):
+  cards=pulse_json('cards')
+  for card in cards:
    if not card['name'].startswith('bluez_card.') or not any(a in card['name'].lower() for a in connected):continue
    profiles=card.get('profiles',{});names=[n for n,p in profiles.items() if n.startswith('a2dp_sink') and p.get('available')!='no']
    if names and not str(card.get('active_profile','')).startswith('a2dp_sink'):
     pulse('set-card-profile',card['name'],'a2dp_sink' if 'a2dp_sink' in names else names[0])
   sinks=pulse_json('sinks')
+  self.recover_playback_cards(cards,sinks)
   if hdmi and any(s['name']=='pepisos_internal' for s in sinks) and not any(s['name'].startswith('pepisos_hdmi_') for s in sinks):
    for dev in (5,6,7):
     p=subprocess.run(['amixer','-c','sofessx8336','cget',f'iface=PCM,name=ELD,device={dev}'],capture_output=True,text=True,timeout=2)

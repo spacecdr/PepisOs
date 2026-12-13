@@ -57,7 +57,7 @@ def get_json(path):
 def idle():
     from voice import context
     if context()!='home':return False
-    if any(Path('/run/pepisos-'+n+'-launch').exists() for n in ('retro','iptv','cast')):return False
+    if any((Path('/run')/name).exists() for name in ('pepisos-retro-launch','pepisos-iptv-launch','pepisos-cast-launch')):return False
     for unit in ('pepisos-clone','pepisos-installer','pepisos-terminal'):
         if sp.run(['systemctl','is-active','--quiet',unit]).returncode==0:return False
     try:

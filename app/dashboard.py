@@ -415,13 +415,14 @@ class Dashboard:
             if was_blocked or self.saver_blocked:
                 self.wake_console()
                 return
-        if self.saver_blocked or (not in_corner and now-self.last_activity < cfg['minutes']*60):return
+        if self.saver_blocked or (self.drift is None and not in_corner and now-self.last_activity < cfg['minutes']*60):return
         if self.drift is None:
             from gpu_display import DriftField,DriftRenderer
             self.corner_since=None
             self.drift=DriftField(W,H)
             self.drift_started=now
             if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
+        self.drift.configure(cfg.get('quality','auto'))
         self.drift.clock_enabled=cfg.get('clock',True)
         self.drift.clock_level=cfg.get('clock_level',1)
 
@@ -879,7 +880,7 @@ class Dashboard:
                     shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
                     self.drift_renderer.present(now-self.drift_started,shot,strip)
                     if shot:request.unlink(missing_ok=True)
-                    time.sleep(max(0,1/30-(time.monotonic()-now)))
+
                 elif self.gpu:
                     frame=self.pending_frame
                     if frame:
@@ -902,7 +903,12 @@ class Dashboard:
                             try:fcntl.ioctl(self.fd,0x4606,self.fbinfo)
                             except OSError as e:print('Framebuffer refresh:',e,flush=True)
                             self.refresh_pending=False
-                    time.sleep(max(.005,1/18-(time.monotonic()-now)) if self.drift else .005)
+                    if not saver:time.sleep(.005)
+                if saver:
+                    cost=time.monotonic()-now
+                    budget=self.drift.frame_budget(bool(self.gpu))
+                    self.drift.observe(cost,bool(self.gpu))
+                    time.sleep(max(0,budget-cost))
                 stamp=time.perf_counter();frames+=1
                 if last_present:self.frame_times.append((stamp-last_present)*1000)
                 last_present=stamp
@@ -913,6 +919,7 @@ class Dashboard:
                     report={'screensaver':self.drift is not None,'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
                     pathlib.Path('/run/pepisos-ui.json').write_text(json.dumps(report))
                     stats={'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
+                    if saver:stats.update(drift_quality=self.drift.quality,drift_sites=len(self.drift.sites))
                     pathlib.Path('/run/pepisos-render.json').write_text(json.dumps(stats));last_report=now
                     if stamp-window>10:frames=0;window=stamp
         finally:
