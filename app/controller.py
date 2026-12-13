@@ -104,9 +104,10 @@ def profiles():
     result=[]
     code,rows=nm('-t','-f','UUID,NAME,TYPE','connection','show')
     if code:return profile_cache or []
+    confirmed=set(instruments.confirmed_wifi_profiles().values())
     for line in rows.splitlines():
         r=fields(line)
-        if len(r)==3 and r[2]=='802-11-wireless' and r[1]!=AP_ID:
+        if len(r)==3 and r[0] in confirmed and r[2]=='802-11-wireless' and r[1]!=AP_ID:
             ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',r[0])[1]
             result.append({'uuid':r[0],'ssid':ssid})
     profile_cache=result;profiles_due=time.monotonic()+(120 if network_events_ready.is_set() else 3)
@@ -245,7 +246,8 @@ def connect_candidate(data):
     try:
         if activate(uid,rollback):
             permanent=pathlib.Path('/etc/NetworkManager/system-connections')/(uid+'.nmconnection')
-            atomic(permanent,trial.read_text().replace('autoconnect=false','autoconnect=true'))
+            profile=trial.read_text().replace('autoconnect=false','autoconnect=true')
+            atomic(permanent,profile.replace('[connection]\n','[connection]\ntimestamp='+str(int(time.time()))+'\n',1))
             if nm('connection','load',str(permanent))[0]:raise RuntimeError('Salvataggio rete non riuscito')
             trial.unlink(missing_ok=True)
             if old and old!=uid:nm('connection','delete','uuid',old)
@@ -331,10 +333,17 @@ def worker():
             with netlock:
                 update(busy=True)
                 if action=='scan':scan()
-                elif action=='connect':activate(data)
+                elif action=='connect':
+                    iface=wifi_interface()
+                    previous=nm('-g','GENERAL.CON-UUID','device','show',iface)[1] if iface else ''
+                    if data!=previous:activate(data,previous if previous in {p['uuid'] for p in profiles()} else None)
+                    else:update(message='Rete Wi-Fi già collegata.')
                 elif action=='connect_new':connect_candidate(data)
                 elif action=='ap':start_ap(manual=True)
-                elif action=='forget':nm('connection','delete','uuid',data)
+                elif action=='forget':
+                    if nm('connection','delete','uuid',data)[0]:raise ValueError('Rimozione rete non riuscita')
+                    profiles_changed.set()
+                    update(saved=profiles(),message='Rete Wi-Fi dimenticata.')
         except Exception as e:update(message='Operazione fallita: '+type(e).__name__)
         finally:
             if action!='scan':profiles_changed.set();network_changed.set()
@@ -564,7 +573,9 @@ def controls(action,value=None,*,brightness_step=5):
             if action in ('mute','volume_up','volume_down','voice_up','voice_down'):
                 settings['volume']=max(0,min(100,int(state.get('volume',settings['volume']))))
                 settings['muted']=bool(state.get('muted',settings['muted']))
-            if action=='mute':settings['muted']=not settings['muted']
+            if action=='mute':
+                if value is not None and type(value) is not bool:raise ValueError('Valore muto non valido')
+                settings['muted']=not settings['muted'] if value is None else value
             elif action in ('volume','volume_up','volume_down','voice_up','voice_down'):
                 settings['volume']=max(0,min(100,int(value) if action=='volume' else settings['volume']+({'volume_up':5,'volume_down':-5,'voice_up':10,'voice_down':-10}[action])));settings['muted']=False
             else:raise ValueError('Comando sconosciuto')
@@ -687,6 +698,8 @@ def spoken(action,app):
         ota_common.launch_marker(action).touch()
     elif app=='iptv' and (action in ('next','previous','exit') or action.startswith('tune:')):
         iptv_http.send_local(action)
+    elif app=='remote' and action=='exit':
+        pathlib.Path('/run/pepisos-remote/exit').touch()
     elif app=='cast' and action=='exit':
         import cast_control
         cast_control.command('exit')
@@ -744,10 +757,40 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.send_header('X-Frame-Options','SAMEORIGIN' if urllib.parse.urlsplit(self.path).path in ('/browser',) else 'DENY');self.end_headers()
         try:self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError):pass
+    def remote_connections(self, data):
+        if not isinstance(data,dict):
+            return self.send(400,{'error':'Dati non validi'})
+        # The controller runs as root. Read profiles and thumbnails as their owner.
+        directory=pathlib.Path('/var/lib/pepisos-remote')
+        try:
+            try:directory.mkdir(mode=0o700)
+            except FileExistsError:pass
+            else:
+                user=pwd.getpwnam('dietpi')
+                os.chown(directory,user.pw_uid,user.pw_gid)
+            proc=subprocess.run(['/usr/sbin/runuser','-u','dietpi','--','/usr/bin/python3',
+                                 str(ROOT/'remote_store.py')],input=json.dumps(data),
+                                capture_output=True,text=True,check=True,timeout=8)
+            result=json.loads(proc.stdout)
+        except (OSError,subprocess.SubprocessError,ValueError):
+            return self.send(503,{'error':'Connessioni non disponibili'})
+        if 'error' in result:return self.send(400,result)
+        if data['action']=='preview':
+            if 'image' not in result:return self.send(404,{})
+            return self.send(200,base64.b64decode(result['image']),'image/png')
+        return self.send(200,result)
+
     def do_GET(self):
         path=urllib.parse.urlsplit(self.path).path
         if not self.authorized() and not (self.local_browser() and path in ('/browser','/fonts/steamwreck.css','/language.js','/api/language','/api/artcraft/links')):
             return access.challenge(self,path)
+        if path=='/switches.css':return self.send(200,(ROOT/'switches.css').read_bytes(),'text/css; charset=utf-8')
+        if path=='/web-mute.js':return self.send(200,(ROOT/'web-mute.js').read_bytes(),'application/javascript; charset=utf-8')
+        if path=='/api/mute':
+            with lock:return self.send(200,{'muted':bool(state.get('muted',settings['muted']))})
+        if path=='/api/remote/connections':return self.remote_connections({'action':'list'})
+        if path.startswith('/api/remote/preview/'):
+            return self.remote_connections({'action':'preview','id':path.rsplit('/',1)[1]})
         if path=='/api/artcraft':return self.send(200,browser_http.craft.snapshot())
         if path=='/api/artcraft/links':return self.send(200,browser_http.craft.links())
         if path=='/api/access':return self.send(200,{'enabled':access.verifier is not None})
@@ -827,6 +870,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             length=int(self.headers.get('Content-Length','0'))
             if not 0<length<8192:raise ValueError('Richiesta non valida')
             data=json.loads(self.rfile.read(length));path=urllib.parse.urlsplit(self.path).path
+            if path=='/api/remote/connections':
+                if not isinstance(data,dict) or data.get('action') not in ('create','update','delete'):
+                    return self.send(400,{'error':'Operazione non valida'})
+                return self.remote_connections(data)
             if path in ('/api/login','/api/logout','/api/access'):
                 if not isinstance(data,dict):return self.send(400,{'error':'Dati non validi'})
                 return access.endpoint(self,path,data)
@@ -913,8 +960,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path=='/api/scan':jobs.put(('scan',None))
             elif path=='/api/ap':jobs.put(('ap',None))
             elif path=='/api/connect':
-                if data.get('uuid'):
-                    uid=data['uuid']
+                uid=data.get('uuid')
+                if not uid and not data.get('password'):
+                    uid=next((p['uuid'] for p in state['saved'] if p['ssid']==data.get('ssid')),None)
+                if uid:
                     if uid not in {p['uuid'] for p in state['saved']}:raise ValueError('Rete sconosciuta')
                     jobs.put(('connect',uid))
                 else:

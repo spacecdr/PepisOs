@@ -1,4 +1,4 @@
-"""Richiede l'aggiornamento firmato da PepisOs 2.7 a PepisOs 3.3."""
+"""Richiede l'aggiornamento firmato alla versione corrente di PepisOs."""
 import os
 from pathlib import Path
 import shutil
@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-RELEASE = '3.3'
+RELEASE = '3.4'
 REPO = 'https://github.com/spacecdr/PepisOs.git'
 TIMER = 'pepisos-ota-process.timer'
 
@@ -95,14 +95,14 @@ def download(ota):
     recover_shallow_lock(ota.CACHE)
     ref = 'refs/pepisos/download/v' + RELEASE
     local = [*args, '-C', str(ota.CACHE)]
-    print('Scarico la 3.3 da GitHub e ne verifico la firma…', flush=True)
+    print(f'Scarico la {RELEASE} da GitHub e ne verifico la firma…', flush=True)
     subprocess.run([*local, 'fetch', '--depth=1', '--no-tags', REPO,
                     '+refs/tags/v' + RELEASE + ':' + ref], env=env, check=True, timeout=1800)
     oid = subprocess.check_output([*local, 'rev-parse', ref], env=env, text=True).strip()
     subprocess.run([*local, 'verify-tag', oid], env=env, check=True)
     header = ota.git('-C', ota.CACHE, 'cat-file', 'tag', oid).split(b'\n\n', 1)[0].splitlines()
-    if b'tag v3.3' not in header or ota.git('-C', ota.CACHE, 'show', oid + ':app/RELEASE').strip() != b'3.3':
-        raise RuntimeError('Il tag firmato o il contenuto non corrisponde alla 3.3.')
+    if ('tag v' + RELEASE).encode() not in header or ota.git('-C', ota.CACHE, 'show', oid + ':app/RELEASE').strip() != RELEASE.encode():
+        raise RuntimeError(f'Il tag firmato o il contenuto non corrisponde alla {RELEASE}.')
     return oid
 
 
@@ -112,10 +112,13 @@ def main():
     root = installation()
     installed = (root / 'RELEASE').read_text().strip()
     if installed == RELEASE:
-        print('PepisOs 3.3 è già installato.')
+        print(f'PepisOs {RELEASE} è già installato.')
         return
-    if installed not in ('2.7', '2.11'):
-        raise RuntimeError('Questo aggiornamento richiede PepisOs 2.7.')
+    if not (root / 'ota_worker.py').is_file():
+        raise RuntimeError('Avvia la USB PepisOs e scegli Installatore → Aggiorna.')
+    from re import fullmatch
+    if not fullmatch(r'[0-9]{1,5}\.[0-9]{1,5}', installed) or tuple(map(int, installed.split('.'))) >= tuple(map(int, RELEASE.split('.'))):
+        raise RuntimeError('La versione installata non consente questo aggiornamento.')
     sys.path.insert(0, str(root))
     import ota_worker as ota
 
@@ -134,7 +137,7 @@ def main():
             state.update(available=RELEASE, oid=oid, checked=int(time.time()), checking=False,
                          manual=True, deadline=0, deferred_until=0, error='', phase='waiting')
     subprocess.run(['systemctl', 'start', '--no-block', 'pepisos-ota-process.service'], check=True)
-    print('3.3 verificata. Chiudi il terminale e lascia aperta la schermata principale.\n'
+    print(f'{RELEASE} verificata. Chiudi il terminale e lascia aperta la schermata principale.\n'
           'PepisOs installerà l’aggiornamento. Puoi seguirlo nel Telegrafo, sotto Sistema → Aggiornamenti.')
 
 

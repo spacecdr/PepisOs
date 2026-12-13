@@ -15,6 +15,9 @@ import language
 
 RUNTIME=Path('/opt/pepisos/voice-runtime')
 DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
+COMMAND_CONFIDENCE=0.85
+# Keep the speaker-output veto sensitive even when microphone acceptance is stricter.
+PLAYBACK_VETO_CONFIDENCE=0.78
 COMMANDS={
     'retro':('Retrogaming / Giochiamo',('retrogaming','retro gaming','retrò gaming','giochiamo'),{'home'}),
     'browser':('Chrome',('chrome',),{'home'}),
@@ -31,7 +34,7 @@ COMMANDS={
     'poweroff':('Spegni / Arresta',('spegni','arresta'),None),
     'suspend':('Sospendi',('sospendi',),None),
     'reboot':('Riavvia',('riavvia',),None),
-    'exit':('Esci / Stop',('esci','stop'),{'iptv','retro','browser','drift','cast'}),
+    'exit':('Esci / Stop / Chiudi',('esci','stop','chiudi'),{'iptv','retro','browser','drift','cast','remote'}),
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
 DESCRIPTIONS={
@@ -43,14 +46,14 @@ DESCRIPTIONS={
     "poweroff": "Spegne completamente il computer.",
     "suspend": "Mette in pausa il computer. Al risveglio ritrovi la sessione.",
     "reboot": "Riavvia il computer e ricarica PepisOs.",
-    "exit": "Torna alla console da un gioco, IPTV, Chrome, Ricezione o Deriva.",
+    "exit": "Chiude la sessione Desktop remoto o torna alla console da un’app o da Deriva.",
     "aliases": "Apre il canale associato alla frase dalla console o da IPTV."
 }
 ENGLISH={
     'browser':('chrome',),'retro':('retro gaming',"let's play",'play games'),'iptv':('i p t v','watch tv','tv','t v'),
     'cast':('air play','cast screen'),'brightness_up':('brightness up',),'brightness_down':('brightness down',),
     'next':('next channel',),'previous':('previous channel',),'up':('volume up',),'down':('volume down',),
-    'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop'),'aliases':(),
+    'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop','close'),'aliases':(),
 }
 MODELS={'it':'vosk-model-small-it-0.22','en':'vosk-model-small-en-us-0.15'}
 RESERVED={'air play','iptv','ip tv','i pi ti vu','ti vu','tivvù'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
@@ -66,7 +69,7 @@ def alias_phrase(text):
 def context():
     for name,file in [('iptv','pepisos-iptv.sock'),('retro','pepisos-retro.json'),
                       ('browser','pepisos-browser.json'),('cast','pepisos-cast.json'),
-                      ('other','pepisos-terminal')]:
+                      ('remote','pepisos-remote'),('other','pepisos-terminal')]:
         if (Path('/run')/file).exists():return name
     return 'home'
 
@@ -275,7 +278,7 @@ class Voice:
                     if phrases:mic=Decoder(self.load(),phrases)
                     key=new
                 self.status='Disattivato' if not self.enabled else ('In ascolto' if now-self.last_pcm<3 else 'In attesa del microfono') if mic else 'Nessun comando attivo'
-                if mic and app in ('retro','iptv','browser','cast') and not monitor and now>=retry:
+                if mic and app in ('retro','iptv','browser','cast','remote') and not monitor and now>=retry:
                     # Decode the output monitor separately to reject commands actually spoken by the TV.
                     monitor=subprocess.Popen(['parec','--server=unix:/run/pepisos-audio/native','--device=@DEFAULT_MONITOR@','--raw','--format=s16le','--rate=16000','--channels=1','--latency-msec=60'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
                     os.set_blocking(monitor.stdout.fileno(),False)
@@ -288,7 +291,7 @@ class Voice:
                         if not b:
                             monitor.wait();monitor.stdout.close();monitor=None;retry=now+3;break
                         result=reference.feed(b)
-                        if result and result[1]>=0.78 and result[0] in phrases:
+                        if result and result[1]>=PLAYBACK_VETO_CONFIDENCE and result[0] in phrases:
                             heard[phrases[result[0]]]=now
                 try:stamp,version,pcm=self.pcm.get(timeout=.05)
                 except queue.Empty:pcm=None
@@ -299,7 +302,7 @@ class Voice:
                         action=phrases.get(word)
                         event=dict(id=uuid.uuid4().hex, ora=datetime.now().astimezone().isoformat(timespec='milliseconds'),
                                    frase=word, confidenza=round(confidence,3), app=app, comando=action)
-                        if confidence<0.78:self.log.write(event,'scartato: bassa confidenza')
+                        if confidence<COMMAND_CONFIDENCE:self.log.write(event,'scartato: bassa confidenza')
                         elif action is None:self.log.write(event,'scartato: nessun comando')
                         else:pending.append((now,event))
                 while pending and now-pending[0][0]>=(.55 if monitor else 0):

@@ -132,7 +132,14 @@ def infrastructure():
 SYSTEM_CAPSULE='usr/share/pepisos/system-release'
 
 def system_capsule(root,release):
-    return inside(root,SYSTEM_CAPSULE+'/'+release)
+    directory = inside(root, SYSTEM_CAPSULE + '/' + release)
+    # Older workers store the small, signed first-stage inventory at this path.
+    # Keep it usable across power loss while the complete inventory is installed.
+    import json
+    manifest = directory / 'manifest.json'
+    if manifest.is_file() and json.loads(manifest.read_bytes()).get('full_manifest_sha256'):
+        return inside(root, SYSTEM_CAPSULE + '/' + release + '-full')
+    return directory
 
 
 def save_capsule(source,root,release):

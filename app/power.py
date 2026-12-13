@@ -8,7 +8,7 @@ RUNTIME=Path('/run')
 
 def playback_protected():
  # Casting can carry audio without a window or any updating video frames.
- if (RUNTIME/'pepisos-cast.json').exists() or any(launch_marker(app,RUNTIME).exists() for app in ('cast','iptv')):
+ if (RUNTIME/'pepisos-remote').is_dir() or (RUNTIME/'pepisos-cast.json').exists() or any(launch_marker(app,RUNTIME).exists() for app in ('cast','iptv')):
   return True
  if not (RUNTIME/'pepisos-iptv.sock').exists():return False
  if (RUNTIME/'pepisos-iptv-playing').exists():return True

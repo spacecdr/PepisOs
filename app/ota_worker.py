@@ -163,6 +163,21 @@ def capsule_from_tag(oid,release,stage):
     if ('tag v'+release).encode() not in tag_header:raise ValueError('Tag diverso dalla release richiesta')
     if git('-C',CACHE,'show',oid+':app/RELEASE').decode().strip()!=release:
         raise ValueError('Inventario richiesto per una release diversa')
+    metadata = json.loads(git('-C', CACHE, 'show', oid + ':system-release/manifest.json')) if git('-C', CACHE, 'ls-tree', oid, 'system-release') else {}
+    expected = metadata.get('full_manifest_sha256')
+    if expected:
+        import hashlib
+        if not re.fullmatch('[a-f0-9]{64}', expected):
+            raise ValueError('Impronta inventario non valida')
+        full_tag = 'system-v' + release
+        ref = 'refs/pepisos/system/' + release
+        remote_git('-C', CACHE, 'fetch', '--depth=1', '--no-tags', REPO, '+refs/tags/' + full_tag + ':' + ref)
+        oid = git('-C', CACHE, 'rev-parse', ref).decode().strip()
+        git('-C', CACHE, 'verify-tag', oid)
+        header = git('-C', CACHE, 'cat-file', 'tag', oid).split(b'\n\n', 1)[0].splitlines()
+        manifest = git('-C', CACHE, 'show', oid + ':system-release/manifest.json')
+        if ('tag ' + full_tag).encode() not in header or hashlib.sha256(manifest).hexdigest() != expected:
+            raise ValueError('Firma o impronta dell’inventario di sistema non corrispondente')
     target=stage/'system-release'
     if git('-C',CACHE,'ls-tree',oid,'system-release'):
         archive=stage/'managed.tar'
@@ -189,9 +204,13 @@ def reconcile_installed():
     payload=system_capsule(Path('/'),release)
     ready=read(DATA/'system-ready.json',{})
     configured=ready.get('release')==release
+    if configured and payload.name.endswith('-full'):
+        import hashlib
+        manifest = payload / 'manifest.json'
+        configured = manifest.is_file() and ready.get('manifest') == hashlib.sha256(manifest.read_bytes()).hexdigest()
     pending=(DATA/'system-pending').is_file()
     unit=Path('/etc/systemd/system/pepisos-mdns-alias.service')
-    if configured and not pending and unit.is_file() and (unit.parent/'multi-user.target.wants'/unit.name).is_file():
+    if configured and (payload/'manifest.json').is_file() and not pending and unit.is_file() and (unit.parent/'multi-user.target.wants'/unit.name).is_file():
         REPAIR_RETRY.unlink(missing_ok=True);return
     if version(release)<=version('3.1') and not (configured or pending):
         REPAIR_RETRY.unlink(missing_ok=True);return

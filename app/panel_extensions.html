@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/switches.css">
 <style>
 
 
@@ -91,7 +92,7 @@ function panelChoice(title,message,action,{value,subject}={}){
 <style>
 [hidden]{display:none!important}.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0;position:sticky;top:0;background:#101719f5;z-index:5}.tabs button{white-space:nowrap}.tabs [aria-selected=true]{background:var(--gold);color:#101719}.panel-title{font-size:16px;color:var(--dim)}.romtools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.romtools input,.romtools select{flex:1;min-width:180px}.romtools input[type=file]{max-width:100%}.rom-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:15px;align-items:center;padding:15px 0;border-bottom:1px solid #987b4c44}.rom-row small{display:block;color:var(--dim);overflow-wrap:anywhere}.rom-row strong{overflow-wrap:anywhere}.rom-row .actions{justify-content:flex-end}.rom-row button{padding:8px 10px;font-size:13px}progress{width:100%;accent-color:var(--brass)}#bt-prompt{border:1px solid var(--gold);padding:20px;border-radius:8px}@media(max-width:740px){.rom-row{grid-template-columns:1fr}.rom-row .actions{justify-content:flex-start}.tabs{top:0}.romtools{display:block}.romtools select{width:100%}.tabs button{padding:10px}}
 </style>
-<style>.touchpad-option{display:flex;gap:12px;align-items:center;padding:12px 0}.touchpad-option input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:var(--brass)}</style>
+<style>.touchpad-option{display:flex;gap:12px;align-items:center;padding:12px 0}</style>
 
 <section class="plate wide" data-panel="sistema" data-system="notifiche" hidden>
 <h2>Notifiche della console</h2>
@@ -102,10 +103,51 @@ function panelChoice(title,message,action,{value,subject}={}){
 <div class="notification-monitor"><img id="notification-image" alt="Anteprima della notifica sulla console"></div>
 <div class="actions"><button type="button" id="notification-replay">Rivedi anteprima</button><button type="button" id="notification-send">Prova sulla console</button></div><p id="notification-status" class="note" role="status"></p>
 </section>
+<section class="plate wide" data-panel="desktop" hidden>
+<h2>Desktop remoto</h2>
+<style>
+#rd-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:12px 18px;align-items:end}
+#rd-form label {display:grid;gap:4px} #rd-form input:not([type=checkbox]),#rd-form select {min-width:0;width:100%;box-sizing:border-box}
+#rd-form select {color-scheme:dark;background-color:#243133;color:#fff0cf;border:1px solid #ab8a56}
+#rd-form select:focus-visible {outline:2px solid #edcc91;outline-offset:2px}
+#rd-form option {background:#192526;color:#fff0cf}
+#rd-form option:checked {background:#edcc91;color:#201b14}
+#rd-form .rd-share {display:flex;align-items:center;gap:8px}
+#rd-proxy-fields {grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:10px 18px}
+#rd-form footer {grid-column:1/-1;display:flex;gap:8px}
+#rd-list {display:grid;grid-template-columns:repeat(auto-fill,min(100%,15.5rem));gap:12px}
+#rd-list article {border:1px solid #826e50;border-radius:8px;padding:12px;display:grid;gap:8px;align-content:start;overflow-wrap:anywhere}
+#rd-list .rd-preview {display:grid;place-items:center;aspect-ratio:16/9;background:#152022;border-radius:4px;overflow:hidden}
+#rd-list .rd-preview img {width:100%;height:100%;min-height:0;object-fit:contain}
+#rd-list .rd-preview:empty::before {content:"";width:38px;height:24px;border:2px solid #a68d65;border-radius:3px;box-shadow:6px 5px #152022,8px 7px #776750}
+#rd-list article {min-width:0}
+#rd-list article strong,#rd-list article span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rd-list .actions {display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<h3 id="rd-heading">Nuova connessione</h3>
+<form id="rd-form">
+<label>Hostname o indirizzo IP<input name="host" required maxlength="260" autocomplete="off" spellcheck="false"></label>
+<label>Protocollo<select name="protocol"><option>RDP</option><option>VNC</option></select></label>
+<label>Nome (facoltativo)<input name="name" maxlength="80"></label>
+<label>Risoluzione<select name="scale"><option value="local">Adatta localmente</option><option value="remote">Ridimensiona il desktop remoto</option></select></label>
+<label>Qualità<select name="quality"><option value="0">Bassa</option><option value="1">Media</option><option value="2" selected>Alta</option><option value="9">Massima</option></select></label>
+<label class="rd-share"><input type="checkbox" role="switch" name="share">Condividi la mia home</label>
+<label class="rd-share"><input type="checkbox" role="switch" name="proxyEnabled">Proxy HTTP CONNECT</label>
+<div id="rd-proxy-fields" hidden>
+<label>Hostname o IP del proxy<input name="proxyHost" maxlength="260" autocomplete="off" spellcheck="false"></label>
+<label>Porta proxy<input name="proxyPort" type="number" min="1" max="65535" value="3128"></label>
+<label>Utente proxy (facoltativo)<input name="proxyUser" maxlength="255" autocomplete="off"></label>
+<label>Password proxy (facoltativa)<input name="proxyPassword" type="password" maxlength="1024" autocomplete="new-password"></label>
+<label class="rd-share" id="rd-forget" hidden><input name="proxyForget" type="checkbox" role="switch">Rimuovi la password salvata</label>
+</div>
+<footer><button class="primary" type="submit">Salva connessione</button><button type="button" id="rd-cancel" hidden>Annulla</button></footer>
+</form>
+<p id="rd-status" role="status"></p><h3>Connessioni salvate</h3><div id="rd-list"></div>
+</section>
 <section class="plate wide" data-panel="artcraft" hidden><h2>ArtCraft</h2>
-<label class="touchpad-option"><input id="craft-enabled" type="checkbox" disabled> Abilita le app web ArtCraft</label>
+<label class="touchpad-option"><input id="craft-enabled" type="checkbox" role="switch" disabled> Abilita le app web ArtCraft</label>
 <div id="craft-options" hidden>
-<label class="touchpad-option"><input id="craft-auto" type="checkbox"> Aggiorna automaticamente le app installate</label>
+<label class="touchpad-option"><input id="craft-auto" type="checkbox" role="switch"> Aggiorna automaticamente le app installate</label>
 <p class="note">Le app selezionate si aprono dalla pagina iniziale di Chrome. Il catalogo viene controllato ogni giorno.</p>
 <div class="actions"><button type="button" id="craft-refresh">Verifica aggiornamenti</button><button type="button" id="craft-install" disabled>Installa o aggiorna la selezione</button></div>
 <div id="craft-transfer" hidden>
@@ -135,7 +177,7 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 
 <section class="plate wide" data-panel="sistema" data-system="accesso"><h2>Accesso web</h2>
 <form id="access-form"><fieldset disabled>
-<label class="touchpad-option"><input id="access-enabled" type="checkbox"> Richiedi una password per il pannello e il telecomando</label>
+<label class="touchpad-option"><input id="access-enabled" type="checkbox" role="switch"> Richiedi una password per il pannello e il telecomando</label>
 <div id="access-fields" hidden><label for="access-password">Nuova password</label><input id="access-password" type="password" minlength="8" maxlength="256" autocomplete="new-password">
 <label for="access-repeat">Ripeti la password per applicarla</label><input id="access-repeat" type="password" maxlength="256" autocomplete="new-password" enterkeyhint="done"></div>
 <p class="note">Usa almeno 8 caratteri. Il pannello usa HTTP sulla rete locale.</p>
@@ -143,12 +185,12 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 </fieldset><p role="status" id="access-status"></p></form></section>
 <section class="plate wide" data-panel="sistema" data-system="notizie"><h2>Notizie RSS</h2>
 <form id="news-form"><fieldset disabled><label for="news-urls">Indirizzi dei feed, uno per riga</label><textarea rows="4" id="news-urls" spellcheck="false" autocapitalize="off"></textarea>
-<label class="touchpad-option"><input id="news-home" type="checkbox" aria-controls="news-home-settings"> Console dopo 10 secondi di inattività</label>
+<label class="touchpad-option"><input id="news-home" type="checkbox" role="switch" aria-controls="news-home-settings"> Console dopo 10 secondi di inattività</label>
 <div id="news-home-settings" class="news-speed-settings" hidden>
 <label for="news-home-speed">Velocità di scorrimento <output id="news-home-value" for="news-home-speed"></output></label>
 <input id="news-home-speed" type="range" min="15" max="120" step="1" value="42">
 </div>
-<label class="touchpad-option"><input id="news-saver" type="checkbox" aria-controls="news-saver-settings"> Fascia delle notizie su Deriva</label>
+<label class="touchpad-option"><input id="news-saver" type="checkbox" role="switch" aria-controls="news-saver-settings"> Fascia delle notizie su Deriva</label>
 <div id="news-saver-settings" class="news-speed-settings" hidden>
 <label for="news-saver-speed">Velocità di scorrimento <output id="news-saver-value" for="news-saver-speed"></output></label>
 <input id="news-saver-speed" type="range" min="15" max="120" step="1" value="42">
@@ -157,7 +199,7 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <section class="plate wide" data-panel="sistema"><h2>Lingua</h2><label for="pepis-language">Lingua del sistema</label> <select id="pepis-language"><option value="it">Italiano</option><option value="en">English</option></select></section>
 <section class="plate wide" data-panel="sistema"><h2>Aggiornamenti PepisOs</h2>
 <p id="ota-info" role="status">Lettura aggiornamenti…</p>
-<label><input type="checkbox" id="ota-auto"> Installa automaticamente a console libera</label>
+<label class="switch-label"><input type="checkbox" role="switch" id="ota-auto"> Installa automaticamente a console libera</label>
 <div class="actions"><button type="button" id="ota-check">Controlla adesso</button>
 <button type="button" id="ota-install" hidden>Aggiorna ora</button>
 <button type="button" id="ota-defer" hidden>Rimanda di 24 ore</button></div></section>
@@ -167,9 +209,9 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <p id="chrome-reset-status" role="status"></p></section>
 <section class="plate wide" data-panel="sistema"><h2>Salvaschermo Deriva</h2>
 <form id="drift-form"><fieldset style="border:0;padding:0;margin:0" disabled>
-<label class="touchpad-option"><input id="drift-enabled" type="checkbox"> Attiva Deriva sulla console inattiva</label>
+<label class="touchpad-option"><input id="drift-enabled" type="checkbox" role="switch"> Attiva Deriva sulla console inattiva</label>
 <p class="note">Dalla home, tieni il puntatore in uno dei due angoli inferiori per un secondo per avviare Deriva.</p>
-<label class="touchpad-option"><input id="drift-clock" type="checkbox" aria-controls="drift-clock-options"> Mostra orologio</label>
+<label class="touchpad-option"><input id="drift-clock" type="checkbox" role="switch" aria-controls="drift-clock-options"> Mostra orologio</label>
 <div id="drift-clock-options" hidden><label for="drift-clock-level">Ingrandimento orologio</label>
 <select id="drift-clock-level"><option value="1">1×</option><option value="2">1.5×</option><option value="3">2×</option><option value="4">2.5×</option><option value="5">3×</option></select></div>
 <label for="drift-quality">Qualità di Deriva</label>
@@ -180,9 +222,9 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
 </fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
-<section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
+<section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox" role="switch"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox" role="switch"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
 <div id="settings-tabs" class="tabs" role="tablist" aria-label="Impostazioni PepisOs"></div>
-<section class="plate wide" data-panel="audio"><h2>Audio e Bluetooth</h2><p class="lead" id="output-label">Uscita audio in aggiornamento…</p><p class="note">Uscita automatica: cuffie Bluetooth collegate → TV/monitor HDMI → altoparlanti PepisOs. Tutti i giochi e IPTV seguono questa uscita.</p><label for="av-volume">Volume dell’uscita attuale</label><input type="range" id="av-volume" min="0" max="100" step="5"><button id="av-mute">Audio / muto</button><p id="display-label" class="note"></p><p class="note">Collegando HDMI, video e audio passano al display esterno. Scollegandolo torna lo schermo interno. Le cuffie collegate mantengono la precedenza per l’audio.</p><hr><h3>Cuffie e dispositivi Bluetooth</h3><p class="note">Metti le cuffie in modalità abbinamento, cerca i dispositivi e premi Abbina. Le associazioni riuscite vengono ricordate.</p><button id="bt-scan">Cerca dispositivi</button><button id="bt-cancel" hidden>Annulla operazione</button><p id="bt-message" role="status"></p><div id="bt-prompt" hidden></div><div id="bt-devices"></div></section>
+<section class="plate wide" data-panel="audio"><h2>Audio e Bluetooth</h2><p class="lead" id="output-label">Uscita audio in aggiornamento…</p><p class="note">Uscita automatica: cuffie Bluetooth collegate → TV/monitor HDMI → altoparlanti PepisOs. Tutti i giochi e IPTV seguono questa uscita.</p><label for="av-volume">Volume dell’uscita attuale</label><input type="range" id="av-volume" min="0" max="100" step="5"><label class="switch-label"><input type="checkbox" role="switch" data-system-mute disabled>Muto</label><p id="display-label" class="note"></p><p class="note">Collegando HDMI, video e audio passano al display esterno. Scollegandolo torna lo schermo interno. Le cuffie collegate mantengono la precedenza per l’audio.</p><hr><h3>Cuffie e dispositivi Bluetooth</h3><p class="note">Metti le cuffie in modalità abbinamento, cerca i dispositivi e premi Abbina. Le associazioni riuscite vengono ricordate.</p><button id="bt-scan">Cerca dispositivi</button><button id="bt-cancel" hidden>Annulla operazione</button><p id="bt-message" role="status"></p><div id="bt-prompt" hidden></div><div id="bt-devices"></div></section>
 <section class="plate wide" data-panel="rom"><h2>La biblioteca dei giochi</h2><p class="note">1 = Start · 2 = monetina/Select · frecce = movimento · A/S/D/Z/X/C = azioni · Esc = esci dal gioco. Riapri Retrogaming per vedere le modifiche del catalogo. I file utilizzati da un gioco aperto non possono essere rimossi.</p><div class="romtools"><label for="rom-system">Console</label><select id="rom-system"></select><input id="rom-search" type="search" placeholder="Cerca nome o titolo…" aria-label="Cerca ROM"><button id="rom-search-button">Cerca</button></div><div class="romtools"><button id="rom-up">↑ Cartella superiore</button><strong id="rom-path">/</strong><button id="rom-mkdir">Nuova cartella</button><button id="rom-refresh">Aggiorna catalogo arcade</button></div><p id="rom-space" class="note"></p><hr><label for="rom-files">Carica giochi nella cartella selezionata (massimo 8 GiB per file)</label><input id="rom-files" type="file" multiple><div class="actions"><button class="primary" id="rom-upload">Carica file</button><button id="rom-cancel" hidden>Annulla caricamento</button></div><progress id="rom-progress" value="0" max="100" hidden></progress><p id="rom-upload-status" role="status"></p><p class="note">I file esistenti non vengono sovrascritti. Carica insieme CUE/BIN e tutti i file dei giochi multidisco; rinominare un file referenziato da CUE/M3U richiede aggiornare anche i riferimenti. Negli arcade, BIOS e archivi parent possono servire ad altri giochi. Mostra/Nascondi modifica solo la visibilità nel menu.</p><div id="rom-list"></div><div class="actions"><button id="rom-prev">← Precedenti</button><span id="rom-count"></span><button id="rom-next">Successivi →</button></div><p id="rom-index" class="note"></p></section>
 <style>
 .iptv-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--brass);padding-bottom:8px}.iptv-tabs button{min-height:44px;background:var(--dark,#172024);color:var(--gold);border:1px solid var(--brass);padding:8px 13px}.iptv-tabs button[aria-selected="true"]{background:var(--gold);color:#171717;font-weight:bold;box-shadow:inset 0 -3px #8b5a31}.iptv-tabs button:focus-visible{outline:2px solid currentColor;outline-offset:2px}#iptv-message:empty{display:none}
@@ -190,7 +232,7 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 [data-panel="iptv"] input[type=text],[data-panel="iptv"] input[type=search]{width:100%;margin:10px 0}
 [data-panel="iptv"] input[type=file]{max-width:100%}
 [data-panel="iptv"] label.bouquet{display:flex;gap:14px;align-items:center;padding:15px 4px;border-bottom:1px solid #43504e;overflow-wrap:anywhere}
-[data-panel="iptv"] input[type=checkbox]{width:25px;height:25px;flex-shrink:0;accent-color:var(--brass)}
+
 [data-panel="iptv"] .muted{color:var(--dim)}#iptv-message{white-space:pre-wrap;overflow-wrap:anywhere}#iptv-progress{color:var(--green)}
 [data-panel="iptv"] small{display:block;margin-top:12px}[data-panel="iptv"] .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 </style>
@@ -225,7 +267,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <div class="log-actions">
 <label class="log-size">Eventi per pagina<select id="log-size"><option>10</option><option>25</option><option>50</option><option>100</option></select></label>
 <div class="log-updates"><button id="log-refresh" type="button">Aggiorna</button>
-<label class="log-live"><input id="log-live" type="checkbox" checked><span>In diretta</span></label></div></div>
+<label class="log-live"><input id="log-live" type="checkbox" role="switch" checked><span>In diretta</span></label></div></div>
 </div>
 <p id="log-status" role="status"></p><nav id="log-top" class="log-pages" aria-label="Pagine del registro" hidden></nav><ol id="log-rows"></ol>
 <nav id="log-bottom" class="log-pages" aria-label="Pagine del registro" hidden></nav>
@@ -240,7 +282,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 #event-log .log-updates{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;max-width:100%}
 #event-log #log-refresh{width:auto;padding-inline:14px}
 #event-log .log-updates .log-live{display:inline-flex;align-items:center;gap:6px;min-height:44px}
-#event-log .log-live input{width:18px;height:18px;margin:0;accent-color:var(--brass)}
+
 .log-pages{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin:12px 0}
 .log-pages button{padding:5px 9px;min-height:40px;min-width:36px}
 .log-pages [aria-current=page]{background:var(--gold)!important;color:var(--bg)}
@@ -335,7 +377,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <section class="plate wide" data-panel="voce"><h2>Comandi vocali</h2>
 <p>Inizia ogni comando con «Pepis», anche per i canali. Esempi: «Pepis Chrome», «Pepis giochiamo», «Pepis esci», «Pepis canale avanti».</p>
 <p>Le parole separate da / sono alternative. Puoi usare una delle due dopo «Pepis».</p>
-<label class="touchpad-option"><input id="voice-master" type="checkbox"> Riconoscimento vocale</label>
+<label class="touchpad-option"><input id="voice-master" type="checkbox" role="switch"> Riconoscimento vocale</label>
 <p id="voice-state" aria-live="polite"></p><div id="voice-commands" class="voice-grid"></div><p id="voice-message" role="status"></p></section>
 <style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-grid small{display:block;color:var(--dim);font-size:.85em;line-height:1.35;margin-top:.25em}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
 <script>
@@ -380,7 +422,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   if(!el('commands').children.length){
    for(const [key,title] of Object.entries(s.labels)){
     const label=document.createElement('label'),check=document.createElement('input');
-    label.className='touchpad-option';check.type='checkbox';check.dataset.command=key;
+    label.className='touchpad-option';check.type='checkbox';check.setAttribute('role','switch');check.dataset.command=key;
     check.onchange=()=>save({action:'set',key,value:check.checked});
     const copy=text('span',title);
     if(s.descriptions?.[key])copy.append(text('small',s.descriptions[key]));
@@ -453,27 +495,29 @@ function showSources(s){
    if(kind==='active'){const line=document.createElement('p');line.textContent=s.configured?'Playlist attiva caricata da file · nessun URL salvato.':'Nessun URL attivo.';host.append(line)}
    continue;
   }
-  const label=document.createElement('label'),field=document.createElement('input'),buttons=document.createElement('div'),show=document.createElement('button'),copy=document.createElement('button'),note=document.createElement('small');
+  const label=document.createElement('label'),field=document.createElement('input'),buttons=document.createElement('div'),show=document.createElement('input'),showLabel=document.createElement('label'),copy=document.createElement('button'),note=document.createElement('small');
   label.textContent=title;field.type='text';field.readOnly=true;field.autocomplete='off';field.value=preview;field.id='iptv-source-'+kind;label.htmlFor=field.id;
-  buttons.className='row';show.type=copy.type='button';show.textContent='Mostra URL';copy.textContent='Copia URL';note.role='status';
-  let revealed=false;
-  async function reveal(){
+  buttons.className='row';show.type='checkbox';show.setAttribute('role','switch');showLabel.className='switch-label';showLabel.append(show,'Mostra URL');copy.type='button';copy.textContent='Copia URL';note.role='status';
+  show.onchange=async()=>{
+   if(!show.checked){field.value=preview;return}
+   show.disabled=true;
+   try{
    const data=await api('source',{kind});
-   if(!field.isConnected)return null;
-   field.value=data.url;revealed=true;show.textContent='Nascondi URL';return data.url;
-  }
-  show.onclick=async()=>{try{if(revealed){field.value=preview;revealed=false;show.textContent='Mostra URL'}else await reveal()}catch(e){note.textContent=e.message}};
+   if(field.isConnected && show.checked)field.value=data.url;
+   }catch(e){show.checked=false;field.value=preview;note.textContent=e.message}
+   finally{show.disabled=false}
+  };
   copy.onclick=async()=>{try{
    const url=(await api('source',{kind})).url;if(!field.isConnected)return;
    try{await navigator.clipboard.writeText(url)}
-   catch{field.value=url;field.focus();field.select();if(!document.execCommand('copy')){revealed=true;show.textContent='Nascondi URL';note.textContent='URL selezionato. Usa Copia sul dispositivo.';return}if(!revealed)field.value=preview}
+   catch{field.value=url;field.focus();field.select();if(!document.execCommand('copy')){show.checked=true;note.textContent='URL selezionato. Usa Copia sul dispositivo.';return}if(!show.checked)field.value=preview}
    note.textContent='URL copiato.';
   }catch(e){note.textContent=e.message}};
-  buttons.append(show,copy);host.append(label,field,buttons,note);
+  buttons.append(showLabel,copy);host.append(label,field,buttons,note);
  }
 }
 window.addEventListener('pepisos:tab',()=>{if(root.hidden||document.getElementById('iptv-pane-playlist').hidden)hideSources()});
-let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElementById('iptv-'+id);async function api(path,data){const r=await fetch('/api/iptv/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}function error(e){$('message').textContent=e.message}async function groups(){try{const r=await fetch('/api/iptv/bouquets?q='+encodeURIComponent($('search').value)+'&offset='+offset);const j=await r.json();$('groups').replaceChildren();for(const g of j.bouquets){const label=document.createElement('label');label.className='bouquet';const input=document.createElement('input');input.type='checkbox';input.checked=!!g.enabled;input.onchange=async()=>{input.disabled=true;try{await api('bouquet',{id:g.id,enabled:input.checked})}catch(e){input.checked=!input.checked;error(e)}finally{input.disabled=false}};const text=document.createElement('span');text.textContent=g.name+' · '+g.count.toLocaleString('it')+' canali';label.append(input,text);$('groups').append(label)}if(!j.bouquets.length)$('groups').textContent='Nessun bouquet. Importa una lista o modifica la ricerca.';$('prev').disabled=offset===0;$('next').disabled=!j.more;$('page').textContent='Pagina '+(offset/100+1)}catch(e){error(e)}}async function status(){try{const j=await(await fetch('/api/iptv/status')).json();showSources(j);root.querySelectorAll('.iptv-import').forEach(b=>b.disabled=j.busy||uploading);$('refresh').disabled=j.busy||uploading||!j.url_saved;$('progress').textContent=(j.busy?'⏳ ':'')+(j.message||'')+(j.busy&&Math.max(j.started_at||0,j.last_activity||0)>0?' · '+Math.max(0,Math.floor(Date.now()/1000-Math.max(j.started_at||0,j.last_activity||0)))+' s dall’ultimo avanzamento':'')+(j.bytes?' · '+(j.bytes/1048576).toFixed(1)+' MiB':'')+(j.channels?' · '+Number(j.channels).toLocaleString('it')+' canali':'')+(j.updated?' · '+new Date(j.updated*1000).toLocaleString('it'):'');if(j.error)$('message').textContent=j.error;else $('message').textContent='';if(lastUpdated!==String(j.updated)){lastUpdated=String(j.updated);groups()}}catch(e){error(e)}}$('urlform').onsubmit=async e=>{e.preventDefault();$('message').textContent='';try{await api('import',{url:$('url').value.replace(/[\r\n\t ]+/g,'')});$('url').value='';status()}catch(e){error(e)}};$('refresh').onclick=async()=>{try{await api('import',{});status()}catch(e){error(e)}};$('fileform').onsubmit=e=>{e.preventDefault();const f=$('file').files[0];if(!f)return;if(f.size>4294967296){error(Error('Il limite è 4 GiB'));return}uploading=true;$('message').textContent='';const xhr=new XMLHttpRequest();xhr.open('POST','/api/iptv/upload');xhr.setRequestHeader('Content-Type','application/octet-stream');$('transfer').hidden=false;xhr.upload.onprogress=e=>{if(e.lengthComputable)$('transfer').value=e.loaded/e.total*100};xhr.onload=()=>{uploading=false;$('transfer').hidden=true;try{const j=JSON.parse(xhr.responseText);if(xhr.status!==202)throw Error(j.error);$('file').value='';status()}catch(e){error(e)}};xhr.onerror=()=>{uploading=false;error(Error('Connessione interrotta durante il caricamento'));$('transfer').hidden=true};xhr.send(f);status()};$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{offset=0;groups()},250)};$('prev').onclick=()=>{offset=Math.max(0,offset-100);groups()};$('next').onclick=()=>{offset+=100;groups()};window.addEventListener('pepisos:tab',e=>{if(e.detail==='iptv')status()});if(!root.hidden)status();setInterval(()=>{if(!root.hidden||uploading)status()},1500);
+let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElementById('iptv-'+id);async function api(path,data){const r=await fetch('/api/iptv/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}function error(e){$('message').textContent=e.message}async function groups(){try{const r=await fetch('/api/iptv/bouquets?q='+encodeURIComponent($('search').value)+'&offset='+offset);const j=await r.json();$('groups').replaceChildren();for(const g of j.bouquets){const label=document.createElement('label');label.className='bouquet';const input=document.createElement('input');input.type='checkbox';input.setAttribute('role','switch');input.checked=!!g.enabled;input.onchange=async()=>{input.disabled=true;try{await api('bouquet',{id:g.id,enabled:input.checked})}catch(e){input.checked=!input.checked;error(e)}finally{input.disabled=false}};const text=document.createElement('span');text.textContent=g.name+' · '+g.count.toLocaleString('it')+' canali';label.append(input,text);$('groups').append(label)}if(!j.bouquets.length)$('groups').textContent='Nessun bouquet. Importa una lista o modifica la ricerca.';$('prev').disabled=offset===0;$('next').disabled=!j.more;$('page').textContent='Pagina '+(offset/100+1)}catch(e){error(e)}}async function status(){try{const j=await(await fetch('/api/iptv/status')).json();showSources(j);root.querySelectorAll('.iptv-import').forEach(b=>b.disabled=j.busy||uploading);$('refresh').disabled=j.busy||uploading||!j.url_saved;$('progress').textContent=(j.busy?'⏳ ':'')+(j.message||'')+(j.busy&&Math.max(j.started_at||0,j.last_activity||0)>0?' · '+Math.max(0,Math.floor(Date.now()/1000-Math.max(j.started_at||0,j.last_activity||0)))+' s dall’ultimo avanzamento':'')+(j.bytes?' · '+(j.bytes/1048576).toFixed(1)+' MiB':'')+(j.channels?' · '+Number(j.channels).toLocaleString('it')+' canali':'')+(j.updated?' · '+new Date(j.updated*1000).toLocaleString('it'):'');if(j.error)$('message').textContent=j.error;else $('message').textContent='';if(lastUpdated!==String(j.updated)){lastUpdated=String(j.updated);groups()}}catch(e){error(e)}}$('urlform').onsubmit=async e=>{e.preventDefault();$('message').textContent='';try{await api('import',{url:$('url').value.replace(/[\r\n\t ]+/g,'')});$('url').value='';status()}catch(e){error(e)}};$('refresh').onclick=async()=>{try{await api('import',{});status()}catch(e){error(e)}};$('fileform').onsubmit=e=>{e.preventDefault();const f=$('file').files[0];if(!f)return;if(f.size>4294967296){error(Error('Il limite è 4 GiB'));return}uploading=true;$('message').textContent='';const xhr=new XMLHttpRequest();xhr.open('POST','/api/iptv/upload');xhr.setRequestHeader('Content-Type','application/octet-stream');$('transfer').hidden=false;xhr.upload.onprogress=e=>{if(e.lengthComputable)$('transfer').value=e.loaded/e.total*100};xhr.onload=()=>{uploading=false;$('transfer').hidden=true;try{const j=JSON.parse(xhr.responseText);if(xhr.status!==202)throw Error(j.error);$('file').value='';status()}catch(e){error(e)}};xhr.onerror=()=>{uploading=false;error(Error('Connessione interrotta durante il caricamento'));$('transfer').hidden=true};xhr.send(f);status()};$('search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{offset=0;groups()},250)};$('prev').onclick=()=>{offset=Math.max(0,offset-100);groups()};$('next').onclick=()=>{offset+=100;groups()};window.addEventListener('pepisos:tab',e=>{if(e.detail==='iptv')status()});if(!root.hidden)status();setInterval(()=>{if(!root.hidden||uploading)status()},1500);
 
 });
 </script>
@@ -482,7 +526,7 @@ let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElemen
 <section class="plate wide" data-panel="cast"><h2>⚙ Il telegrafo senza fili</h2><p class="lead">Audio, video e duplicazione dello schermo</p><p id="cast-status" role="status">Ricezione non attiva</p><div class="actions"><button id="cast-airplay">Apri AirPlay</button><button id="cast-dlna">Apri Android / DLNA</button><button id="cast-android">Prepara duplicazione Android</button><button id="cast-exit">Esci alla console</button></div><p class="note">Apri la ricezione dalla console o da qui. Se è aperto un gioco, IPTV o Chrome, torna prima alla console: la richiesta resta in attesa. Si riceve da un protocollo alla volta. Nome visibile: <strong>PepisOs · Telegrafo</strong>. Telefono e PepisOs devono essere sulla stessa rete locale; Internet non serve per i contenuti locali. Audio: cuffie Bluetooth → HDMI → altoparlanti.</p><h3>iPhone, iPad e Mac · AirPlay</h3><p>Apri AirPlay, poi sul dispositivo Apple scegli <strong>Centro di Controllo → Duplica schermo → PepisOs · Telegrafo</strong>. Per la sola musica scegli PepisOs tra le uscite AirPlay. Per inviare un video direttamente dall’app YouTube su iPhone o iPad, tocca <strong>Trasmetti → AirPlay e Bluetooth → PepisOs · Telegrafo</strong>. Per mostrare le altre app usa Duplica schermo (icona con due rettangoli sovrapposti). I contenuti protetti DRM possono mostrare uno schermo nero.</p><h3>Android · Invia musica e video</h3><p>Apri Android / DLNA. In un’app compatibile DLNA/UPnP, come BubbleUPnP, scegli PepisOs · Telegrafo come dispositivo di riproduzione e invia il contenuto. DLNA invia contenuti multimediali, non duplica l’intero schermo. Il ricevitore non è un Chromecast e non compare necessariamente nel pulsante Cast delle app Google.</p><h3>Android · Duplica lo schermo con audio</h3><p>Android 11 o successivo: abilita <strong>Opzioni sviluppatore → Debug wireless</strong>. Apri <strong>Abbina dispositivo con codice</strong>; inserisci qui IP, porta di abbinamento e codice a 6 cifre. Il codice è usato solo per l’abbinamento e non viene salvato. La chiave del dispositivo viene conservata sul PepisOs. Dopo l’abbinamento usa la <strong>porta di connessione</strong> mostrata nella schermata principale del Debug wireless: è diversa dalla porta di abbinamento e può cambiare.</p><div class="romtools"><input id="cast-pair-address" placeholder="IP:porta di abbinamento" aria-label="IP e porta di abbinamento Android" autocomplete="off"><input id="cast-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre" aria-label="Codice di abbinamento Android" autocomplete="off"><button id="cast-pair">Abbina Android</button></div><div class="romtools"><input id="cast-address" placeholder="IP:porta di connessione" aria-label="IP e porta di connessione Android" autocomplete="off"><button id="cast-connect">Duplica Android</button></div><p class="note">Prima premi Prepara duplicazione Android. L’audio richiede Android 11+; su Android 11 lascia il telefono sbloccato all’avvio. App protette possono impedire la cattura. Non viene richiesto accesso al microfono del telefono. La ricezione termina con Esc, Ctrl+Alt+Q o Esci alla console; il telefono resta abbinato finché non revochi PepisOs nelle impostazioni Debug wireless.</p></section>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
-const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['artcraft','ArtCraft'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
+const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['desktop','Desktop remoto'],['artcraft','ArtCraft'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
 const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','Collega la macchina':'rete','Rotte memorizzate':'rete','Strumentazione':'stato','Nuova rotta':'rete','Alimentazione':'sistema'};
 for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
 const host=by('settings-tabs');document.querySelector('main header').after(host);
@@ -545,12 +589,98 @@ iptvSections.forEach((key,i)=>{
 });
 window.addEventListener('hashchange',()=>selectTab(location.hash.slice(1)||'stato'));
 function rowButton(text,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;return b}
+const rdForm=by('rd-form'), rdFields=rdForm.elements, rdStatus=by('rd-status');
+let rdEdit=null,rdBusy=false,rdRequest=0;
+function rdShare(){
+ const supported=rdFields.protocol.value==='RDP';
+ rdFields.share.disabled=!supported;
+ if(!supported)rdFields.share.checked=false;
+}
+function rdProxy(){
+ const on=rdFields.proxyEnabled.checked;
+ by('rd-proxy-fields').hidden=!on;
+ for(const field of by('rd-proxy-fields').querySelectorAll('input'))field.disabled=!on;
+ rdFields.proxyHost.required=rdFields.proxyPort.required=on;
+ const p=rdEdit?.row.proxy;
+ const same=p?.has_password && p.host===rdFields.proxyHost.value.trim() && p.port===Number(rdFields.proxyPort.value) && p.user===rdFields.proxyUser.value;
+ by('rd-forget').hidden=!same;
+ rdFields.proxyPassword.placeholder=same&&!rdFields.proxyForget.checked?'••••••••':'';
+}
+function rdEditor(item){
+ rdForm.reset();rdEdit=item;
+ if(item){
+  for(const key of ['host','protocol','name','scale','quality'])rdFields.namedItem(key).value=item.row[key];
+  rdFields.share.checked=item.row.share;
+  const p=item.row.proxy;
+  if(p){
+   rdFields.proxyEnabled.checked=p.enabled;rdFields.proxyHost.value=p.host;
+   rdFields.proxyPort.value=p.port;rdFields.proxyUser.value=p.user;
+  }
+ }
+ rdProxy();rdShare();by('rd-heading').textContent=item?'Modifica connessione':'Nuova connessione';
+ by('rd-cancel').hidden=!item;rdStatus.textContent='';
+ if(item)rdFields.host.focus();
+}
+function rdPaint(entries){
+ const list=by('rd-list');list.replaceChildren();
+ if(!entries.length){list.textContent='Nessuna connessione salvata';return}
+ for(const item of entries){
+  const card=document.createElement('article'),title=document.createElement('strong'),detail=document.createElement('span');
+  title.translate=false;detail.translate=false;title.textContent=item.row.name||item.row.host;
+  detail.textContent=[item.row.protocol,item.row.name?item.row.host:''].filter(Boolean).join(' · ');
+  title.title=title.textContent;detail.title=detail.textContent;
+  const preview=document.createElement('div');preview.className='rd-preview';preview.setAttribute('aria-hidden','true');
+  card.append(preview);
+  if(item.preview){
+   const image=document.createElement('img');image.alt='';image.loading='lazy';image.src='/api/remote/preview/'+encodeURIComponent(item.id);preview.append(image);
+  }
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(rowButton('Modifica',()=>rdEditor(item)),rowButton('Elimina',async()=>{
+   if(!await panelChoice('Elimina connessione','Rimuovere questa connessione salvata?','Elimina',{subject:title.textContent}))return;
+   await rdChange({action:'delete',id:item.id,expected:item.row});
+  }));
+  card.append(title,detail,actions);list.append(card);
+ }
+}
+async function rdLoad(){
+ const seq=++rdRequest;
+ try{const data=await read('/api/remote/connections');if(seq===rdRequest)rdPaint(data.entries)}
+ catch(e){if(seq===rdRequest)rdStatus.textContent=e.message}
+}
+async function rdChange(payload){
+ if(rdBusy)return;
+ rdBusy=true;rdRequest++;rdForm.querySelector('[type=submit]').disabled=true;
+ try{
+  const data=await command('remote/connections',payload);
+  if(payload.action!=='delete'||rdEdit?.id===payload.id)rdEditor(null);
+  rdPaint(data.entries);rdStatus.textContent=payload.action==='delete'?'Connessione eliminata':'Connessione salvata';
+ }catch(e){await rdLoad();rdStatus.textContent=e.message}
+ finally{rdBusy=false;rdForm.querySelector('[type=submit]').disabled=false}
+}
+for(const field of ['proxyEnabled','proxyHost','proxyPort','proxyUser','proxyForget'])rdFields[field].oninput=rdProxy;
+rdFields.protocol.onchange=rdShare;by('rd-cancel').onclick=()=>rdEditor(null);
+rdForm.onsubmit=e=>{
+ e.preventDefault();
+ const row=Object.fromEntries(['host','protocol','name','scale','quality'].map(k=>[k,rdFields.namedItem(k).value]));
+ row.share=rdFields.share.checked;
+ row.proxy={enabled:rdFields.proxyEnabled.checked,host:rdFields.proxyHost.value,port:Number(rdFields.proxyPort.value||3128),user:rdFields.proxyUser.value};
+ if(rdFields.proxyPassword.value||rdFields.proxyForget.checked)row.proxy.password=rdFields.proxyPassword.value;
+ rdChange(rdEdit?{action:'update',id:rdEdit.id,row,expected:rdEdit.row}:{action:'create',row});
+};
+window.addEventListener('pepisos:tab',e=>{if(e.detail==='desktop')rdLoad()});
 async function read(path){const r=await fetch(path,{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}
 async function command(path,data){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');if(j.message)notice(j.message);return j}
 function caught(fn){return async()=>{try{await fn()}catch(e){notice(e.message)}}}
-by('av-volume').onchange=caught(()=>command('controls',{action:'volume',value:Number(by('av-volume').value)}));by('av-mute').onclick=caught(()=>command('controls',{action:'mute'}));by('bt-scan').onclick=caught(()=>command('bluetooth',{action:'scan'}));by('bt-cancel').onclick=caught(()=>command('bluetooth',{action:'cancel'}));
+by('av-volume').onchange=caught(()=>command('controls',{action:'volume',value:Number(by('av-volume').value)}));by('bt-scan').onclick=caught(()=>command('bluetooth',{action:'scan'}));by('bt-cancel').onclick=caught(()=>command('bluetooth',{action:'cancel'}));
 async function bluetooth(action,address){await command('bluetooth',{action,address});lastDevices='';await pollAV()}
-async function pollAV(){try{const s=await read('/api/av');by('output-label').textContent='Audio: '+(s.audio?.label||'In aggiornamento');by('display-label').textContent='Video: '+(s.display?.label||'In aggiornamento')+(s.display?.connector?' · '+s.display.connector:'');by('bt-message').textContent=s.message||'';by('bt-scan').disabled=!s.available||s.busy||s.scanning;by('bt-scan').textContent=s.scanning?'Ricerca in corso…':'Cerca dispositivi';by('bt-cancel').hidden=!s.busy;const state=JSON.stringify([s.devices,s.busy]);if(state!==lastDevices){lastDevices=state;by('bt-devices').replaceChildren();for(const d of s.devices||[]){const r=document.createElement('div');r.className='row';const text=document.createElement('div');text.className='name';text.textContent=d.name;const small=document.createElement('small');small.textContent=(d.connected?'Collegato':d.paired?'Abbinato':'Da abbinare')+(d.battery!=null?' · batteria '+d.battery+'%':'');text.append(small);const actions=document.createElement('div');actions.className='actions';actions.append(rowButton(d.connected?'Scollega':d.paired?'Connetti':'Abbina',caught(()=>bluetooth(d.connected?'disconnect':d.paired?'connect':'pair',d.address))));if(d.paired)actions.append(rowButton('Dimentica',caught(async()=>{if(await panelChoice('Dimentica dispositivo','Per ricollegarlo dovrai abbinarlo di nuovo.','Dimentica',{subject:d.name}))await bluetooth('forget',d.address)})));for(const b of actions.children)b.disabled=!!s.busy;r.append(text,actions);by('bt-devices').append(r)}if(!(s.devices||[]).length)by('bt-devices').textContent='Nessun dispositivo rilevato. Avvia la ricerca.'}const promptState=JSON.stringify(s.prompt);if(promptState!==lastPrompt){lastPrompt=promptState;const box=by('bt-prompt');box.replaceChildren();box.hidden=!s.prompt;if(s.prompt){const label=document.createElement('p');label.textContent=s.prompt.kind==='confirm'?'Conferma che il codice sul dispositivo sia '+s.prompt.code:s.prompt.kind==='display'?'Inserisci sul dispositivo questo codice: '+s.prompt.code:'Inserisci il codice richiesto dal dispositivo';box.append(label);if(s.prompt.kind==='confirm')box.append(rowButton('Conferma',caught(()=>command('bluetooth',{action:'confirm',accept:true}))),rowButton('Rifiuta',caught(()=>command('bluetooth',{action:'confirm',accept:false}))));else if(s.prompt.kind!=='display'){const input=document.createElement('input');input.autocomplete='off';input.maxLength=s.prompt.kind==='passkey'?6:16;input.setAttribute('aria-label','Codice Bluetooth');box.append(input,rowButton('Invia codice',caught(async()=>{await command('bluetooth',{action:'pin',pin:input.value});input.value=''})))}}}if(document.activeElement!==by('av-volume')&&snapshot.volume!=null)by('av-volume').value=snapshot.volume}catch(e){by('bt-message').textContent='Servizio audio/Bluetooth in avvio o non raggiungibile.'}}
+async function pollAV(){try{const s=await read('/api/av');by('output-label').textContent='Audio: '+(s.audio?.label||'In aggiornamento');by('display-label').textContent='Video: '+(s.display?.label||'In aggiornamento')+(s.display?.connector?' · '+s.display.connector:'');by('bt-message').textContent=s.message||'';by('bt-scan').disabled=!s.available||s.busy||s.scanning;by('bt-scan').textContent=s.scanning?'Ricerca in corso…':'Cerca dispositivi';by('bt-cancel').hidden=!s.busy;const state=JSON.stringify([s.devices,s.busy]);if(state!==lastDevices){lastDevices=state;by('bt-devices').replaceChildren();for(const d of s.devices||[]){const r=document.createElement('div');r.className='row';const text=document.createElement('div');text.className='name';text.textContent=d.name;const small=document.createElement('small');small.textContent=(d.connected?'Collegato':d.paired?'Abbinato':'Da abbinare')+(d.battery!=null?' · batteria '+d.battery+'%':'');text.append(small);const actions=document.createElement('div');actions.className='actions';if(d.paired||d.connected){
+ const link=document.createElement('label'),connected=document.createElement('input');
+ link.className='switch-label';connected.type='checkbox';connected.setAttribute('role','switch');
+ connected.setAttribute('aria-label',d.name+' · Bluetooth');connected.checked=!!d.connected;connected.disabled=!!s.busy;
+ connected.onchange=async()=>{connected.disabled=true;try{await bluetooth(connected.checked?'connect':'disconnect',d.address)}
+ catch(e){connected.checked=!!d.connected;connected.disabled=false;notice(e.message)}};
+ link.append(connected,'Collegato');actions.append(link);
+}else actions.append(rowButton('Abbina',caught(()=>bluetooth('pair',d.address))));if(d.paired)actions.append(rowButton('Dimentica',caught(async()=>{if(await panelChoice('Dimentica dispositivo','Per ricollegarlo dovrai abbinarlo di nuovo.','Dimentica',{subject:d.name}))await bluetooth('forget',d.address)})));for(const b of actions.children)b.disabled=!!s.busy;r.append(text,actions);by('bt-devices').append(r)}if(!(s.devices||[]).length)by('bt-devices').textContent='Nessun dispositivo rilevato. Avvia la ricerca.'}const promptState=JSON.stringify(s.prompt);if(promptState!==lastPrompt){lastPrompt=promptState;const box=by('bt-prompt');box.replaceChildren();box.hidden=!s.prompt;if(s.prompt){const label=document.createElement('p');label.textContent=s.prompt.kind==='confirm'?'Conferma che il codice sul dispositivo sia '+s.prompt.code:s.prompt.kind==='display'?'Inserisci sul dispositivo questo codice: '+s.prompt.code:'Inserisci il codice richiesto dal dispositivo';box.append(label);if(s.prompt.kind==='confirm')box.append(rowButton('Conferma',caught(()=>command('bluetooth',{action:'confirm',accept:true}))),rowButton('Rifiuta',caught(()=>command('bluetooth',{action:'confirm',accept:false}))));else if(s.prompt.kind!=='display'){const input=document.createElement('input');input.autocomplete='off';input.maxLength=s.prompt.kind==='passkey'?6:16;input.setAttribute('aria-label','Codice Bluetooth');box.append(input,rowButton('Invia codice',caught(async()=>{await command('bluetooth',{action:'pin',pin:input.value});input.value=''})))}}}if(document.activeElement!==by('av-volume')&&snapshot.volume!=null)by('av-volume').value=snapshot.volume}catch(e){by('bt-message').textContent='Servizio audio/Bluetooth in avvio o non raggiungibile.'}}
 const system=()=>by('rom-system').value;
 const params=extra=>new URLSearchParams({system:system(),path:romPath,...extra});
 function bytes(n){return n==null?'':n>=1024**3?(n/1024**3).toFixed(2)+' GiB':(n/1024**2).toFixed(1)+' MiB'}

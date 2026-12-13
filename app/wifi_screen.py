@@ -21,14 +21,18 @@ class Keyboard:
   buf=c.create_string_buffer(64);self.get(self.state,code,buf,64);return buf.value.decode('utf-8',errors='ignore')
 class WifiPanel:
  def __init__(self):self.keyboard=Keyboard();self.reset()
- def reset(self):self.tab='scan';self.index=0;self.offset=0;self.zone=0;self.form=False;self.password='';self.reveal=False;self.form_focus=0;self.selected=None;self.error=''
+ def reset(self):self.tab='scan';self.index=0;self.offset=0;self.zone=0;self.form=False;self.password='';self.reveal=False;self.form_focus=0;self.selected=None;self.forget=None;self.error=''
  def open(self,ui):self.reset();ui.modal='network';ui.work.put(('/api/scan',{}))
  def rows(self,ui):return ui.s.get('saved' if self.tab=='saved' else 'networks',[])
  def choose(self,ui):
   rows=self.rows(ui)
   if not rows:return
   row=rows[min(self.index,len(rows)-1)]
-  if self.tab=='saved':ui.work.put(('/api/connect',{'uuid':row['uuid']}));self.error='Connessione alla rete salvata richiesta.';return
+  if self.tab=='saved':
+   self.forget=dict(row);self.form_focus=0;return
+  known=next((p for p in ui.s.get('saved',[]) if p['ssid']==row['ssid']),None)
+  if known:
+   ui.work.put(('/api/connect',{'uuid':known['uuid']}));self.error='Connessione alla rete salvata richiesta.';return
   security=row.get('security','OPEN').upper()
   if 'WEP' in security or '802.1X' in security or 'ENTERPRISE' in security:self.error='Sicurezza non supportata. Scegli una rete WPA personale o aperta.';return
   self.selected=dict(row);self.selected['key_mgmt']='open' if security in ('OPEN','--','') else 'sae' if 'WPA3' in security and 'WPA2' not in security else 'wpa-psk';self.password='';self.reveal=False;self.form=True;self.form_focus=0;self.error=''
@@ -38,6 +42,11 @@ class WifiPanel:
   if self.selected['key_mgmt']!='open' and not (8<=len(self.password)<=63 or len(self.password)==64 and all(x in '0123456789abcdefABCDEF' for x in self.password)):
    self.error='La password richiede 8–63 caratteri oppure 64 cifre esadecimali.';return
   ui.work.put(('/api/connect',{'ssid':self.selected['ssid'],'password':self.password,'security':self.selected['key_mgmt']}));self.password='';self.form=False;self.error='Connessione richiesta. La rete sarà salvata solo se riesce.'
+ def finish_forget(self,ui,confirmed):
+  if confirmed and self.forget:
+   ui.work.put(('/api/forget',{'uuid':self.forget['uuid']}))
+   self.error='Rimozione della rete richiesta.'
+  self.forget=None
  def button(self,ui,zone):
   if zone==1:ui.work.put(('/api/scan',{}));self.tab='scan';self.index=0
   elif zone==2:self.tab='saved' if self.tab=='scan' else 'scan';self.index=0;self.offset=0
@@ -49,6 +58,12 @@ class WifiPanel:
   if event.value not in (1,2):return True
   code=event.code
   if code in (E.KEY_VOLUMEUP,E.KEY_VOLUMEDOWN,E.KEY_MUTE,E.KEY_BRIGHTNESSUP,E.KEY_BRIGHTNESSDOWN):return False
+  if self.forget:
+   if event.value!=1:return True
+   if code==E.KEY_ESC:self.finish_forget(ui,False)
+   elif code in (E.KEY_TAB,E.KEY_LEFT,E.KEY_RIGHT):self.form_focus=1-self.form_focus
+   elif code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_SPACE):self.finish_forget(ui,self.form_focus==1)
+   return True
   if self.form:
    if code==E.KEY_ESC:self.form=False;self.password='';self.error=''
    elif code==E.KEY_TAB:self.form_focus=(self.form_focus+1)%4
@@ -70,7 +85,10 @@ class WifiPanel:
   return True
  def target(self,ui):
   x,y=ui.cursor
-  if self.form:
+  if self.forget:
+   boxes=[((145,480,600,540),0),((650,480,1135,540),1)]
+   kind='forget'
+  elif self.form:
    boxes=[((145,198,1135,259),0),((145,281,460,326),1),((145,480,600,540),3),((650,480,1135,540),2)]
    kind='form'
   else:
@@ -84,7 +102,8 @@ class WifiPanel:
   hit=self.target(ui)
   if hit is None:return
   kind,key=hit
-  if kind=='form':
+  if kind=='forget':self.finish_forget(ui,key==1)
+  elif kind=='form':
    self.form_focus=key
    if key==1:self.reveal=not self.reveal
    elif key==2:self.connect(ui)
@@ -96,6 +115,13 @@ class WifiPanel:
   shade=Image.new('RGBA',im.size,(0,0,0,180));im.paste(Image.alpha_composite(im.convert('RGBA'),shade).convert('RGB'));d=ImageDraw.Draw(im)
   d.rounded_rectangle((105,100,1175,665),15,fill=C['bg'],outline=C['gold'],width=3)
   txt(d,(140,120),'CENTRALE WI-FI / '+('PASSWORD' if self.form else 'RETI SALVATE' if self.tab=='saved' else 'RETI DISPONIBILI'),25,'gold','serif')
+  if self.forget:
+   txt(d,(145,215),self.forget['ssid'],24,'ink','bold',970,translate=False)
+   txt(d,(145,300),'Il profilo Wi-Fi salvato verrà eliminato.',19,'brass')
+   for idx,box,name in [(0,(145,480,600,540),'ANNULLA'),(1,(650,480,1135,540),'DIMENTICA RETE')]:
+    d.rounded_rectangle(box,8,fill=C['dark'],outline=C['gold'] if self.form_focus==idx else C['copper'],width=3)
+    txt(d,(box[0]+20,box[1]+20),name,17,'gold','bold')
+   return
   if self.form:
    txt(d,(145,162),self.selected['ssid'],22,'ink','bold',980,translate=False)
    d.rounded_rectangle((145,198,1135,259),8,fill=C['dark'],outline=C['gold'] if self.form_focus==0 else C['copper'],width=3)
@@ -114,9 +140,9 @@ class WifiPanel:
    idx=self.offset+n;y=190+n*56;selected=idx==self.index and self.zone==0
    d.rounded_rectangle((140,y,1140,y+49),6,fill=C['panel'],outline=C['gold'] if selected else C['copper'],width=3 if selected else 1)
    txt(d,(158,y+11),row['ssid'],19,'gold' if selected else 'ink','bold',650,translate=False)
-   info='SALVATA · INVIO collega' if self.tab=='saved' else str(row.get('signal',0))+'% · '+row.get('security','')+(' · SALVATA' if row['ssid'] in saved else '')
+   info='DIMENTICA RETE' if self.tab=='saved' else str(row.get('signal',0))+'% · '+row.get('security','')+(' · SALVATA' if row['ssid'] in saved else '')
    txt(d,(825,y+15),info,13,'brass',maxw=295)
-  if not rows:txt(d,(160,300),'Scansione in corso…' if ui.s.get('busy') else 'Nessuna rete. Premi SCANSIONA per aggiornare.',20,'dim',maxw=900)
+  if not rows:txt(d,(160,300),'Nessuna rete memorizzata.' if self.tab=='saved' else ('Scansione in corso…' if ui.s.get('busy') else 'Nessuna rete. Premi SCANSIONA per aggiornare.'),20,'dim',maxw=900)
   txt(d,(145,540),ui.s.get('message') if ui.s.get('busy') else self.error or ui.s.get('message',''),14,'gold',maxw=990)
   for zone,box,label in [(1,(140,580,355,625),'SCANSIONA'),(2,(375,580,635,625),'MOSTRA SCANSIONE' if self.tab=='saved' else 'RETI SALVATE'),(3,(655,580,915,625),'AP PepisOs-Setup'),(4,(935,580,1140,625),'TORNA ALLA CONSOLE')]:
    d.rounded_rectangle(box,7,fill=C['dark'],outline=C['gold'] if self.zone==zone else C['copper'],width=3 if self.zone==zone else 1);txt(d,(box[0]+12,box[1]+15),label,13,'gold','bold')

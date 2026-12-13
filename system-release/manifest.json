@@ -206,6 +206,11 @@
    "mode": 420,
    "size": 255
   },
+  "etc/systemd/system/pepisos-remote.service": {
+   "hash": "60db540cf934ed5378d51cc796365ababb651ffca937e8973268b85ce103a070",
+   "mode": 420,
+   "size": 441
+  },
   "etc/systemd/system/pepisos-terminal.service": {
    "hash": "f44ad7f86d2a99a53ef00e320364c87a63043c3f47eb09ac889e67f33f86d532",
    "mode": 420,
@@ -577,6 +582,11 @@
    "mode": 420,
    "size": 4870
   },
+  "opt/pepisos/console_theme.py": {
+   "hash": "f8ca93f47c82b9a7cfc03558321db8dc0cf9c85cb58dc1b1598f1b30500e210c",
+   "mode": 420,
+   "size": 6372
+  },
   "opt/pepisos/fonts/pirataone/OFL.txt": {
    "hash": "e8ad3f3de5baeff6bac6e711d8c406e0a6b8a61d2944741532d8965d893a2681",
    "mode": 420,
@@ -667,6 +677,26 @@
    "mode": 493,
    "size": 962
   },
+  "opt/pepisos/remote_desktop.py": {
+   "hash": "385fc19b57d303f60d6d5ef76707ec1d108607b5e46667fce518d117018527e7",
+   "mode": 420,
+   "size": 27195
+  },
+  "opt/pepisos/remote_proxy.py": {
+   "hash": "72b64f843300792fb4c2ea77d09718b44c08093d82dfe62c726f0e0b77503c5f",
+   "mode": 420,
+   "size": 4642
+  },
+  "opt/pepisos/remote_store.py": {
+   "hash": "a00f0809b516f8f8469e9bb2ad7e55da67c6bf5209feda829d07f9d3a2b3dcc6",
+   "mode": 420,
+   "size": 8468
+  },
+  "opt/pepisos/remote_thumbnail.so": {
+   "hash": "4074df1192f2a142fd509387161a302fc84574ef8c47e227b26735b25f9a84ba",
+   "mode": 420,
+   "size": 38824
+  },
   "opt/pepisos/retro-metadata/mame2000.dat": {
    "hash": "696b3a91669c5478cf3604f20f167b98601b538bc3f6dd270d0a164d7ffe53cf",
    "mode": 420,
@@ -701,6 +731,11 @@
    "hash": "034725b3d76e2c2d46f5c6c74c3289e9554f32092c1aa663a6e85623a727a15a",
    "mode": 420,
    "size": 5119
+  },
+  "opt/pepisos/switches.css": {
+   "hash": "8fc6f0b6a872db4399349cfd949379758e2f9cd5abb9255d79665fe034003519",
+   "mode": 420,
+   "size": 1808
   },
   "opt/pepisos/voice-runtime/LICENSE": {
    "hash": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -856,6 +891,11 @@
    "hash": "1e9620ceb284d31c79a3b3e0532f699d3baea77c44f89819444d130e5018f783",
    "mode": 493,
    "size": 465
+  },
+  "opt/pepisos/web-mute.js": {
+   "hash": "e45031c5f9d5d03fe54cf0ebbf9b406b143f7129b75b99859a6356e5d6770077",
+   "mode": 420,
+   "size": 1390
   },
   "usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so": {
    "hash": "e43a2af9e6b92b205938712d12ad9a6f44902f1ccbb88752a84b69efa73272e8",
@@ -4085,6 +4125,8 @@
   "libavahi-common3",
   "libavahi-compat-libdnssd1",
   "libavahi-core7",
+  "libavahi-glib1",
+  "libavahi-ui-gtk3-0",
   "libavc1394-0",
   "libavcodec61",
   "libavdevice61",
@@ -4092,6 +4134,9 @@
   "libavformat61",
   "libavtp0",
   "libavutil59",
+  "libayatana-appindicator3-1",
+  "libayatana-ido3-0.4-0",
+  "libayatana-indicator3-7",
   "libblas3",
   "libblkid1",
   "libbluetooth3",
@@ -4132,6 +4177,8 @@
   "libdav1d7",
   "libdb5.3t64",
   "libdbus-1-3",
+  "libdbusmenu-glib4",
+  "libdbusmenu-gtk3-4",
   "libdc1394-25",
   "libdca0",
   "libdconf1",
@@ -4179,6 +4226,8 @@
   "libfontconfig1",
   "libfreeaptx0",
   "libfreeimage3",
+  "libfreerdp-client3-3",
+  "libfreerdp3-3",
   "libfreetype6",
   "libfribidi0",
   "libfuse3-4",
@@ -4272,6 +4321,7 @@
   "liblua5.2-0",
   "liblz4-1",
   "liblzma5",
+  "liblzo2-2",
   "libmad0",
   "libmatroska7",
   "libmbedcrypto16",
@@ -4347,6 +4397,7 @@
   "libpangoxft-1.0-0",
   "libparted-fs-resize0t64",
   "libparted2t64",
+  "libpci3",
   "libpciaccess0",
   "libpcre2-16-0",
   "libpcre2-8-0",
@@ -4475,6 +4526,7 @@
   "libunibreak6",
   "libunistring5",
   "libupnp17t64",
+  "liburiparser1",
   "libusb-1.0-0",
   "libuuid1",
   "libv4l-0t64",
@@ -4488,6 +4540,7 @@
   "libvisual-0.4-0",
   "libvlc5",
   "libvlccore9",
+  "libvncclient1",
   "libvo-aacenc0",
   "libvo-amrwbenc0",
   "libvorbis0a",
@@ -4510,6 +4563,7 @@
   "libwebpmux3",
   "libwebrtc-audio-processing-1-3",
   "libwildmidi2",
+  "libwinpr3-3",
   "libwlroots-0.18",
   "libwrap0",
   "libx11-6",
@@ -4608,6 +4662,7 @@
   "openssl-provider-legacy",
   "parted",
   "passwd",
+  "pci.ids",
   "pciutils",
   "perl",
   "perl-base",
@@ -4628,6 +4683,7 @@
   "python3-dbus",
   "python3-evdev",
   "python3-gi",
+  "python3-gi-cairo",
   "python3-idna",
   "python3-minimal",
   "python3-numpy",
@@ -4640,6 +4696,10 @@
   "python3.13",
   "python3.13-minimal",
   "readline-common",
+  "remmina",
+  "remmina-common",
+  "remmina-plugin-rdp",
+  "remmina-plugin-vnc",
   "retroarch",
   "retroarch-assets",
   "rfkill",
@@ -4681,5 +4741,5 @@
   "zlib1g",
   "zstd"
  ],
- "release": "3.3"
+ "release": "3.4"
 }

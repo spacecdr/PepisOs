@@ -1,4 +1,5 @@
 """One-second dashboard instruments from kernel counters. History stays in RAM."""
+import configparser
 import json
 import os
 import platform
@@ -12,6 +13,28 @@ from pathlib import Path
 import time
 
 NET = Path('/sys/class/net')
+
+
+def confirmed_wifi_profiles(directory=Path('/etc/NetworkManager/system-connections'),
+                            timestamps=Path('/var/lib/NetworkManager/timestamps')):
+    """Persistent infrastructure profiles with a successful NetworkManager activation."""
+    history=configparser.RawConfigParser(strict=False)
+    try:history.read(timestamps,encoding='utf-8')
+    except (OSError,ValueError,configparser.Error):history.clear()
+    verified={}
+    for path in directory.glob('*'):
+        if not path.is_file() or path.is_symlink() or path.name.startswith('.') or path.name.endswith(('~','.bak','.tmp')):continue
+        profile=configparser.RawConfigParser(strict=False)
+        try:
+            profile.read(path,encoding='utf-8')
+            uid=profile.get('connection','uuid',fallback='')
+            if not uid or profile.get('connection','type',fallback='') not in ('wifi','802-11-wireless'):continue
+            section='wifi' if profile.has_section('wifi') else '802-11-wireless'
+            if profile.get(section,'mode',fallback='infrastructure')!='infrastructure':continue
+            if max(profile.getint('connection','timestamp',fallback=0),history.getint('timestamps',uid,fallback=0))>0:
+                verified[path]=uid
+        except (OSError,ValueError,configparser.Error):continue
+    return verified
 
 
 def interface():
@@ -32,6 +55,26 @@ def interface():
         return ((active[name]/'wireless').exists() or (active[name]/'phy80211').exists(),name)
     name = min(routes,key=lambda r:(priority(r[1])[0],r[0],r[1]))[1] if routes else min(active,key=priority,default=None)
     return active.get(name)
+
+
+def ram_usage():
+    """Return used and total KiB, excluding memory Linux can readily reclaim."""
+    try:
+        fields = {}
+        with open('/proc/meminfo') as source:
+            for line in source:
+                name, _, value = line.partition(':')
+                if name in ('MemTotal', 'MemAvailable'):
+                    fields[name] = int(value.split()[0])
+                    if len(fields) == 2:
+                        break
+        total = fields['MemTotal']
+        available = fields['MemAvailable']
+        if total > 0 and 0 <= available <= total:
+            return total - available, total
+    except (OSError, KeyError, ValueError, IndexError):
+        pass
+    return None
 
 
 def monitor(publish):
@@ -62,7 +105,7 @@ def monitor(publish):
             if rates is not None:
                 samples.append(rates)
             kind = ('Wi-Fi' if (dev/'wireless').exists() else 'LAN') if dev else 'Offline'
-            publish(instruments={'cpu':load, 'link':kind, 'device':dev.name if dev else '',
+            publish(instruments={'cpu':load, 'ram':ram_usage(), 'link':kind, 'device':dev.name if dev else '',
                                  'rates':rates, 'history':list(samples)})
         except (OSError, ValueError, IndexError):
             prev_net = None
@@ -95,12 +138,25 @@ def draw_cpu_network(draw,status,panel,txt,colors):
     left,right=1000,1240
     cpu=info.get('cpu')
     panel(draw,(left,380,right,438))
-    heading(draw,380,'CPU',txt)
-    txt(draw,(1181,387),'—' if cpu is None else f'{cpu}%',12,'ink','mono',48)
-    for i in range(20):
-        x=1016+i*10
-        h=4+i//2
-        draw.rectangle((x,426-h,x+6,426),fill=colors['gold' if cpu is not None and cpu>i*5 else 'dark'])
+    ram = info.get('ram')
+    cpu_text = '—' if cpu is None else f'{cpu}%'
+    ram_text = '—'
+    ram_percent = None
+    if ram:
+        used, total = ram
+        ram_percent = 100 * used / total
+        ram_text = f'{used / 1048576:.1f}/{total / 1048576:.1f} GiB'
+
+    for y, label, percent, reading, color in (
+        (387, 'CPU', cpu, cpu_text, 'gold'),
+        (411, 'RAM', ram_percent, ram_text, 'green'),
+    ):
+        txt(draw,(1024,y),label,13,'brass','bold')
+        for i in range(10):
+            x = 1062 + i * 6
+            lit = percent is not None and percent > i * 10
+            draw.rectangle((x,y+5,x+3,y+13),fill=colors[color if lit else 'dark'])
+        txt(draw,(1129,y+1),reading,11,'ink','mono',95,translate=False)
 
     panel(draw,(left,448,right,566))
     heading(draw,448,'TRAFFICO',txt)

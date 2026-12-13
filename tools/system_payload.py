@@ -10,7 +10,7 @@ import stat
 # Each glob is a distribution-owned path. User collections, accounts, host keys,
 # NetworkManager profiles and appliance preferences must never enter the payload.
 FILES = """
-opt/pepisos/*.sh opt/pepisos/retro_keymap.c opt/pepisos/setup_retro.py
+opt/pepisos/console_theme.py opt/pepisos/remote_desktop.py opt/pepisos/remote_store.py opt/pepisos/remote_proxy.py opt/pepisos/switches.css opt/pepisos/web-mute.js opt/pepisos/remote_thumbnail.so opt/pepisos/*.sh opt/pepisos/retro_keymap.c opt/pepisos/setup_retro.py
 opt/pepisos/bin/**/* opt/pepisos/fonts/**/* opt/pepisos/libretro/* opt/pepisos/retro-theme/**/*
 opt/pepisos/retro-metadata/* opt/pepisos/voice-runtime/**/*
 etc/systemd/system/pepisos-*.service etc/systemd/system/pepisos-*.timer
@@ -31,7 +31,7 @@ var/lib/pepisos/retro/.emulationstation/es_input.cfg var/lib/pepisos/retro/autoc
 """.split()
 REQUIRED = """network-manager dnsmasq-base iw wpasupplicant rfkill python3-evdev python3-pil python3-dbus python3-gi
 python3-qrcode python3-websocket python3-numpy gir1.2-gtk-3.0 sway seatd pulseaudio pulseaudio-utils
-pulseaudio-module-bluetooth bluez alsa-utils alsa-ucm-conf libasound2-plugins git openssh-client curl
+python3-gi-cairo remmina remmina-plugin-rdp remmina-plugin-vnc pulseaudio-module-bluetooth bluez alsa-utils alsa-ucm-conf libasound2-plugins git openssh-client curl
 ca-certificates chromium retroarch retroarch-assets libretro-nestopia libretro-gambatte libretro-mgba
 libretro-core-info libmpv2 mpv uxplay gmediarender gstreamer1.0-gl gstreamer1.0-plugins-good
 gstreamer1.0-plugins-bad gstreamer1.0-libav fonts-dejavu-core mesa-va-drivers intel-media-va-driver

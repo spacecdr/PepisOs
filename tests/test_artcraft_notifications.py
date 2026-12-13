@@ -96,6 +96,25 @@ class ArtCraftTests(unittest.TestCase):
 
 
 class NoticeTests(unittest.TestCase):
+    def test_long_translated_text_keeps_every_character_inside_each_page(self):
+        from dashboard import notice_layout
+        title='AGGIORNAMENTI DISPONIBILI PER LE APPLICAZIONI'
+        value='Prima riga con accenti: è già pronta.\\n'+'X'*140+' · '+'Messaggio completo. '*80
+        for size in ('small','medium','large'):
+            width,margin,scale,pages=notice_layout(title,value,size,(360,200))
+            self.assertGreater(len(pages),1)
+            collected=[[],[]]
+            for lines,height in pages:
+                self.assertLessEqual(height+2*margin+4,200)
+                self.assertLessEqual(width+2*margin+3,360)
+                for text,face,x,y,index in lines:
+                    collected[index].append(text)
+                    l,t,r,b=face.getbbox(text)
+                    self.assertTrue(0<=x+l<=x+r<=width)
+                    self.assertTrue(0<=y+t<=y+b<=height)
+            for original,rendered in zip((title,value),collected):
+                self.assertEqual(''.join(original.split()),''.join(''.join(rendered).split()))
+
     @patch('dashboard.time.time', return_value=100)
     def test_fades_and_seven_anchors(self, clock):
         event = dict(label='Volume', text='65%', time=99)

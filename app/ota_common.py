@@ -121,6 +121,23 @@ def process_delay(info,retry,repair,wall,mono):
 def schedule_process():
     import math,subprocess,time
     from gi.repository import Gio,GLib
+    # A previous-generation worker can finish its part after this controller starts.
+    # Arm the follow-up even if that worker and the boot timer have already run.
+    release = (APP / 'RELEASE').read_text().strip()
+    inventory = Path('/usr/share/pepisos/system-release') / release / 'manifest.json'
+    ready = read(DATA / 'system-ready.json', {})
+    if (version(release) >= (3, 4) and
+        (ready.get('release') != release or not inventory.is_file() or
+         (read(inventory, {}).get('full_manifest_sha256') and
+          not inventory.parent.with_name(release + '-full').joinpath('manifest.json').is_file()))):
+        # Older images give the worker five minutes, including apt and dpkg.
+        # Apply the current budget before the next maintenance job is started.
+        unit = 'pepisos-ota-process.service'
+        runtime_dir = Path('/run/systemd/system') / (unit + '.d')
+        runtime_dir.mkdir(parents=True, exist_ok=True)
+        (runtime_dir / '80-pepisos-maintenance.conf').write_text('[Service]\nTimeoutStartSec=45min\n')
+        subprocess.run(['systemctl', 'daemon-reload'], check=True, timeout=60)
+        atomic(REPAIR_RETRY, time.monotonic() + 10)
     context=GLib.MainContext.new()
     context.push_thread_default()
     timer=None;last_start=-10

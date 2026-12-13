@@ -6,11 +6,11 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 ## Download and start
 
-**[Download PepisOs 3.2 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.2/PepisOs-3.2-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.2)
+**[Download PepisOs 3.4 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.4/PepisOs-3.4-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.4)
 
-You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.2-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
+You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.4-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
 
-<a href="docs/images/balena-etcher-pepisos.png"><img src="docs/images/balena-etcher-pepisos.png" width="400" alt="balenaEtcher with the PepisOs 3.2 ZIP selected, ready to choose a USB drive"></a>
+<a href="docs/images/balena-etcher-pepisos.png"><img src="docs/images/balena-etcher-pepisos.png" width="400" alt="balenaEtcher with the PepisOs ZIP selected, ready to choose a USB drive"></a>
 
 Select the USB drive from the computer’s UEFI boot menu with Secure Boot disabled.
 
@@ -22,13 +22,18 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Back up your files before resizing.
 
-[PepisOs 3.3](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) fixes PhotoCraft Web 0.24.6 getting stuck on “Loading PhotoCraft…”. Install the update from **System → Updates**, then reopen the app. Version 3.3 is OTA-only. For a new USB drive, start with the 3.2 image and update from the panel.
+## What’s new in PepisOs 3.4
 
-Under **Voice**, “Pepis sleep” suspends the computer. Each pair shares one switch: **Shut down / Power off**, **Exit / Stop**, **Retro gaming / Play games** and **IPTV / TV**. If your device already runs 3.3 and **Exit / Stop** does not mention the receiver, follow the [same-version update instructions](README.md#ho-già-la-33-come-ricevo-i-nuovi-comandi-vocali).
+- **Remote desktop.** Connect to a computer over VNC or RDP in full screen. Discover nearby hosts or save a profile with a preview of the last session. You can manage profiles in the web panel.
+- **Guided installation.** Review the disk map before confirming and choose which personal data to copy, including remote desktop profiles. After installation, return to the console or restart.
+- **Console and voice.** The CPU meter shows used and total RAM. The computer card shows cores, threads and the active power profile. Voice commands can close a remote session or the receiver.
+- **Web apps.** Open PhotoCraft from Chromium after installing it from the ArtCraft catalogue.
+
+To update an existing device, open **System → Updates**, check for updates and select **Install**.
 
 “Pepis brightness up” and “Pepis brightness down” adjust a supported display by ten percentage points. From the console, “Pepis AirPlay” or “Pepis cast screen” opens the receiver. Say “Pepis exit” or “Pepis stop” to close the receiver and return to the console.
 
-## What’s new in PepisOs 3.2
+## More console features
 
 - **ArtCraft in the web panel.** Browse the signed web app catalogue, select one or more apps and launch them from the Chrome start page. Each card shows download size, installed size and available updates. A progress bar tracks download and extraction separately. Update manually or enable automatic updates with console notifications.
 - **Installer and OTA.** Both installers let you include or exclude installed ArtCraft apps even when ArtCraft is disabled. Updates restore missing system components and keep your data and preferences.
@@ -58,15 +63,11 @@ The **Log** tab shows recent system and application events, plus recognized phra
 
 After five minutes on the idle home console, copper, brass and patinated-green streaks drift across the screen while the clock fades in and out. Under **System → Drift screensaver**, enable or disable it and choose a delay from 1 to 240 minutes. Games, IPTV and the browser keep control of the display.
 
-## Components and source
-
-The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation and Vosk. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).
-
 ## FAQ
 
-### What if the update from 3.1 stops?
+### How do I update an older installation?
 
-Retry from **System → Updates**. If the service log says `fetch ... timed out after 90 seconds` during the upgrade to 3.3, open the terminal procedure in the [Italian FAQ](README.md#laggiornamento-dalla-31-si-interrompe-come-riprovo). Run the commands as root on the 3.1 device, then check again in the panel and select **Install**. Version 3.2 allows 30 minutes for future update downloads.
+The built-in updater can go straight to 3.4. If the panel cannot finish the download, follow the [terminal recovery instructions](README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo). If the device predates the updater or lacks its verification key, boot the 3.4 USB drive, choose **Installer → Update**, and select the existing installation. This keeps your games, playlists and personal settings.
 
 ### How do I verify my ZIP?
 
@@ -78,4 +79,8 @@ Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system
 
 ### How is the system payload prepared for a release?
 
-Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. Include the result in the signed tag and at `/usr/share/pepisos/system-release/VERSION` on the image. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.
+Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. The numeric tag contains the applications and a small first-stage inventory. The signed `system-v3.4` tag carries the complete inventory, also included in the USB image. The first stage pins its digest. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.
+
+### Which components does PepisOs use?
+
+The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation and Vosk. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).

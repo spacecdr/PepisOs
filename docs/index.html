@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepisOs · Console di bordo</title>
-  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.2 e scopri come installarlo accanto a un sistema esistente.">
+  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.4 e scopri come installarlo accanto a un sistema esistente.">
   <meta property="og:title" content="PepisOs · Console di bordo">
   <meta property="og:description" content="Retrogaming, IPTV e browser su un PC avviato da USB. Il telefono diventa il telecomando.">
   <meta property="og:image" content="https://spacecdr.github.io/PepisOs/images/officina.jpg">
@@ -18,7 +18,7 @@
   <img class="cover" src="images/officina.jpg" width="1600" height="571" fetchpriority="high" alt="Illustrazione dell’officina di PepisOs con targa in ottone, leva arcade e manometro">
   <section class="intro">
     <div><h1>Console di bordo</h1><p>Un PC, una chiavetta USB e il televisore di casa. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
-    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.2/PepisOs-3.2-x86_64-UEFI.img.zip">Scarica PepisOs 3.2 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small></div>
+    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.4/PepisOs-3.4-x86_64-UEFI.img.zip">Scarica PepisOs 3.4 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small></div>
   </section>
   <section class="console" id="console">
     <div class="copy"><h2>La console di bordo</h2><dl>
@@ -34,28 +34,28 @@
       <figure><a href="images/telecomando.png"><img loading="lazy" src="images/telecomando.png" width="405" height="1010" alt="I tasti grandi del telecomando IPTV nel browser di un telefono"></a><figcaption><strong>Telecomando IPTV</strong> · Frecce e tasto centrale per navigare dal divano.</figcaption></figure>
     </div>
   </section>
-  <section><h2>Novità della 3.2</h2><p>Installa le app web ArtCraft dal Telegrafo e aprile dalla home di Chrome. Puoi aggiornarle automaticamente oppure scegliere quando farlo, e decidere se portarle con te quando cloni il sistema.</p><p>La console aggiorna gli strumenti separatamente e fa scorrere le notizie sulla GPU. Personalizza le notifiche steampunk, regola il dettaglio di Deriva e usa la voce per aprire Chrome o tornare alla console. Nel pannello trovi anche le specifiche del computer e il disco da cui hai avviato PepisOs.</p></section>
+  <section><h2>Novità della 3.4</h2><p>Apri un desktop remoto dalla console, collegati al volo con VNC o RDP oppure ritrova un computer dalla fotografia della tua ultima sessione. Puoi gestire le connessioni anche dal telefono.</p><p>L’installatore mostra la mappa del disco, i dati che hai scelto di copiare e il risultato previsto. La console indica anche la RAM in uso e il profilo energetico. Per uscire da una sessione basta dire «Pepis chiudi».</p></section>
   <section><h2>Deriva</h2><p class="lead">Quando la console riposa, scie color ottone, rame e verde petrolio si muovono sotto un orologio in dissolvenza. Il salvaschermo parte dopo cinque minuti. Puoi regolare il tempo o disattivarlo dal Telegrafo.</p><figure style="margin-top:1.5rem"><a href="images/deriva.jpg"><img loading="lazy" src="images/deriva.jpg" width="1000" height="563" alt="Scie verdi e ramate di Deriva con l’orologio in dissolvenza"></a></figure></section>
   <section class="details"><div><h3>Voce e audio</h3><p>Vosk riconosce i comandi sul dispositivo, in italiano o in inglese. Anche a voce spenta puoi vedere il livello del microfono. L’audio segue le cuffie Bluetooth, l’HDMI o gli altoparlanti disponibili.</p></div>
-    <div><h3>Aggiornamenti firmati</h3><p>La <a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.3">ver. 3.3</a> corregge l’avvio di PhotoCraft Web. Installala dal Telegrafo in <strong>Sistema → Aggiornamenti</strong>. Per una nuova chiavetta usa lo ZIP 3.2 e aggiorna dal pannello. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
+    <div><h3>Aggiornamenti firmati</h3><p>Apri <strong>Telegrafo → Sistema → Aggiornamenti</strong>, cerca la 3.4 e scegli <strong>Installa</strong>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
     <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. Avvia PepisOs da USB oppure installalo su un disco intero o su una partizione. Con «Riduci e affianca» puoi fare spazio a PepisOs accanto a un sistema esistente. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser e reti Wi-Fi su un’altra unità.</p></div>
   </section>
   <section id="avvio"><h2>Primo avvio da USB</h2>
   <div class="usb-guide">
   <ol>
     <li><strong>Prepara una chiavetta.</strong> Lo ZIP contiene un’immagine da 6 GiB. Una chiavetta da 8 GB offre spazio sufficiente.</li>
-    <li><strong>Scrivi PepisOs sulla USB.</strong> Puoi usare <a href="https://etcher.io/">balenaEtcher</a> su Windows, macOS o Linux. Premi <strong>Flash from file</strong> e apri direttamente <code>PepisOs-3.2-x86_64-UEFI.img.zip</code>. Con <strong>Select target</strong> scegli la chiavetta e controllane nome e capacità. <strong>Flash!</strong> cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica.</li>
+    <li><strong>Scrivi PepisOs sulla USB.</strong> Puoi usare <a href="https://etcher.io/">balenaEtcher</a> su Windows, macOS o Linux. Premi <strong>Flash from file</strong> e apri direttamente <code>PepisOs-3.4-x86_64-UEFI.img.zip</code>. Con <strong>Select target</strong> scegli la chiavetta e controllane nome e capacità. <strong>Flash!</strong> cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica.</li>
     <li><strong>Avvia dalla chiavetta.</strong> Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
     <li><strong>Collega la rete.</strong> Usa Ethernet o scegli il Wi-Fi dalla console. In modalità configurazione, collegati a <code>PepisOs-Setup</code> e apri <code>http://10.42.0.1/</code>.</li>
   </ol>
   <figure><a href="images/balena-etcher-pepisos.png"><img loading="lazy" src="images/balena-etcher-pepisos.png" width="800" height="480" alt="balenaEtcher con lo ZIP di PepisOs selezionato e il pulsante per scegliere la chiavetta"></a><figcaption>Lo ZIP è già selezionato. Il passo successivo è scegliere la chiavetta USB.</figcaption></figure>
   </div>
   <p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>
-  <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.2">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
+  <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.4">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
   <section id="faq"><h2>Domande frequenti</h2>
     <dl>
-      <dt>L’aggiornamento dalla 3.1 si interrompe. Cosa faccio?</dt>
-      <dd>Nel Telegrafo apri <strong>Sistema → Aggiornamenti</strong> e ripeti la ricerca. Se il problema si ripresenta su una connessione lenta, segui la <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#laggiornamento-dalla-31-si-interrompe-come-riprovo">procedura di recupero per la 3.1</a>.</dd>
+      <dt>Come aggiorno una vecchia installazione?</dt>
+      <dd>Cerca la 3.4 nel Telegrafo. Se manca la voce Aggiornamenti, avvia la chiavetta e scegli <strong>Installatore → Aggiorna</strong>. Per i download interrotti trovi la <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo">procedura di recupero nella FAQ</a>.</dd>
       <dt>Come controllo che lo ZIP sia integro?</dt>
       <dd>Puoi confrontare il file scaricato con quello pubblicato prima di scrivere la chiavetta. La guida spiega <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#come-verifico-lo-zip-scaricato">come verificare lo ZIP su Linux o macOS</a>.</dd>
       <dt>Perché l’installatore non propone una partizione?</dt>

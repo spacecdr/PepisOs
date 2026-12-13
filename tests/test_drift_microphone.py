@@ -15,8 +15,8 @@ class DriftMicrophoneTests(unittest.TestCase):
         voice.options = dict.fromkeys(COMMANDS, True)
         voice.aliases = {}
         with patch('language.selected', return_value='it'):
-            for app in ('iptv','retro','browser','drift','cast'):
-                for phrase in ('esci','stop'):
+            for app in ('iptv','retro','browser','drift','cast','remote'):
+                for phrase in ('esci','stop','chiudi'):
                     self.assertEqual(voice.grammar(app)['pepis '+phrase], 'exit')
                     self.assertNotIn(phrase, voice.grammar(app))
                     self.assertNotIn('pepis '+phrase, voice.grammar('home'))
@@ -33,7 +33,7 @@ class DriftMicrophoneTests(unittest.TestCase):
                                    (('tivù','ti vi','i pi tivù','i pi ti vi'),'iptv'),
                                    (('airplay','trasmetti schermo','trasmetti lo schermo'),'cast'),
                                    (('alza luminosità',),'brightness_up'),(('abbassa luminosità',),'brightness_down'),
-                                   (('retrogaming','giochiamo'),'retro'),(('esci','stop'),'exit')]:
+                                   (('retrogaming','giochiamo'),'retro'),(('esci','stop','chiudi'),'exit')]:
                 app='browser' if action=='exit' else 'home'
                 for phrase in phrases:self.assertEqual(voice.grammar(app)['pepis '+phrase],action)
                 voice.options[action]=False

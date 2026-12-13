@@ -1,0 +1,46 @@
+/* One native, keyboard-operable control. Position and colour both convey state. */
+input[type="checkbox"][role="switch"] {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #a68a62;
+    border-radius: 18px;
+    background: linear-gradient(#171e20, #39403d);
+    box-shadow: inset 0 2px 3px #1119;
+    cursor: pointer;
+}
+input[role="switch"]::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #fff1cd, #d6b57d 55%, #a48251);
+    box-shadow: inset 0 0 0 1px #e0c596, 0 1px 3px #000a;
+    transition: transform 140ms ease-out;
+}
+input[type="checkbox"][role="switch"]:checked {
+    background: linear-gradient(#287058, #336853);
+    border-color: #9ec7a8;
+}
+input[role="switch"]:checked::before { transform: translateX(20px); }
+input[role="switch"]:focus-visible { outline: 3px solid #f3d89e; outline-offset: 3px; }
+input[role="switch"]:disabled { opacity: .5; cursor: not-allowed; }
+label.switch-label { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { input[role="switch"]::before { transition: none; } }
+@media (forced-colors: active) {
+    input[type="checkbox"][role="switch"] { forced-color-adjust:none; border-color:ButtonText; background:Canvas; }
+    input[type="checkbox"][role="switch"]:checked { background:Highlight; }
+    input[role="switch"]::before { background:ButtonText; box-shadow:none; }
+    input[role="switch"]:checked::before { background:HighlightText; }
+}

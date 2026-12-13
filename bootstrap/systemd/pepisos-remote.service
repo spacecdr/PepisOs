@@ -1,0 +1,17 @@
+[Unit]
+Description=PepisOs Desktop remoto
+After=pepisos-display.service
+
+[Service]
+Type=exec
+User=dietpi
+SupplementaryGroups=video
+UMask=0077
+RuntimeDirectory=pepisos-remote
+RuntimeDirectoryMode=0700
+StateDirectory=pepisos-remote
+StateDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/pepisos-remote
+Environment=GDK_BACKEND=wayland
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/python3 /opt/pepisos/remote_desktop.py
+NoNewPrivileges=yes

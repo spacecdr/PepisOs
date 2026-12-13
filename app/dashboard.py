@@ -7,6 +7,7 @@ import ota_common
 import language
 """Steampunk console, drawn directly to Linux /dev/fb0. No display server."""
 import collections, copy, fcntl, glob, json, math, mmap, os, pathlib, queue, select, signal, struct, subprocess, threading, time, urllib.request
+from functools import lru_cache
 from PIL import Image, ImageDraw, ImageFont
 from evdev import InputDevice, ecodes as E, list_devices
 BASE=pathlib.Path('/opt/pepisos'); W,H=1280,720
@@ -15,6 +16,7 @@ FOOTER_SIZE=10
 FOOTER=f'DIETPI  /  OFFICINA PepisOs  ·  ver. {RELEASE}'
 C={'bg':'#101719','panel':'#192326','dark':'#0b1113','brass':'#ba9456','gold':'#e8c788','copper':'#9b613d','ink':'#f3e7ce','dim':'#9fa599','green':'#7dcea8','red':'#ec8a69'}
 HEADER_HELP={
+    'remote':('Desktop remoto','Apri una connessione VNC o RDP.'),
     'voice':('Comandi vocali','Attiva o disattiva il riconoscimento vocale italiano.'),
     'installer':('Installatore','Copia PepisOs e il bootloader su un disco o una partizione.'),
     'cast':('Ricezione','Ricevi audio e video da un telefono o duplica il suo schermo.'),
@@ -56,29 +58,98 @@ def gear(d,x,y,r,angle=0):
     d.polygon(points,fill=C['dark'],outline=C['copper'])
     d.ellipse((x-r*.6,y-r*.6,x+r*.6,y+r*.6),outline=C['brass'],width=2)
     d.ellipse((x-5,y-5,x+5,y+5),fill=C['copper'])
-def current_notice(local,state):
+def notice_lines(text,face,limit):
+    def fits(line):
+        left,_,right,_=face.getbbox(line)
+        return right-left<=limit
+    for paragraph in text.split('\n'):
+        line=''
+        for word in paragraph.split():
+            joined=line+' '+word if line else word
+            if fits(joined):
+                line=joined
+                continue
+            if line:yield line
+            line=''
+            while not fits(word) and len(word)>1:
+                lo,hi=1,len(word)
+                while lo+1<hi:
+                    mid=(lo+hi)//2
+                    if fits(word[:mid]):lo=mid
+                    else:hi=mid
+                yield word[:lo]
+                word=word[lo:]
+            line=word
+        yield line
+
+
+@lru_cache(maxsize=32)
+def notice_layout(title,value,size,viewport):
+    scale={'small':.8,'medium':1,'large':1.25}.get(size,1)
+    unit=lambda n:round(n*scale)
+    margin=min(18,max(0,(min(viewport)-64)//4))
+    max_width=max(1,viewport[0]-2*margin-3)
+    max_height=max(1,viewport[1]-2*margin-4)
+    faces=(font(unit(11),'bold'),font(unit(18),'bold'))
+    inset=unit(55)
+    padding=unit(12)
+    longest=max((face.getlength(line) for text,face in zip((title,value),faces)
+                 for line in text.split('\n')),default=0)
+    width=min(max_width,max(unit(220),min(unit(370),math.ceil(longest)+inset+padding)))
+    def wrap():
+        return [(index,line) for index,text in enumerate((title,value))
+                for line in notice_lines(text,faces[index],max(1,width-inset-padding))]
+    lines=wrap()
+    if len(lines)>5 and width<min(max_width,unit(570)):
+        width=min(max_width,unit(570))
+        lines=wrap()
+    pages=[]
+    page=[]
+    y=unit(9)
+    for index,line in lines:
+        face=faces[index]
+        left,top,right,bottom=face.getbbox(line or 'Ag')
+        height=max(bottom-top,face.size)
+        if page and y+height+padding>max_height:
+            pages.append((page,min(max_height,max(unit(61),y+unit(6)))))
+            page=[]
+            y=unit(9)
+        page.append((line,face,inset-left,y-top,index))
+        y+=height+unit(4)
+    pages.append((page,min(max_height,max(unit(61),y+unit(6)))))
+    return width,margin,scale,pages
+
+
+def notice_content(event,state,viewport):
+    return notice_layout(language.tr(str(event['label'])).upper(),language.tr(str(event['text'])),
+                         state.get('notification',{}).get('size','medium'),viewport)
+
+
+def current_notice(local,state,viewport=(W,H)):
     events=[event for event in (local,state.get('osd')) if event]
     if not events:return None,0
     event=max(events,key=lambda e:e['time'])
     age=time.time()-event['time']
-    if not 0<=age<2.6:return None,0
-    opacity=min(1,age/.25,(2.6-age)/.55)
-    return event,round(255*opacity*opacity*(3-2*opacity))
+    if age<0:return None,0
+    _,_,_,pages=notice_content(event,state,viewport)
+    # A two-line control value keeps its original timing. Longer messages stay readable.
+    for index,(lines,_) in enumerate(pages):
+        duration=max(2.6,1.3*len(lines))
+        if age<duration:
+            opacity=min(1,age/.25 if index==0 else 1,(duration-age)/.55 if index==len(pages)-1 else 1)
+            if index:event=dict(event,notice_page=index)
+            return event,round(255*opacity*opacity*(3-2*opacity))
+        age-=duration
+    return None,0
 
 
 def draw_notice(im,local,state):
-    event,alpha=current_notice(local,state)
+    event,alpha=current_notice(local,state,im.size)
     if not event or not alpha:return
-    options=state.get('notification',{})
-    pos=options.get('position','top-right')
-    scale={'small':.8,'medium':1,'large':1.25}.get(options.get('size'),1)
+    pos=state.get('notification',{}).get('position','top-right')
+    width,m,scale,pages=notice_content(event,state,im.size)
+    lines,h=pages[event.get('notice_page',0)]
     unit=lambda v:round(v*scale)
-    title=language.tr(str(event['label'])).upper()
-    value=language.tr(str(event['text']))
-    value_face=font(unit(18),'bold');label_face=font(unit(11),'bold')
-    width=unit(220);max_width=unit(370)
-    width=min(max_width,max(width,round(max(value_face.getlength(value),label_face.getlength(title)))+unit(66)))
-    h=unit(61);m=18
     plaque=Image.new('RGBA',(width+3,h+4))
     d=ImageDraw.Draw(plaque)
     d.rounded_rectangle((2,3,width+2,h+3),unit(10),fill=(0,0,0,85))
@@ -88,9 +159,8 @@ def draw_notice(im,local,state):
     for x in (unit(8),width-unit(8)):
         for y in (unit(7),h-unit(7)):
             d.ellipse((x-1,y-1,x+1,y+1),fill=C['brass'])
-    for line,face,y,ink in [(title,label_face,9,C['brass']),(value,value_face,26,C['ink'])]:
-        while len(line)>1 and face.getlength(line)>width-unit(68):line=line[:-2]+'…'
-        d.text((unit(55),unit(y)),line,font=face,fill=ink)
+    for line,face,x,y,index in lines:
+        d.text((x,y),line,font=face,fill=C['ink'] if index else C['brass'])
     x=m if pos.endswith('left') else im.width-width-m if pos.endswith('right') else (im.width-width)//2
     y=m if pos.startswith('top') else im.height-h-m if pos.startswith('bottom') else (im.height-h)//2
     plaque.putalpha(plaque.getchannel('A').point(lambda a:a*alpha//255))
@@ -195,40 +265,45 @@ def battery_instrument(d,s):
     charging=mode=='Charging' and online is not False
     discharging=mode=='Discharging' or online is False
     full=mode=='Full' and not discharging
-    gauge(d,824,534,52,value,f'{value}%' if value is not None else '—','green')
+    d.line((694,550,954,550),fill='#49534a')
+    gauge(d,751,599,39,value,f'{value}%' if value is not None else '—','green')
+    txt(d,(823,558),'BATTERIA',12,'brass','bold')
     ink=C['red' if value is not None and value<=15 and discharging else 'green']
-    d.rounded_rectangle((785,610,842,633),5,fill=C['dark'],outline=C['brass'],width=2)
-    d.rounded_rectangle((843,616,847,627),2,fill=C['brass'])
+    d.rounded_rectangle((824,583,881,606),5,fill=C['dark'],outline=C['brass'],width=2)
+    d.rounded_rectangle((882,589,886,600),2,fill=C['brass'])
     for n in range(4):
-        x=790+n*13
-        d.rounded_rectangle((x,615,x+8,628),2,fill='#293835',outline='#546158')
+        x=829+n*13
+        d.rounded_rectangle((x,588,x+8,601),2,fill='#293835',outline='#546158')
         fraction=1 if full else min(1,max(0,(value or 0)/25-n))
         width=round(9*fraction)
-        if width:d.rounded_rectangle((x,615,x+width-1,628),min(width//2,2),fill=ink)
+        if width:d.rounded_rectangle((x,588,x+width-1,601),min(width//2,2),fill=ink)
     if discharging:
-        d.line((863,612,863,628),fill=ink,width=3)
-        d.line([(855,622),(863,630),(871,622)],fill=ink,width=3)
+        d.line((902,585,902,601),fill=ink,width=3)
+        d.line([(894,595),(902,603),(910,595)],fill=ink,width=3)
     elif charging:
-        d.polygon([(865,609),(855,622),(862,622),(859,633),(871,618),(864,618)],fill=C['gold'])
+        d.polygon([(904,582),(894,595),(903,595),(898,606),(910,591),(902,591)],fill=C['gold'])
     elif full:
-        d.line([(855,622),(860,627),(870,614)],fill=ink,width=3)
+        d.line([(894,595),(899,600),(909,587)],fill=ink,width=3)
     elif online:
-        d.line((859,611,859,618),fill=C['gold'],width=2)
-        d.line((867,611,867,618),fill=C['gold'],width=2)
-        d.rounded_rectangle((856,617,870,626),3,fill=C['brass'])
-        d.line((863,626,863,632),fill=C['brass'],width=2)
+        d.line((898,584,898,591),fill=C['gold'],width=2)
+        d.line((906,584,906,591),fill=C['gold'],width=2)
+        d.rounded_rectangle((895,590,909,599),3,fill=C['brass'])
+        d.line((902,599,902,605),fill=C['brass'],width=2)
     else:
-        txt(d,(858,611),'?',14,'dim','bold')
+        txt(d,(897,584),'?',14,'dim','bold')
     mins=s.get('battery_minutes');watts=s.get('battery_watts')
-    detail=''
-    if mins is not None and (charging or discharging):
-        detail=language.tr('FINE' if charging else 'AUT.')+f' ~{mins//60}h {mins%60:02d}m'
-        if watts:detail+=f' · {watts} W'
-    elif discharging:detail=language.tr('AUTONOMIA: IN CALCOLO')
-    if detail:d.text((824,649),detail,anchor='mm',font=font(12),fill=C['dim'])
+    if charging or discharging:
+        txt(d,(823,608),'FINE RICARICA' if charging else 'AUTONOMIA',11,'brass','bold')
+        estimate=f'~{mins//60}h {mins%60:02d}m' if mins is not None else language.tr('In calcolo…')
+        if watts:estimate+=f' · {watts:g} W'
+        txt(d,(823,624),estimate,13,'ink','sans',134,translate=False)
+    elif online and mode=='Not charging':
+        txt(d,(823,616),'Ricarica in pausa',13,'dim','sans',134)
+    d.line((694,648,954,648),fill='#49534a')
+    energy_profile_line(d,s,650)
 
 
-def machine_instrument(d,s):
+def processor_instrument(d,s):
     specs=s.get('machine_specs') or {}
     # Processor package with copper pins and a patinated die.
     for offset in range(0,39,9):
@@ -247,14 +322,28 @@ def machine_instrument(d,s):
         first=(first+' '+words.pop(0)).strip()
     txt(d,(764,482),first or words.pop(0),15,'ink','bold',193,translate=False)
     if words:txt(d,(764,504),' '.join(words),14,'ink','sans',193,translate=False)
-    if specs.get('threads'):txt(d,(764,530),f"{specs['threads']} thread",13,'brass',translate=False)
+    topology=[]
+    for key,label in (('cores','core'),('threads','thread')):
+        count=specs.get(key)
+        if count:
+            name=label+'s' if count!=1 and language.selected()=='en' else label
+            topology.append(f'{count} {name}')
+    txt(d,(764,528),' · '.join(topology),13,'brass','sans',193,translate=False)
+
+
+def machine_instrument(d,s):
+    specs=s.get('machine_specs') or {}
     for x,label,key in [(693,'RAM','ram_gib'),(832,'VOLUME SISTEMA','root_gib')]:
         d.rounded_rectangle((x,557,x+131,622),7,fill=C['dark'],outline='#555440')
         txt(d,(x+9,565),label,11,'brass','bold')
         amount=specs.get(key)
         txt(d,(x+9,586),f'{amount:g} GiB' if amount is not None else '—',17,'ink','bold',115)
-    txt(d,(695,638),'PROFILO ENERGIA',11,'brass','bold')
-    txt(d,(815,635),s.get('energy_label') or '—',15,'gold','bold',140)
+    energy_profile_line(d,s,635)
+
+
+def energy_profile_line(d,s,y):
+    txt(d,(695,y+3),'PROFILO ENERGIA',11,'brass','bold')
+    txt(d,(815,y),s.get('energy_label') or '—',14,'gold','bold',142)
 
 
 ENERGY_BOXES={
@@ -282,7 +371,7 @@ def post(path,data):
 class Dashboard:
     def __init__(self,framebuffer=True):
         self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.energy_choice=None;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
-        self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(994,32,1048,83)),('installer',(1058,32,1112,83)),('cast',(1122,32,1176,83)),('power',(1186,32,1240,83))]
+        self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(930,32,984,83)),('remote',(994,32,1048,83)),('cast',(1058,32,1112,83)),('installer',(1122,32,1176,83)),('power',(1186,32,1240,83))]
         self.last_activity=time.monotonic()
         DRIFT_ACTIVE.unlink(missing_ok=True)
         self.drift=None
@@ -298,7 +387,7 @@ class Dashboard:
         self.screens={}
         self.ignored_inputs={}
         self.keyboard_navigation=False
-        order=['retro','iptv','browser','network','volume_down','mute','volume_up','brightness_down','brightness_up','energy','voice','installer','cast','power']
+        order=['retro','iptv','browser','network','volume_down','mute','volume_up','brightness_down','brightness_up','energy','voice','remote','cast','installer','power']
         self.actions.sort(key=lambda item:order.index(item[0]))
         if framebuffer:
             from display_session import apply
@@ -368,7 +457,6 @@ class Dashboard:
         readings=pathlib.Path('/run/pepisos-console-readings.json')
         while self.running:
             try:
-                first=not self.s
                 home=self.framebuffer and not self.scene_paused and self.drift is None
                 now=time.monotonic()
                 if not self.framebuffer or now>=full_due:
@@ -381,8 +469,7 @@ class Dashboard:
                             with readings.open() as stream:sample=json.load(stream)
                             self.s={**self.s,**sample};last_reading=stamp
                     except (OSError,ValueError):pass
-                if first and type(self) is Dashboard:self.notify('PepisOs','Console di bordo')
-                elif (self.s.get('artcraft_notice_pending') and (not self.scene_paused or not self.framebuffer) and self.drift is None
+                if (self.s.get('artcraft_notice_pending') and (not self.scene_paused or not self.framebuffer) and self.drift is None
                       and not terminal_open() and not current_notice(self.osd,self.s)[0]):
                     event=post('/api/artcraft/notice',{})
                     if event.get('label'):self.notify(event['label'],event['text'])
@@ -532,12 +619,13 @@ class Dashboard:
             self.work.put(('/api/controls',{'action':name}));return
         if name=='network':self.wifi.open(self);return
         if name=='ap':self.work.put(('/api/ap',{}));self.modal=None;return
-        if name in ('retro','iptv','browser','cast','installer'):
+        if name in ('retro','iptv','browser','cast','installer','remote'):
             if name=='iptv' and not self.s.get('internet'):
                 self.modal='offline';return
             try:config=json.loads(pathlib.Path('/etc/pepisos/apps.json').read_text())
             except Exception:config={}
             entry=config.get(name,{});command=entry.get('command',[])
+            if name=='remote':command=['/usr/bin/systemctl','start','--wait','pepisos-remote.service']
             if not command:self.modal=name;return
             if not isinstance(command,list) or not all(isinstance(x,str) for x in command):self.notify('Configurazione','Comando non valido');return
             # Future integrations are fixed root-owned commands, never received from HTTP.
@@ -707,10 +795,10 @@ class Dashboard:
         txt(d,(42,14),'PepisOs',55,'gold','serif')
         txt(d,(43,71),'CONSOLE DI BORDO',27,'brass','serif')
         # Fixed digit centers keep the proportional clock steady as minutes change.
-        for center,digit in zip((861,880,896,912,931),time.strftime('%H:%M')):
+        for center,digit in zip((797,816,832,848,867),time.strftime('%H:%M')):
             left=round(center-font(50,'serif').getlength(digit)/2)
             txt(d,(left,14),digit,50,'gold','serif')
-        txt(d,(851,72),time.strftime('%d . %m . %Y'),13,'dim')
+        txt(d,(787,72),time.strftime('%d . %m . %Y'),13,'dim')
         d.line((40,116,1240,116),fill=C['brass'],width=2)
         # Three destinations, all reachable with mouse and keyboard.
         for name,box in self.actions:
@@ -727,6 +815,12 @@ class Dashboard:
                 d.arc((x-11,y-8,x+11,y+10),0,180,fill=ink,width=3)
                 d.line((x,y+11,x,y+16),fill=ink,width=3);d.line((x-7,y+16,x+7,y+16),fill=ink,width=2)
                 if not s.get('voice_enabled'):d.line((x-15,y+14,x+15,y-15),fill=C['red'],width=2)
+            elif name=='remote':
+                d.rounded_rectangle((x-16,y-13,x+16,y+8),3,outline=C['brass'],width=2)
+                d.line((x,y+8,x,y+14),fill=C['gold'],width=2)
+                d.line((x-9,y+15,x+9,y+15),fill=C['gold'],width=2)
+                d.line([(x-7,y+2),(x+6,y-7),(x+6,y-1)],fill=C['green'],width=2)
+                d.line((x,y-7,x+6,y-7),fill=C['green'],width=2)
             elif name=='installer':
                 d.rounded_rectangle((x-17,y+4,x+17,y+17),3,outline=C['brass'],width=2)
                 d.ellipse((x+9,y+8,x+13,y+12),fill=C['green'])
@@ -746,12 +840,11 @@ class Dashboard:
         gauge(d,192,534,52,s.get('volume'), 'MUTO' if s.get('muted') else str(s.get('volume','—'))+'%')
         gauge(d,508,534,52,s.get('brightness'),(str(s['brightness'])+'%' if s.get('brightness') is not None else '—'))
         present=s.get('battery_present',True if s.get('battery') is not None else None)
-        if present:
-            txt(d,(694,445),'BATTERIA',13,'brass','bold')
-            battery_instrument(d,s)
-        elif present is False:
+        if present is not None:
             txt(d,(694,445),'SPECIFICHE HARDWARE',13,'brass','bold')
-            machine_instrument(d,s)
+            processor_instrument(d,s)
+            if present:battery_instrument(d,s)
+            else:machine_instrument(d,s)
         else:
             txt(d,(694,445),'RILEVAMENTO HARDWARE',13,'brass','bold')
         txt(d,(872,445),'Dettagli  ›',13,'gold','bold',85)
@@ -798,7 +891,7 @@ class Dashboard:
         fields=('volume','muted','brightness','battery_present','battery','ac_online','battery_status',
                 'battery_minutes','battery_watts','voice_enabled','ssid','ip','mode','internet','language')
         return (tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
-                time.strftime('%Y%m%d%H%M'),s.get('machine_specs') if not s.get('battery_present',True) else None,
+                time.strftime('%Y%m%d%H%M'),s.get('machine_specs'),
                 s.get('energy_label'))
 
     def header_help(self):
