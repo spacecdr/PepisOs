@@ -242,6 +242,15 @@ class ArtCraft:
    return [dict(name=v['name'],url=f'http://{k}.localhost:{self.port}/')
            for k,v in sorted(self.state['installed'].items())] if self.state['enabled'] else []
 
+ def take_notice(self):
+  with self.lock:
+   pending=self.state.get('notices',{})
+   if not pending or not self.state['enabled']:return None
+   kind=next(iter(pending.values()))['kind']
+   group={k:v for k,v in pending.items() if v['kind']==kind}
+   self.save(notices={k:v for k,v in pending.items() if k not in group})
+   return dict(kind=kind,apps=[v['name']+' '+v['version'] for v in group.values()])
+
  def configure(self,data):
   with self.lock:
    if not isinstance(data,dict):raise ValueError('Operazione non valida')
@@ -276,8 +285,18 @@ class ArtCraft:
       for k,entry in catalog.items():
        old=self.state['catalog'].get(k,{})
        if old.get('sha')==entry['sha'] and old.get('archive_bytes'):entry['archive_bytes']=old['archive_bytes']
-      self.save(catalog=catalog,checked=int(time.time()))
       ids=[k for k in catalog if update_available(catalog[k],self.state['installed'].get(k))]
+      pending={k:v for k,v in self.state.get('notices',{}).items() if v['kind']=='automatic'}
+      reported={}
+      for k in ids:
+       entry=catalog[k]
+       if self.state.get('reported',{}).get(k)==entry['sha']:
+        reported[k]=entry['sha']
+       previous=self.state.get('notices',{}).get(k,{})
+       if (not self.state['auto'] and k not in reported) or (k in reported and previous.get('kind')=='available'):
+        pending[k]=dict(kind='available',name=entry['name'],version=entry['version'])
+        reported[k]=entry['sha']
+      self.save(catalog=catalog,checked=int(time.time()),notices=pending,reported=reported)
     for index,key in enumerate(ids,1):
      with self.lock:
       if not self.state['enabled'] or (action=='refresh' and not self.state['auto']):break
@@ -286,7 +305,12 @@ class ArtCraft:
       self.progress=dict(name=item['name'],index=index,count=len(ids),phase='download',done=0,total=item.get('archive_bytes'))
      try:self.install(key,item,action=='refresh')
      except Exception as e:
-      with self.lock:self.errors.append(f"{item['name']} · {e}")
+      with self.lock:
+       self.errors.append(f"{item['name']} · {e}")
+       if action=='refresh' and self.state.get('reported',{}).get(key)!=item['sha']:
+        event=dict(kind='available',name=item['name'],version=item['version'])
+        self.save(notices={**self.state.get('notices',{}),key:event},
+                  reported={**self.state.get('reported',{}),key:item['sha']})
   except Exception as e:
    with self.lock:self.errors.append(str(e) or type(e).__name__)
   finally:
@@ -322,7 +346,11 @@ class ArtCraft:
    old_sha=previous.get('sha') if previous.get('sha')!=item['sha'] else previous.get('previous_sha')
    catalog=dict(self.state['catalog'])
    if length and catalog.get(key,{}).get('sha')==item['sha']:catalog[key]={**catalog[key],'archive_bytes':length}
-   self.save(catalog=catalog,installed={**self.state['installed'],key:dict(name=item['name'],version=item['version'],sha=item['sha'],previous_sha=old_sha,installed_bytes=installed_bytes)})
+   pending=dict(self.state.get('notices',{}))
+   pending.pop(key,None)
+   if automatic:
+    pending[key]=dict(kind='automatic',name=item['name'],version=item['version'])
+   self.save(catalog=catalog,notices=pending,installed={**self.state['installed'],key:dict(name=item['name'],version=item['version'],sha=item['sha'],previous_sha=old_sha,installed_bytes=installed_bytes)})
   keep={old_sha,item['sha']}
   for path in parent.iterdir():
    if path.is_dir() and path.name not in keep:shutil.rmtree(path)

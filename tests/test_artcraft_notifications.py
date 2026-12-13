@@ -34,12 +34,23 @@ class ArtCraftTests(unittest.TestCase):
             self.library.install('demo', first, False)
         second, data = self.archive('2.0')
         catalog = {'demo': second, 'extra': second}
-        for automatic in (False, True):
+        for automatic in (False, False, True):
+            already_reported=bool(self.library.state.get('reported'))
             self.library.save(auto=automatic)
             with patch.object(craft, 'craft_catalog', return_value=catalog), \
                  patch.object(craft.ota_common, 'GATE', self.root/'gate'), \
                  patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):
                 self.library.work('refresh', [])
+            persisted=craft.ArtCraft(self.root)
+            notice=persisted.take_notice()
+            if automatic:
+                self.assertEqual(notice,dict(kind='automatic',apps=['Demo 2.0']))
+            elif not already_reported:
+                self.assertEqual(notice,dict(kind='available',apps=['Demo 2.0']))
+            else:
+                self.assertIsNone(notice)
+            self.assertIsNone(persisted.take_notice())
+            self.library=persisted
             self.assertEqual(self.library.errors, [])
             self.assertEqual(set(self.library.state['installed']), {'demo'})
             self.assertEqual(self.library.state['installed']['demo']['version'], '2.0' if automatic else '1.0')

@@ -43,6 +43,7 @@ class InstallerWindow(Gtk.Window):
         super().__init__(title='PepisOs · Installatore')
         self.backend=backend
         self.content=dict.fromkeys(backend.OPTION_LABELS,True)
+        self.copy_options={}
         self.mode='disk'
         self.plan=None
         self.page=''
@@ -88,6 +89,8 @@ class InstallerWindow(Gtk.Window):
 
     def scan(self):
         try:
+            self.copy_options=self.backend.content_options()
+            if 'artcraft' not in self.copy_options:self.content['artcraft']=False
             scan={'upgrade':self.backend.update_choices,'resize':self.backend.resize_choices}.get(self.mode,self.backend.choices)
             self.targets=scan(self.content)
         except (OSError,ValueError,subprocess.CalledProcessError) as exc:
@@ -115,7 +118,7 @@ class InstallerWindow(Gtk.Window):
         self.options={}
         options=Gtk.Grid(column_spacing=16,row_spacing=4)
         self.panel.pack_start(options,False,False,0)
-        for index,(key,text) in enumerate(self.backend.OPTION_LABELS.items() if mode!='upgrade' else []):
+        for index,(key,text) in enumerate(self.copy_options.items() if mode!='upgrade' else []):
             check=Gtk.CheckButton.new_with_label(tr(text))
             check.set_active(self.content[key])
             check.connect('toggled',self.change_content,key)
@@ -186,7 +189,7 @@ class InstallerWindow(Gtk.Window):
         self.content[key]=button.get_active()
         self.scan()
         # Keep keyboard focus on the same option after refreshing capacity.
-        if self.page=='select':self.options[key].grab_focus()
+        if self.page=='select' and key in self.options:self.options[key].grab_focus()
 
     def confirm(self):
         if self.plan is None:return

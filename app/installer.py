@@ -5,6 +5,7 @@ import curses
 import fcntl
 import json
 import os
+import re
 import shutil
 from pathlib import Path
 import subprocess as sp
@@ -56,10 +57,40 @@ def available(node):
 
 ROM_ROOT = Path('/var/lib/pepisos/retro')
 IPTV_ROOT = Path('/var/lib/pepisos/iptv')
+ARTCRAFT_ROOT = Path('/var/lib/pepisos/artcraft')
 BROWSER_HOME = Path('/var/lib/pepisos-browser')
 NM_PROFILES = Path('/etc/NetworkManager/system-connections')
 OPTION_LABELS = {'roms':'ROM', 'iptv':'IPTV (lista, canali e cache)',
-                 'chrome':'Profilo Chrome', 'wifi':'Reti Wi-Fi salvate'}
+                 'chrome':'Profilo Chrome', 'wifi':'Reti Wi-Fi salvate', 'artcraft':'App ArtCraft installate'}
+
+
+def content_options():
+    # An installed release remains usable when ArtCraft is enabled again.
+    try:
+        installed=json.loads((ARTCRAFT_ROOT/'state.json').read_text()).get('installed',{})
+    except FileNotFoundError:
+        installed={}
+    count=sum(1 for app,item in installed.items()
+              if re.fullmatch(r'[a-z0-9][a-z0-9-]{0,50}',app)
+              and re.fullmatch(r'[0-9a-f]{64}',item.get('sha',''))
+              and (ARTCRAFT_ROOT/'apps'/app/item['sha']/'index.html').is_file())
+    options=OPTION_LABELS.copy()
+    if count:
+        from language import tr
+        options['artcraft']=tr(options['artcraft'])+f' ({count})'
+    else:
+        del options['artcraft']
+    return options
+
+
+def clone_preferences(dest,content):
+    if content['artcraft']:return
+    state=dest/ARTCRAFT_ROOT.relative_to('/')/'state.json'
+    if state.is_file():
+        from ota_common import atomic
+        settings=json.loads(state.read_text())
+        if any(settings.get(k) for k in ('installed','reported','notices')):
+            atomic(state,{**settings,'installed':{},'reported':{},'notices':{}})
 
 
 def validate_content(content):
@@ -71,7 +102,8 @@ def validate_content(content):
 
 def content_excludes(content):
     validate_content(content)
-    paths=[]
+    apps=str(ARTCRAFT_ROOT/'apps')
+    paths=[apps+'/*/.stage-*' if content['artcraft'] else apps]
     if not content['roms']:
         paths.extend(str(ROM_ROOT/name) for name in (
             'roms/*','import-dietserver/*','arcade-index.json','arcade-import-report.json',
@@ -135,7 +167,7 @@ def empty_rom_folders(dest):
 
 def omitted_size(content):
     # Count allocated blocks on the source filesystem, excluding mounts.
-    paths=[p for key,p in [('roms',ROM_ROOT/'roms'),('iptv',IPTV_ROOT),('chrome',BROWSER_HOME)]
+    paths=[p for key,p in [('roms',ROM_ROOT/'roms'),('iptv',IPTV_ROOT),('chrome',BROWSER_HOME),('artcraft',ARTCRAFT_ROOT/'apps')]
            if not content[key] and p.is_dir() and p.stat().st_dev==os.stat('/').st_dev]
     if not paths:return 0
     return sum(int(line.split(None,1)[0]) for line in output('du','-sx','-B1',*paths).splitlines())
@@ -480,7 +512,7 @@ def summary(p,content):
                   " una EFI da 512 MiB e una partizione ext4 nello spazio restante.")
     return (label(p)+'\nSerie: '+(p['serial'] or '—')+'\n\n'+detail+
             '\n\n'+'\n'.join(f"{text} · {('copia' if content[key] else 'escludi')}"
-                              for key,text in OPTION_LABELS.items())+
+                              for key,text in content_options().items())+
             '\nCopia PepisOs, applicazioni, account e impostazioni. Installa GRUB UEFI x86-64 '
             'sulla destinazione e verifica il menu. Durante la sincronizzazione finale il pannello web sarà sospeso.\n\nProcedere?')
 
@@ -568,9 +600,10 @@ def ui():
                 continue
             watch()
             return
-        items=[v for key,text in OPTION_LABELS.items() for v in (key,text,'on' if content[key] else 'off')]
+        options=content_options()
+        items=[v for key,text in options.items() for v in (key,text,'on' if content[key] else 'off')]
         result=dialog('--separate-output','--ok-label','Avanti','--cancel-label','Esci',
-                      '--checklist','Contenuti da copiare · Spazio seleziona o deseleziona',15,76,len(OPTION_LABELS),*items)
+                      '--checklist','Contenuti da copiare · Spazio seleziona o deseleziona',15,76,len(options),*items)
         if result.returncode:return
         checked=set(result.stdout.splitlines())
         content={key:key in checked for key in OPTION_LABELS}
@@ -747,6 +780,8 @@ def clone():
     content=request['content']
     if isinstance(content,dict) and set(content)=={'roms','iptv'}:
         content={**content,'chrome':True,'wifi':True}  # Earlier confirmed plan.
+    if isinstance(content,dict) and set(content)==set(OPTION_LABELS)-{'artcraft'}:
+        content={**content,'artcraft':True}  # Older plans copied the entire app library.
     validate_content(content)
     PLAN.unlink()
     if not valid_plan(plan,content): raise RuntimeError('Disco cambiato o in uso')
@@ -790,7 +825,9 @@ def clone():
                 phase('Copia di sistema, applicazioni e dati')
                 sync_files(dest,True,content)
                 phase('Sincronizzazione finale dei dati')
-                with quiet_apps(): sync_files(dest,False,content)
+                with quiet_apps():
+                    sync_files(dest,False,content)
+                    clone_preferences(dest,content)
                 if not content['roms']: empty_rom_folders(dest)
                 phase('Preparazione del kernel e del menu GRUB')
                 # grub-probe sees the intended ESP inside the target.

@@ -690,7 +690,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path=='/api/ota/active':return self.send(200,{'busy':bool(state.get('busy') or iptv_http.store.lock.locked() or rom_http.index_state['busy'] or any((rom_http.ROOT/'incoming').glob('*.part')))})
         if path=='/api/version':return self.send(200,{'name':'PepisOs','version':RELEASE,'release':OTA_BUILD})
         if path=='/api/status':
-            with lock:return self.send(200,dict(state,idle_prompt=idle_monitor.prompt,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
+            with browser_http.craft.lock:
+                craft_pending=bool(browser_http.craft.state['enabled'] and browser_http.craft.state.get('notices'))
+            with lock:return self.send(200,dict(state,artcraft_notice_pending=craft_pending,idle_prompt=idle_monitor.prompt,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
         if path=='/api/captive':return self.send(200,{'captive':not state['internet'],'user-portal-url':'http://'+AP_IP+'/'})
         if state['internet'] and path in ('/generate_204','/gen_204'):return self.send(204,b'')
         if state['internet'] and path=='/hotspot-detect.html':return self.send(200,'<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>','text/html')
@@ -720,6 +722,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return access.endpoint(self,path,data)
             if browser_action and not self.authorized() and data.get('action')!='navigate':return access.challenge(self,path)
             if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
+            if path=='/api/artcraft/notice':
+                event=browser_http.craft.take_notice()
+                if not event:return self.send(200,{})
+                label=language.tr('ArtCraft · Aggiornate automaticamente' if event['kind']=='automatic' else 'ArtCraft · Aggiornamenti disponibili')
+                apps=event['apps']
+                text=apps[0] if len(apps)==1 else apps[0]+' (+'+str(len(apps)-1)+')'
+                instruments.record_event('ArtCraft',label+' · '+', '.join(apps))
+                return self.send(200,dict(label=label,text=text))
             if path=='/api/artcraft':
                 try:return self.send(200,browser_http.craft.configure(data))
                 except (ValueError,OSError) as exc:return self.send(409,{'error':str(exc)})

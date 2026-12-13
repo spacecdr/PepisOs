@@ -350,6 +350,10 @@ class Dashboard:
                 first=not self.s
                 with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
                 if first and type(self) is Dashboard:self.notify('PepisOs','Console di bordo')
+                elif (self.s.get('artcraft_notice_pending') and (not self.scene_paused or not self.framebuffer) and self.drift is None
+                      and not terminal_open() and not current_notice(self.osd,self.s)[0]):
+                    event=post('/api/artcraft/notice',{})
+                    if event.get('label'):self.notify(event['label'],event['text'])
             except Exception:pass
             time.sleep(.10)
     def notify(self,label,text):self.osd={'label':label,'text':text,'time':time.time()}
