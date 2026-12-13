@@ -21,7 +21,7 @@ def main():
    return subprocess.Popen(command,env=env,start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
   return subprocess.Popen(command,env=env,user=user.pw_uid,group=user.pw_gid,extra_groups=os.getgrouplist(user.pw_name,user.pw_gid),start_new_session=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  def close(process):
-  if not process:return
+  if not process or process.poll() is not None:return
   if process is child:
    try:subprocess.run(['systemctl','kill','-s','SIGTERM','pepisos-browser-app.scope'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
    except subprocess.TimeoutExpired:pass
@@ -43,9 +43,25 @@ def main():
   while not stopping:
    (browser_control.PROFILE/'DevToolsActivePort').unlink(missing_ok=True)
    child=launch(command,True);browser_control.STATE.write_text(json.dumps({'pid':child.pid,'started':time.time()}));browser_control.STATE.chmod(0o644)
-   failed=0;last_check=time.monotonic();hung=False
+   failed=0;last_check=time.monotonic();hung=False;exit_requested=False
    while child.poll() is None and not stopping:
-    if browser_control.EXIT.exists():stopping=True;break
+    if browser_control.EXIT.exists():
+     # If the request arrives at startup, wait for the browser to expose its endpoint.
+     if not (browser_control.PROFILE/'DevToolsActivePort').exists() and time.monotonic()-last_check<10:
+      time.sleep(.2)
+      continue
+     browser_control.EXIT.unlink(missing_ok=True)
+     exit_requested=True
+     try:browser_control.cdp('Browser.close')
+     except Exception:
+      # Wayland's close request is the same one sent by the window close button.
+      if child.poll() is None:
+       try:subprocess.run(['swaymsg','-s',session['SWAYSOCK'],'[app_id="(?i)(google-chrome|pepisos-browser|chromium|chrome).*"] kill'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+       except (OSError,subprocess.TimeoutExpired):pass
+    if exit_requested:
+     # A page may need user confirmation. Never escalate an ordinary exit to signals.
+     time.sleep(.25)
+     continue
     if time.monotonic()-last_check>10:
      last_check=time.monotonic()
      try:browser_control.cdp('Runtime.evaluate',{'expression':'1','returnByValue':True},timeout=3);failed=0
@@ -53,7 +69,7 @@ def main():
      if failed>=9:hung=True;break
     time.sleep(.3)
    code=child.poll();close(child)
-   if stopping or (not hung and code==0):break
+   if stopping or exit_requested or (not hung and code==0):break
    crashes+=1
    if crashes>=4:break
    print('Browser recovery restart',crashes,flush=True)

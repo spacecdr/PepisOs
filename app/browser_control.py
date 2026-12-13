@@ -58,12 +58,19 @@ def reset_profile():
 
 def cdp(method,params=None,timeout=3):
  import websocket
- port=int((PROFILE/'DevToolsActivePort').read_text().splitlines()[0])
+ endpoint=(PROFILE/'DevToolsActivePort').read_text().splitlines()
+ port=int(endpoint[0])
  if not 1024<=port<=65535:raise ValueError('Porta browser non valida')
- opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
- with opener.open(f'http://127.0.0.1:{port}/json/list',timeout=timeout) as r:targets=json.load(r)
- page=next(t for t in targets if t.get('type')=='page')
- url=page['webSocketDebuggerUrl'];parsed=urllib.parse.urlsplit(url)
+ if method=='Browser.close':
+  # The browser endpoint remains available even if a tab is frozen or already closing.
+  if len(endpoint)<2 or not endpoint[1].startswith('/devtools/browser/'):raise ValueError('Endpoint browser non valido')
+  url=f'ws://127.0.0.1:{port}'+endpoint[1]
+ else:
+  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+  with opener.open(f'http://127.0.0.1:{port}/json/list',timeout=timeout) as r:targets=json.load(r)
+  page=next(t for t in targets if t.get('type')=='page')
+  url=page['webSocketDebuggerUrl']
+ parsed=urllib.parse.urlsplit(url)
  if parsed.scheme!='ws' or parsed.hostname not in ('127.0.0.1','localhost') or parsed.port!=port:raise ValueError('Endpoint browser non valido')
  ws=websocket.create_connection(url,timeout=timeout,suppress_origin=True)
  try:
