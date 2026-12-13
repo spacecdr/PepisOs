@@ -22,6 +22,8 @@ La [ver. **3.3**](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) corregg
 
 In **Telegrafo → Voce** puoi attivare «Pepis sospendi» per mettere il computer in sospensione. **Spegni / Arresta**, **Esci / Stop**, **Retrogaming / Giochiamo** e **IPTV / TV** hanno ciascuno un solo interruttore. Pronuncia «Pepis» seguito da una delle due alternative. Per TV e per la parte finale di IPTV puoi dire sia «tivù» sia «tivì».
 
+«Pepis alza luminosità» e «Pepis abbassa luminosità» regolano lo schermo di 5 punti percentuali per volta sui dispositivi compatibili. Puoi anche dire «la luminosità». Dalla console, «Pepis AirPlay» o «Pepis trasmetti schermo» apre Ricezione.
+
 ## Novità di PepisOs 3.2
 
 - **ArtCraft nel Telegrafo.** Sfoglia il catalogo firmato delle app web, scegli una o più app e aprile dalla pagina iniziale di Chrome. Ogni scheda mostra la dimensione del download, lo spazio della versione installata e gli aggiornamenti disponibili. La barra distingue download ed estrazione. Puoi aggiornare a mano o attivare gli aggiornamenti automatici con notifica sulla console.
@@ -89,7 +91,7 @@ DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e
 
 ### Ho già la 3.3. Come ricevo i nuovi comandi vocali?
 
-Se in **Voce**, sotto **IPTV / TV**, trovi le pronunce «tivù» e «tivì», hai già la revisione aggiornata. Se hai già la 3.3 e la descrizione non riporta le due pronunce, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
+Se in **Voce** trovi **AirPlay / Trasmetti schermo**, hai già la revisione aggiornata. Se hai già la 3.3 e questo interruttore manca, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
 
 <details>
 <summary>Riapplica la 3.3 già installata</summary>

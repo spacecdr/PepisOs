@@ -671,6 +671,8 @@ def spoken(action,app):
     idle_monitor.reset()
     if action in ('up','down','mute'):
         controls('mute' if action=='mute' else 'voice_'+action)
+    elif action in ('brightness_up','brightness_down'):
+        controls(action)
     elif action in power.COMMANDS:
         update(osd={'label':'Alimentazione','text':{'poweroff':'Spegnimento','reboot':'Riavvio','suspend':'Sospensione'}[action],'time':time.time()})
         power.request(action,'Voce')
@@ -679,7 +681,7 @@ def spoken(action,app):
         except (ValueError,OSError) as exc:
             update(osd={'label':'IPTV','text':str(exc),'time':time.time()})
             return False
-    elif app=='home' and action in ('retro','iptv','browser'):
+    elif app=='home' and action in ('retro','iptv','browser','cast'):
         if mic_suspended:return False
         if action=='iptv' and not state.get('internet'):return False
         ota_common.launch_marker(action).touch()

@@ -20,6 +20,9 @@ COMMANDS={
     'browser':('Chrome',('chrome',),{'home'}),
     # Use distinct Italian pronunciations: duplicate Vosk spellings split confidence.
     'iptv':('IPTV / TV',('tivù','ti vi','i pi tivù','i pi ti vi'),{'home'}),
+    'cast':('AirPlay / Trasmetti schermo',('airplay','trasmetti schermo','trasmetti lo schermo'),{'home'}),
+    'brightness_up':('Alza luminosità',('alza luminosità','alza la luminosità'),None),
+    'brightness_down':('Abbassa luminosità',('abbassa luminosità','abbassa la luminosità'),None),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
     'previous':('Canale indietro',('canale indietro',),{'iptv'}),
     'up':('Alza volume',('alza volume',),None),
@@ -32,6 +35,7 @@ COMMANDS={
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
 DESCRIPTIONS={
+    "cast": "Apre Ricezione dalla console per ricevere audio e video da un altro dispositivo.",
     "retro": "Apre la sala giochi dalla console.",
     "browser": "Apre il browser dalla console.",
     "iptv": "Dalla console, con Internet disponibile, pronuncia «Pepis tivù» o «Pepis tivì».",
@@ -44,11 +48,12 @@ DESCRIPTIONS={
 }
 ENGLISH={
     'browser':('chrome',),'retro':('retro gaming',"let's play",'play games'),'iptv':('i p t v','watch tv','tv','t v'),
+    'cast':('air play','cast screen'),'brightness_up':('brightness up',),'brightness_down':('brightness down',),
     'next':('next channel',),'previous':('previous channel',),'up':('volume up',),'down':('volume down',),
     'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop'),'aliases':(),
 }
 MODELS={'it':'vosk-model-small-it-0.22','en':'vosk-model-small-en-us-0.15'}
-RESERVED={'iptv','ip tv','i pi ti vu','ti vu','tivvù'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
+RESERVED={'air play','iptv','ip tv','i pi ti vu','ti vu','tivvù'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
 
 def normalize(text):
     return ' '.join(unicodedata.normalize('NFC',text).lower().split())

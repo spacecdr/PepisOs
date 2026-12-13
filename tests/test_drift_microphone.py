@@ -20,8 +20,18 @@ class DriftMicrophoneTests(unittest.TestCase):
                     self.assertEqual(voice.grammar(app)['pepis '+phrase], 'exit')
                     self.assertNotIn(phrase, voice.grammar(app))
                     self.assertNotIn('pepis '+phrase, voice.grammar('home'))
+            for app in ('home','drift','iptv','browser','retro','other'):
+                for direction,verb in [('up','alza'),('down','abbassa')]:
+                    for article in ('','la '):
+                        phrase=verb+' '+article+'luminosità'
+                        self.assertEqual(voice.grammar(app)['pepis '+phrase],'brightness_'+direction)
+                        self.assertNotIn(phrase,voice.grammar(app))
+                if app not in ('home','drift'):
+                    self.assertNotIn('pepis airplay',voice.grammar(app))
             for phrases,action in [(('spegni','arresta'),'poweroff'),(('sospendi',),'suspend'),
                                    (('tivù','ti vi','i pi tivù','i pi ti vi'),'iptv'),
+                                   (('airplay','trasmetti schermo','trasmetti lo schermo'),'cast'),
+                                   (('alza luminosità',),'brightness_up'),(('abbassa luminosità',),'brightness_down'),
                                    (('retrogaming','giochiamo'),'retro'),(('esci','stop'),'exit')]:
                 app='browser' if action=='exit' else 'home'
                 for phrase in phrases:self.assertEqual(voice.grammar(app)['pepis '+phrase],action)
