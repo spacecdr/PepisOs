@@ -1,0 +1,91 @@
+"""Richiede l'aggiornamento firmato da PepisOs 2.7 a PepisOs 3.3."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+RELEASE = '3.3'
+REPO = 'https://github.com/spacecdr/PepisOs.git'
+TIMER = 'pepisos-ota-process.timer'
+
+
+def installation():
+    roots = [p for p in (Path('/opt/pepisos'), Path('/opt/corebook'))
+             if (p / 'controller.py').is_file() and (p / 'RELEASE').is_file()]
+    if len(roots) != 1:
+        raise RuntimeError('Impossibile identificare una sola installazione di PepisOs.')
+    return roots[0]
+
+
+def dependencies():
+    packages = [pkg for exe, pkg in [('git', 'git'), ('ssh-keygen', 'openssh-client')]
+                if not shutil.which(exe)]
+    if packages:
+        print('Installazione dei componenti OTA mancanti: ' + ', '.join(packages), flush=True)
+        subprocess.run(['apt-get', 'update'], check=True)
+        subprocess.run(['apt-get', '--no-remove', '--no-install-recommends', '-y',
+                        'install', *packages], check=True,
+                       env={**os.environ, 'DEBIAN_FRONTEND': 'noninteractive'})
+
+
+def download(ota):
+    signers = ota.CONFIG / 'allowed_signers'
+    if not signers.is_file():
+        raise RuntimeError('Manca la chiave di verifica OTA in ' + str(signers))
+    args = ['git', '-c', 'gpg.format=ssh', '-c', 'gpg.ssh.allowedSignersFile=' + str(signers)]
+    env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GIT_CONFIG_GLOBAL='/dev/null',
+               GIT_CONFIG_NOSYSTEM='1')
+    if not ota.CACHE.exists():
+        subprocess.run([*args, 'init', '--bare', str(ota.CACHE)], env=env, check=True)
+    ref = 'refs/pepisos/download/v' + RELEASE
+    local = [*args, '-C', str(ota.CACHE)]
+    print('Scarico la 3.3 da GitHub e ne verifico la firma…', flush=True)
+    subprocess.run([*local, 'fetch', '--depth=1', '--no-tags', REPO,
+                    '+refs/tags/v' + RELEASE + ':' + ref], env=env, check=True, timeout=1800)
+    oid = subprocess.check_output([*local, 'rev-parse', ref], env=env, text=True).strip()
+    subprocess.run([*local, 'verify-tag', oid], env=env, check=True)
+    header = ota.git('-C', ota.CACHE, 'cat-file', 'tag', oid).split(b'\n\n', 1)[0].splitlines()
+    if b'tag v3.3' not in header or ota.git('-C', ota.CACHE, 'show', oid + ':app/RELEASE').strip() != b'3.3':
+        raise RuntimeError('Il tag firmato o il contenuto non corrisponde alla 3.3.')
+    return oid
+
+
+def main():
+    if os.geteuid() != 0:
+        raise RuntimeError('Esegui il comando con sudo.')
+    root = installation()
+    installed = (root / 'RELEASE').read_text().strip()
+    if installed == RELEASE:
+        print('PepisOs 3.3 è già installato.')
+        return
+    if installed not in ('2.7', '2.11'):
+        raise RuntimeError('Questo aggiornamento richiede PepisOs 2.7.')
+    sys.path.insert(0, str(root))
+    import ota_worker as ota
+
+    if ota.APP != root:
+        raise RuntimeError('Il client OTA punta a un’altra installazione.')
+    dependencies()
+    ota.DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with ota.locked(ota.DATA / 'worker.lock'):
+        if (root / 'RELEASE').read_text().strip() != installed or ota.MARKER.exists():
+            raise RuntimeError('Installazione cambiata o ripristino OTA in sospeso. Riprova dopo il ripristino.')
+        oid = download(ota)
+        # The 2.7 timer retries every five seconds, including after the overlay closes.
+        subprocess.run(['systemctl', 'start', TIMER], check=True)
+        ota.git('-C', ota.CACHE, 'update-ref', 'refs/pepisos/verified', oid)
+        with ota.state() as state:
+            state.update(available=RELEASE, oid=oid, checked=int(time.time()), checking=False,
+                         manual=True, deadline=0, deferred_until=0, error='', phase='waiting')
+    subprocess.run(['systemctl', 'start', '--no-block', 'pepisos-ota-process.service'], check=True)
+    print('3.3 verificata. Chiudi il terminale e lascia aperta la schermata principale.\n'
+          'PepisOs installerà l’aggiornamento. Puoi seguirlo nel Telegrafo, sotto Sistema → Aggiornamenti.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        sys.exit('Aggiornamento: ' + str(exc))

@@ -89,6 +89,16 @@ DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e
 
 ## FAQ
 
+### Come aggiorno la 2.7 se il Telegrafo non trova la 3.3?
+
+Dalla schermata principale premi **Ctrl+Maiusc+T** ed esegui il comando seguente. Se `sudo` chiede la password, inserisci quella del tuo utente `dietpi`.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/spacecdr/PepisOs/main/tools/aggiorna-3.3.py | sudo python3 -I -
+```
+
+Quando compare **«3.3 verificata»**, chiudi il terminale e lascia aperta la schermata principale. L’installazione prosegue tramite il servizio OTA anche dopo la chiusura del terminale. Puoi seguirla nel **Telegrafo → Sistema → Aggiornamenti**.
+
 ### Ho già la 3.3. Come ricevo i nuovi comandi vocali?
 
 Se nella descrizione di **Esci / Stop** in **Voce** manca **Ricezione**, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
