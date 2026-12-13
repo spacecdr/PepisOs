@@ -18,7 +18,8 @@ DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
 COMMANDS={
     'retro':('Retrogaming / Giochiamo',('retrogaming','retro gaming','retrò gaming','giochiamo'),{'home'}),
     'browser':('Chrome',('chrome',),{'home'}),
-    'iptv':('IPTV / TV',('iptv','i pi ti vu','tv','tivù','tivvù','ti vu'),{'home'}),
+    # Use distinct Italian pronunciations: duplicate Vosk spellings split confidence.
+    'iptv':('IPTV / TV',('tivù','ti vi','i pi tivù','i pi ti vi'),{'home'}),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
     'previous':('Canale indietro',('canale indietro',),{'iptv'}),
     'up':('Alza volume',('alza volume',),None),
@@ -33,7 +34,7 @@ COMMANDS={
 DESCRIPTIONS={
     "retro": "Apre la sala giochi dalla console.",
     "browser": "Apre il browser dalla console.",
-    "iptv": "Apre la TV dalla console quando Internet è disponibile.",
+    "iptv": "Dalla console, con Internet disponibile, pronuncia «Pepis tivù» o «Pepis tivì».",
     "mute": "Ripeti il comando per riattivare l’audio.",
     "poweroff": "Spegne completamente il computer.",
     "suspend": "Mette in pausa il computer. Al risveglio ritrovi la sessione.",
@@ -47,7 +48,7 @@ ENGLISH={
     'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop'),'aliases':(),
 }
 MODELS={'it':'vosk-model-small-it-0.22','en':'vosk-model-small-en-us-0.15'}
-RESERVED={'i pi tivù','ip tv'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
+RESERVED={'iptv','ip tv','i pi ti vu','ti vu','tivvù'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
 
 def normalize(text):
     return ' '.join(unicodedata.normalize('NFC',text).lower().split())
