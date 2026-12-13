@@ -13,7 +13,7 @@ CONFIG=Path('/etc/pepisos/ota')
 GATE=Path('/run/pepisos-maintenance.lock')
 REPO='https://github.com/spacecdr/PepisOs.git'
 def launch_marker(application, runtime=Path('/run')):
-    if application not in ('retro','iptv','cast'):
+    if application not in ('retro','iptv','cast','browser'):
         raise ValueError('Applicazione sconosciuta')
     namespace = Path(__file__).resolve().parent.name
     return runtime / ((namespace if namespace=='corebook' else 'pepisos')+'-'+application+'-launch')

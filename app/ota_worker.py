@@ -74,7 +74,7 @@ def get_json(path):
 def idle():
     from voice import context
     if context()!='home':return False
-    if any(launch_marker(app).exists() for app in ('retro','iptv','cast')):return False
+    if any(launch_marker(app).exists() for app in ('retro','iptv','cast','browser')):return False
     for unit in ('pepisos-clone','pepisos-installer','pepisos-terminal'):
         if sp.run(['systemctl','is-active','--quiet',unit]).returncode==0:return False
     try:
@@ -129,6 +129,9 @@ def backup(app,transaction,files):
 def restore(app,transaction):
     record=read(transaction/'ready.json',None)
     if not record:return
+    if (transaction/'system.json').exists():
+        from offline_update import restore_system
+        restore_system(app.parent.parent,transaction)
     for name in record['files']:
         if name not in FILES:raise ValueError('Backup non valido')
         if name in record['absent']:(app/name).unlink(missing_ok=True)
@@ -152,6 +155,64 @@ def healthy(release):
         time.sleep(1)
     raise RuntimeError('Verifica di console e web fallita')
 
+def capsule_from_tag(oid,release,stage):
+    import tarfile
+    from offline_update import save_capsule
+    git('-C',CACHE,'verify-tag',oid)
+    tag_header=git('-C',CACHE,'cat-file','tag',oid).split(b'\n\n',1)[0].splitlines()
+    if ('tag v'+release).encode() not in tag_header:raise ValueError('Tag diverso dalla release richiesta')
+    if git('-C',CACHE,'show',oid+':app/RELEASE').decode().strip()!=release:
+        raise ValueError('Inventario richiesto per una release diversa')
+    target=stage/'system-release'
+    if git('-C',CACHE,'ls-tree',oid,'system-release'):
+        archive=stage/'managed.tar'
+        git('-C',CACHE,'archive','--format=tar','--output='+str(archive),oid,'system-release')
+        with tarfile.open(archive) as tar:
+            for member in tar:
+                if member.isdir():continue
+                if not member.isfile() or not re.fullmatch(r'system-release/(manifest\.json|objects/[0-9a-f]{64})',member.name):
+                    raise ValueError('Formato archivio di sistema non valido')
+                dest=stage/member.name
+                dest.parent.mkdir(parents=True,exist_ok=True)
+                with tar.extractfile(member) as stream,dest.open('xb') as out:shutil.copyfileobj(stream,out)
+        archive.unlink()
+        return save_capsule(target,Path('/'),release)
+    if version(release)>version('3.1'):raise ValueError('Release priva del relativo inventario di sistema')
+    return None
+
+
+def reconcile_installed():
+    # Also runs after a pre-manifest updater installs the new worker.
+    from offline_update import system_capsule,provision_system
+    if APP.name!='pepisos':return
+    release=(APP/'RELEASE').read_text().strip()
+    payload=system_capsule(Path('/'),release)
+    ready=read(DATA/'system-ready.json',{})
+    if ready.get('release')==release and payload.is_dir() and not (DATA/'system-pending').is_file():return
+    if version(release)<=version('3.1') and not (DATA/'system-pending').is_file():return
+    retry=Path('/run/pepisos-system-repair-attempt')
+    if retry.exists() and time.time()-retry.stat().st_mtime<300:return
+    if not idle():return
+    with locked(GATE,wait=False):
+        retry.touch()
+        if not payload.is_dir():
+            # A later network check can advance the verified ref past this installation.
+            try:oid=git('-C',CACHE,'rev-parse','refs/pepisos/verified').decode().strip()
+            except sp.CalledProcessError:oid=''
+            if not oid or git('-C',CACHE,'show',oid+':app/RELEASE').decode().strip()!=release:
+                if not CACHE.exists():git('init','--bare',CACHE)
+                remote_git('-C',CACHE,'fetch','--depth=1','--no-tags',REPO,'refs/tags/v'+release)
+                oid=git('-C',CACHE,'rev-parse','FETCH_HEAD').decode().strip()
+            with tempfile.TemporaryDirectory(dir=DATA) as stage:
+                payload=capsule_from_tag(oid,release,Path(stage))
+        if payload:
+            provision_system(Path('/'),payload,release)
+            (DATA/'system-pending').unlink(missing_ok=True)
+            retry.unlink(missing_ok=True)
+            with state() as current:
+                if current.get('phase')=='error':current.update(phase='current',error='')
+
+
 def install(s,folder):
     # Readers that launch applications or start uploads share this lock.
     with locked(GATE,wait=False):
@@ -159,9 +220,13 @@ def install(s,folder):
         with state() as current:
             if current.get('available')!=s['available'] or not due(current):return False
             current.update(phase='installing',deadline=0)
+        payload=capsule_from_tag(s['oid'],s['available'],folder)
         files=[n for n in FILES if n!='RELEASE']+['RELEASE']
         backup(APP,TRANSACTION,files)
         try:
+            if payload and APP.name=='pepisos':
+                from offline_update import provision_system
+                provision_system(Path('/'),payload,s['available'],TRANSACTION)
             sp.run(['systemctl','stop',*UNITS],check=True)
             for name in files:copy_atomic(folder/name,APP/name)
             sync_dir(APP)
@@ -213,6 +278,7 @@ def process():
         boot_marker.touch()
     if Path('/etc/grub.d/12_pepisos_gparted').exists() or Path('/boot/live/gparted.iso').exists():
         with locked(GATE,wait=False):retire_gparted()
+    reconcile_installed()
     s=snapshot()
     if not s.get('available'):
         if APP.name=='corebook':

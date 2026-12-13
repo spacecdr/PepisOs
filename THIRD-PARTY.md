@@ -5,3 +5,5 @@
 - Additional [Libretro cores](https://github.com/libretro) include MAME 2000, MAME 2003, FinalBurn Neo, Beetle PSX and PCE Fast, Mupen64Plus-Next, PPSSPP, Stella and DOSBox Pure. Game and BIOS content is supplied by the owner.
 - [Vosk API](https://github.com/alphacep/vosk-api) and [Italian and English offline models](https://alphacephei.com/vosk/models).
 - [Pirata One](https://fonts.google.com/specimen/Pirata+One) is distributed with the SIL Open Font License in the bootstrap font directory.
+
+The development system inventory includes compressed copies of the packaged runtime files from the clean USB distribution, including the third-party components listed above. The inventory stores each file by its SHA-256 digest.

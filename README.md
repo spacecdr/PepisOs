@@ -12,7 +12,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 
 | | Cosa puoi fare |
 | --- | --- |
-| **Retrogaming** | Sfoglia giochi, recenti e preferiti in EmulationStation e gioca offline con RetroArch. Usa tastiera o joypad compatibili USB e Bluetooth. Nei giochi arcade premi **2** per la monetina, **1** per Start ed **Esc** per uscire. Carica le tue ROM dal pannello web. |
+| **Retrogaming** | Sfoglia giochi, recenti e preferiti in EmulationStation e gioca con RetroArch. Usa tastiera o joypad compatibili USB e Bluetooth. Nei giochi arcade premi **2** per la monetina, **1** per Start ed **Esc** per uscire. Carica le tue ROM dal pannello web. |
 | **IPTV** | Importa una playlist M3U da file o indirizzo web e scegli i bouquet da mostrare. Sul televisore hai canali e preferiti, riproduzione a schermo intero e menu in sovrimpressione. **Invio** o **Esc** richiama la lista durante la visione. **F4** torna alla console. |
 | **Browser** | Chromium si apre con i suoi controlli nativi. Il profilo conserva accessi e cookie. Chiudi l’ultima finestra per tornare alla schermata principale. |
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
@@ -30,7 +30,7 @@ Il Telegrafo applica le preferenze appena le cambi. In **Sistema** trovi schede 
 
 ## Voce, IPTV e registro eventi
 
-Pronuncia **Pepis** all’inizio di ogni comando, anche per i canali associati. Per esempio, «Pepis giochiamo», «Pepis esci» o «Pepis canale avanti». Nel Telegrafo, sotto **IPTV → Parole dei canali**, salva solo la frase, ad esempio «cinema». Per sintonizzarti pronuncia «Pepis cinema».
+Pronuncia **Pepis** all’inizio di ogni comando, anche per i canali associati. Per esempio, «Pepis Chrome», «Pepis giochiamo», «Pepis esci» o «Pepis canale avanti». Nel Telegrafo, sotto **IPTV → Parole dei canali**, salva solo la frase, ad esempio «cinema». Per sintonizzarti pronuncia «Pepis cinema».
 
 Se un canale si interrompe o il video smette di avanzare, il player riapre il flusso. Effettua tre tentativi rapidi, poi attende 30 secondi e ricomincia. Cambiare canale annulla i tentativi del precedente.
 
@@ -72,3 +72,7 @@ L’installatore grafico e il comando `pepisos-installa` permettono di copiare i
 ## Sotto la scocca
 
 DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e SDL la grafica, PulseAudio le uscite audio. [Codice delle applicazioni](app/) · [Configurazione del sistema](bootstrap/) · [Componenti e licenze](THIRD-PARTY.md)
+
+### Preparazione del contenuto di sistema
+
+Per preparare una release, genera `system-release` dalla radice Linux pulita usata per lo ZIP con `python3 tools/system_payload.py RADICE_PULITA DIRECTORY_NUOVA`. Includi il risultato nel tag firmato e in `/usr/share/pepisos/system-release/VERSIONE` nell’immagine. Il pannello, i servizi, i core, i modelli vocali, i temi e le dipendenze hanno così la stessa sorgente. I pacchetti Debian mancanti richiedono l’accesso ai repository. L’installatore su disco rimovibile prepara i file sul disco di destinazione e completa i pacchetti al suo primo avvio. ROM, salvataggi, catalogo IPTV, reti, profili e preferenze personali restano sul dispositivo aggiornato.

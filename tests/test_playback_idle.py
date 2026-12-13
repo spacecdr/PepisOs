@@ -17,6 +17,7 @@ class PlaybackIdleTests(unittest.TestCase):
         self.addCleanup(stack.close)
         self.runtime = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         stack.enter_context(patch.object(power, 'RUNTIME', self.runtime))
+        stack.enter_context(patch('ota_common.GATE', self.runtime / 'maintenance.lock'))
         self.drift_active = self.runtime / 'pepisos-drift-active'
         stack.enter_context(patch('dashboard.DRIFT_ACTIVE', self.drift_active))
 

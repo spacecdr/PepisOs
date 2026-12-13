@@ -32,7 +32,7 @@ The control panel applies preferences as you change them. Separate System tabs g
 
 On laptops with a lid switch, closing the lid suspends the system. Waking on lid open depends on the firmware.
 
-Start every voice command with **Pepis**, including channel shortcuts. Say “Pepis play games”, “Pepis exit” or “Pepis next channel”. Under **IPTV → Channel words**, save just the phrase, such as “cinema”, then say “Pepis cinema”.
+Start every voice command with **Pepis**, including channel shortcuts. Say “Pepis Chrome”, “Pepis play games”, “Pepis exit” or “Pepis next channel”. Under **IPTV → Channel words**, save just the phrase, such as “cinema”, then say “Pepis cinema”.
 
 If a channel disconnects or its video stops advancing, the player makes three quick reconnection attempts, waits 30 seconds and tries again. Changing channels cancels the previous retry cycle.
 
@@ -45,3 +45,7 @@ After five minutes on the idle home console, copper, brass and patinated-green s
 ## Components and source
 
 The image includes DietPi on Debian, GRUB, Plymouth, Sway, PulseAudio, Chromium, RetroArch, EmulationStation and Vosk. Debian package metadata and copyright notices are installed under `/usr/share/doc`. Other component sources and notices are listed in [Third-party components](THIRD-PARTY.md).
+
+### Preparing the system payload
+
+Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. Include the result in the signed tag and at `/usr/share/pepisos/system-release/VERSION` on the image. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.

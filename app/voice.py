@@ -17,6 +17,7 @@ RUNTIME=Path('/opt/pepisos/voice-runtime')
 DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
 COMMANDS={
     'retro':('Retrogaming',('retrogaming','retro gaming','retrò gaming'),{'home'}),
+    'browser':('Chrome',('chrome',),{'home'}),
     'games':('Giochiamo',('giochiamo',),{'home'}),
     'iptv':('IPTV',('iptv','i pi ti vu'),{'home'}),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
@@ -31,7 +32,7 @@ COMMANDS={
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
 ENGLISH={
-    'retro':('retro gaming',),'games':("let's play",'play games'),'iptv':('i p t v','watch tv'),
+    'browser':('chrome',),'retro':('retro gaming',),'games':("let's play",'play games'),'iptv':('i p t v','watch tv'),
     'next':('next channel',),'previous':('previous channel',),'up':('volume up',),'down':('volume down',),
     'mute':('mute',),'poweroff':('shut down',),'reboot':('restart',),'exit':('exit',),'stop':('stop',),'aliases':(),
 }

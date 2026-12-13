@@ -1,0 +1,4685 @@
+{
+ "files": {
+  "boot/grub/themes/pepisos/background.png": {
+   "hash": "4b865afb06be915e3ece23bfd5693ec5ff8c8ace23ea0a1975015dd5702ec599",
+   "mode": 420,
+   "size": 39903
+  },
+  "boot/grub/themes/pepisos/bold22.pf2": {
+   "hash": "b79be28a0422d85f12c6740019926fdd29309002cd3a74383781996ca0e5b4d8",
+   "mode": 420,
+   "size": 294905
+  },
+  "boot/grub/themes/pepisos/regular18.pf2": {
+   "hash": "bf9b352ef33f37334995e754d7c5e02e3bdc1a40cb9a7e8bc25a78e514537fb0",
+   "mode": 420,
+   "size": 225525
+  },
+  "boot/grub/themes/pepisos/regular22.pf2": {
+   "hash": "f10b4c9ac9772eb142eafd993922d9add4e88d5a178ff98be1687c63c9dada53",
+   "mode": 420,
+   "size": 277949
+  },
+  "boot/grub/themes/pepisos/theme.txt": {
+   "hash": "5eb45aa0ac6dbfbc3582d42559c888b2168925b2cc11d7687e186d42d470ab15",
+   "mode": 420,
+   "size": 1002
+  },
+  "etc/NetworkManager/conf.d/90-pepisos.conf": {
+   "hash": "499996113f5d75bfebfdbfe4be7193e0d56ec488281153c7d959a3eec67ad71a",
+   "mode": 420,
+   "size": 115
+  },
+  "etc/NetworkManager/conf.d/91-pepisos-scan.conf": {
+   "hash": "e2d0ebda1b12960515507087d54af1e3add6ffd789541e31bfce79d1e51a318a",
+   "mode": 420,
+   "size": 50
+  },
+  "etc/NetworkManager/conf.d/93-pepisos-route-priority.conf": {
+   "hash": "b73a2c5c1fb16413e7ed04750b0a77b1a40e0cf9be4f64877e0ae52ddc9ed753",
+   "mode": 420,
+   "size": 196
+  },
+  "etc/NetworkManager/dispatcher.d/95-pepisos-ota": {
+   "hash": "bdb44170bc843739ff65c247260b00cb691dd83f30b989962aa950432e6886b5",
+   "mode": 493,
+   "size": 99
+  },
+  "etc/asound.conf": {
+   "hash": "40c2a24fc4f9cefa6ca4590072ecf85e1380ca152e43d549cab4ba3d7c2c061b",
+   "mode": 420,
+   "size": 140
+  },
+  "etc/avahi/avahi-daemon.conf": {
+   "hash": "d305f53034c4152ff575977f34d37b399bc04b55a0906c6decb948642478d641",
+   "mode": 420,
+   "size": 215
+  },
+  "etc/avahi/services/telecomando.service": {
+   "hash": "f28eb315c45b63ef00e466a95c58ea7073f4a9544a18b49c6b271adf5c956176",
+   "mode": 420,
+   "size": 286
+  },
+  "etc/default/grub.d/90-pepisos.cfg": {
+   "hash": "53e5161b94fb12bfe81a0dcbf0270db47aff3acf095256cf56cca50cc4971d2b",
+   "mode": 420,
+   "size": 493
+  },
+  "etc/pepisos/apps.json": {
+   "hash": "d878dbf871f26f5c0507ce2ff72fec0618408529556484d754d02e0cae2e1523",
+   "mode": 420,
+   "size": 689
+  },
+  "etc/pepisos/pulse.pa": {
+   "hash": "ceb6924df0e59ba79457b09feffe229aba5eaec1a47a68e549a2805aafe134a9",
+   "mode": 420,
+   "size": 412
+  },
+  "etc/pepisos/sway.conf": {
+   "hash": "3c3efac31ef28bbe723dc0a8bb183d6cbaf5f9e56939b53e5c0b5c94f22537a8",
+   "mode": 420,
+   "size": 832
+  },
+  "etc/pepisos/touchpad.conf": {
+   "default": true,
+   "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "mode": 420,
+   "size": 0
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-audio.service": {
+   "link": "/etc/systemd/system/pepisos-audio.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-controller.service": {
+   "link": "/etc/systemd/system/pepisos-controller.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-dashboard.service": {
+   "link": "/etc/systemd/system/pepisos-dashboard.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-display.service": {
+   "link": "/etc/systemd/system/pepisos-display.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-hardware-log.service": {
+   "link": "/etc/systemd/system/pepisos-hardware-log.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-hotkeys.service": {
+   "link": "/etc/systemd/system/pepisos-hotkeys.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-keep-awake.service": {
+   "link": "/etc/systemd/system/pepisos-keep-awake.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-mdns-alias.service": {
+   "link": "/etc/systemd/system/pepisos-mdns-alias.service"
+  },
+  "etc/systemd/system/multi-user.target.wants/pepisos-ota-recover.service": {
+   "link": "/etc/systemd/system/pepisos-ota-recover.service"
+  },
+  "etc/systemd/system/pepisos-audio.service": {
+   "hash": "197033cc6b7cb953bcdad91fe09b89859cec6f7f72ad5025937ac8d110eee82f",
+   "mode": 420,
+   "size": 542
+  },
+  "etc/systemd/system/pepisos-clone.service": {
+   "hash": "8c0e6479c840ed96d3b08bd2e325abfe472befddbccbbe7e2c675b247f383fe1",
+   "mode": 420,
+   "size": 182
+  },
+  "etc/systemd/system/pepisos-controller.service": {
+   "hash": "375ae868a29fe291fdebae44fd3728f1632802cf529359cd3999bed31754d668",
+   "mode": 420,
+   "size": 319
+  },
+  "etc/systemd/system/pepisos-dashboard.service": {
+   "hash": "2a912685ff4d7f262897dedf62907bb172237d9f71be936eee0dfac2787c7762",
+   "mode": 420,
+   "size": 674
+  },
+  "etc/systemd/system/pepisos-display.service": {
+   "hash": "08de948f9ef9e3ddd111623812662f02381cfcb139b06a29b6c666ebf3ef11da",
+   "mode": 420,
+   "size": 580
+  },
+  "etc/systemd/system/pepisos-display.service.d/10-plymouth.conf": {
+   "hash": "a454dbd13e3cc6b7b1ca70ba51bb1d9ace0506d476a1c4f10c9258abac59ba1c",
+   "mode": 420,
+   "size": 167
+  },
+  "etc/systemd/system/pepisos-display.service.wants/pepisos-graphics-vt.service": {
+   "link": "/etc/systemd/system/pepisos-graphics-vt.service"
+  },
+  "etc/systemd/system/pepisos-graphics-vt.service": {
+   "hash": "cb5eb7de4615a9009a4b1467007ffcabfff6d7f8e214dc244ecddcd57af9008f",
+   "mode": 420,
+   "size": 323
+  },
+  "etc/systemd/system/pepisos-hardware-log.service": {
+   "hash": "b37db8fdc8f65e6474b9f06320ead0c428265b4404410aa3c963e86b65e25cb3",
+   "mode": 420,
+   "size": 217
+  },
+  "etc/systemd/system/pepisos-hotkeys.service": {
+   "hash": "aa458b9546458c2d63b297da74c49ce5bad6f8341076bfb7624036e6f0939d25",
+   "mode": 420,
+   "size": 255
+  },
+  "etc/systemd/system/pepisos-installer.service": {
+   "hash": "4e3e6ac38dd3a9ea851ac678be33d0922756125519cb69db0b7cb73a8aa4793d",
+   "mode": 420,
+   "size": 188
+  },
+  "etc/systemd/system/pepisos-keep-awake.service": {
+   "hash": "09ac1404e848acf05ddd94eb47792ec8eaa0e0e0aa2718e20ecf1e4c21eddcfb",
+   "mode": 420,
+   "size": 251
+  },
+  "etc/systemd/system/pepisos-mdns-alias.service": {
+   "hash": "630abfc3acb274e7d4f1eb69669ddb13ae202d3e38af00026f6cd2ef0889a08c",
+   "mode": 420,
+   "size": 330
+  },
+  "etc/systemd/system/pepisos-ota-check.service": {
+   "hash": "9ef16a1c32535e4a5c0a32e357225d38cbb9d9be56d347ed844d9c15d591fcfe",
+   "mode": 420,
+   "size": 154
+  },
+  "etc/systemd/system/pepisos-ota-network.service": {
+   "hash": "9a5e5144ebd9727d81e85a13b10395c9958ee87f69a57261d677d9c9aea1129a",
+   "mode": 420,
+   "size": 187
+  },
+  "etc/systemd/system/pepisos-ota-network.timer": {
+   "hash": "10782f443ab45edecd40e86cdede7ce2b8945b07c66fcb93b73c15f1174b6be8",
+   "mode": 420,
+   "size": 132
+  },
+  "etc/systemd/system/pepisos-ota-process.service": {
+   "hash": "f7db61d08cc54386cf4bb70bbf8b8440b3b1ecc71f6c02181d0b6e180b18c7a3",
+   "mode": 420,
+   "size": 158
+  },
+  "etc/systemd/system/pepisos-ota-process.timer": {
+   "hash": "0cf67e08109750a1f7863d893cda807514ad60803baee8bafa1efd4fb9133d0a",
+   "mode": 420,
+   "size": 132
+  },
+  "etc/systemd/system/pepisos-ota-recover.service": {
+   "hash": "ebe3861823baa66267ef174697fda0c949c56b879e59e010754cc68a4fbc3771",
+   "mode": 420,
+   "size": 255
+  },
+  "etc/systemd/system/pepisos-terminal.service": {
+   "hash": "f44ad7f86d2a99a53ef00e320364c87a63043c3f47eb09ac889e67f33f86d532",
+   "mode": 420,
+   "size": 327
+  },
+  "etc/systemd/system/seatd.service.d/pepisos.conf": {
+   "hash": "071772805ada0a15a20d56f241cc204b58b8131f27d4856c201b199541cc22ba",
+   "mode": 420,
+   "size": 38
+  },
+  "etc/systemd/system/timers.target.wants/pepisos-ota-network.timer": {
+   "link": "/etc/systemd/system/pepisos-ota-network.timer"
+  },
+  "etc/systemd/system/timers.target.wants/pepisos-ota-process.timer": {
+   "link": "/etc/systemd/system/pepisos-ota-process.timer"
+  },
+  "opt/pepisos/audio-init.sh": {
+   "hash": "e12ab26008259c960f882caf096826816b2d99b7b34ad4a086e3869bc21f0682",
+   "mode": 493,
+   "size": 930
+  },
+  "opt/pepisos/bin/emulationstation": {
+   "hash": "83443fad58b2973bbdec599802cff703047e7113e11ef6d4562223d20308a250",
+   "mode": 493,
+   "size": 3208192
+  },
+  "opt/pepisos/bin/resources/arrow.svg": {
+   "hash": "cc27e2d608c91569a601c4de990525c3b80538e68a814b5f54244fc2cab29de8",
+   "mode": 420,
+   "size": 268
+  },
+  "opt/pepisos/bin/resources/busy_0.svg": {
+   "hash": "a7e3025492d9c2f94d8b33be4269391ab4be26d37c2a764e10ebb290635e3e95",
+   "mode": 420,
+   "size": 482
+  },
+  "opt/pepisos/bin/resources/busy_1.svg": {
+   "hash": "617ecb598c0a5c6733de99d467e559c6740107dbdd2b6941fcb2c3a784787f90",
+   "mode": 420,
+   "size": 482
+  },
+  "opt/pepisos/bin/resources/busy_2.svg": {
+   "hash": "e6b87fc2e1c70c1613b1c87c6d82bb4e7934f6c816c108ab8fbf2e76ceeca0ab",
+   "mode": 420,
+   "size": 482
+  },
+  "opt/pepisos/bin/resources/busy_3.svg": {
+   "hash": "1fc9f42c2901fd47c696deb079b4b797a307af4abe2ea9bb05dcf9c5e8017991",
+   "mode": 420,
+   "size": 483
+  },
+  "opt/pepisos/bin/resources/button.png": {
+   "hash": "6b970a05949426ce9b844a700addcb5b9e98530569667e2fe85c0acc349e435a",
+   "mode": 420,
+   "size": 1231
+  },
+  "opt/pepisos/bin/resources/button_filled.png": {
+   "hash": "6ed3f6f2e3b677c7ffbcfb2cab9a6d71db0b898b65246f8d8e5793b1878475b5",
+   "mode": 420,
+   "size": 1168
+  },
+  "opt/pepisos/bin/resources/cartridge.svg": {
+   "hash": "ec5cc868a96b3530d4b257bd391a864fee584c6816448b4eb8bbd85c410eb151",
+   "mode": 420,
+   "size": 1932
+  },
+  "opt/pepisos/bin/resources/checkbox_checked.svg": {
+   "hash": "13a02e5a25fa523336a9a3aa9b4c478236c82541880494b83658cd77f2fcddfc",
+   "mode": 420,
+   "size": 479
+  },
+  "opt/pepisos/bin/resources/checkbox_unchecked.svg": {
+   "hash": "7f94f4ba6e6834ebbd1d2bfe6df1b967ed7c0aaf16543f022ecbc72ba89e7df1",
+   "mode": 420,
+   "size": 335
+  },
+  "opt/pepisos/bin/resources/fav_add.svg": {
+   "hash": "5d65264147545c4aa2b6da3013fa5d66492bdc6c541064b0bfae2ad4b30ccaf4",
+   "mode": 420,
+   "size": 286
+  },
+  "opt/pepisos/bin/resources/fav_remove.svg": {
+   "hash": "8df1f1d26e8d8f2b0e32d534d49b53f4559269b15535909ad8ce8d639b3680c9",
+   "mode": 420,
+   "size": 215
+  },
+  "opt/pepisos/bin/resources/folder.svg": {
+   "hash": "95220d21d5eb89023adfc449cba91688ec52e45c214974e0e3aebf821853ae46",
+   "mode": 420,
+   "size": 495
+  },
+  "opt/pepisos/bin/resources/frame.png": {
+   "hash": "912f45f7cd479b54df5250cd1762cdf9ba456a396d8a03fe895b64f59e80544c",
+   "mode": 420,
+   "size": 1729
+  },
+  "opt/pepisos/bin/resources/heart_filled.svg": {
+   "hash": "76239e08b14b1e804b63e3fa044385f81373ea8bb97848abbf09b0793346309d",
+   "mode": 420,
+   "size": 407
+  },
+  "opt/pepisos/bin/resources/help/analog_down.svg": {
+   "hash": "4289bd120a762eea5cd2370f7578527a3f7656bc0710c5c71ad7e2c4d18f5962",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/analog_left.svg": {
+   "hash": "3619515bcd9b35ee40e8bf5822e13e022a31692ca1cd1f083d35a46abe62d5f5",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/analog_right.svg": {
+   "hash": "0c5cb1e5a099ae7db425e39d6b1e61649ff72577a0a1a6412bdf87bf9f5fa2b7",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/analog_stick.svg": {
+   "hash": "2b5c3c304c3f5e808355575f246ce310d6890bedfea6a961bbeb3a52e52e5107",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/analog_thumb.svg": {
+   "hash": "4e7acc9a3977fa140fadcbfc2aad4f6b82ef2beb463678f194bef36f4444c2c4",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/analog_up.svg": {
+   "hash": "089fc5307078fb941439c57df035bae9deae77106dd9e92bc17b852a0a1b0386",
+   "mode": 420,
+   "size": 848
+  },
+  "opt/pepisos/bin/resources/help/button_1.svg": {
+   "hash": "cd6ed522ee94b49ef135051b3613b282f6990060214690704730c6952f3aebc6",
+   "mode": 420,
+   "size": 523
+  },
+  "opt/pepisos/bin/resources/help/button_2.svg": {
+   "hash": "d0e4da420634466e035c9950eacb008497bd9e0819da84ff3e334e3f001c837c",
+   "mode": 420,
+   "size": 1204
+  },
+  "opt/pepisos/bin/resources/help/button_3.svg": {
+   "hash": "2e5993abe414d9348800387a0935c35750053f16fba249b200c0f3c090a4b470",
+   "mode": 420,
+   "size": 1684
+  },
+  "opt/pepisos/bin/resources/help/button_4.svg": {
+   "hash": "d64e20ecce102a2dddd4edc56cb01d20e3f163ed7a4b39ac7443faabddf7650b",
+   "mode": 420,
+   "size": 552
+  },
+  "opt/pepisos/bin/resources/help/button_a.svg": {
+   "hash": "c76c2cf0cb4ba7a6bb72f0e136a1bc95a1867290dff763c8410292860704d97a",
+   "mode": 420,
+   "size": 583
+  },
+  "opt/pepisos/bin/resources/help/button_b.svg": {
+   "hash": "34ce5d8dea2790abd501cfa180d5d0cafcbeb626325f195b9c0c08347f3a021f",
+   "mode": 420,
+   "size": 1190
+  },
+  "opt/pepisos/bin/resources/help/button_circle.svg": {
+   "hash": "904c6af0398a517ee9d5f0f5852dc3844d3d339ecce603e16e822adaebbee239",
+   "mode": 420,
+   "size": 502
+  },
+  "opt/pepisos/bin/resources/help/button_cross.svg": {
+   "hash": "d1dd9e4a16212b9be580d13a5fe0a9088abf07d13a200f8610e0eb30d7e9f173",
+   "mode": 420,
+   "size": 689
+  },
+  "opt/pepisos/bin/resources/help/button_hotkey.svg": {
+   "hash": "c789e7b1bb036d06218b3280d5bef42cb91e2ea397aafaba9865c20693017ef7",
+   "mode": 420,
+   "size": 1775
+  },
+  "opt/pepisos/bin/resources/help/button_l.svg": {
+   "hash": "57925e7e24f88be717bef706aefc924027b81630ef244d3d1758c7a21fb93a0a",
+   "mode": 420,
+   "size": 544
+  },
+  "opt/pepisos/bin/resources/help/button_lr.svg": {
+   "hash": "3489ed09dd032014765d5a4ef0848f7e28385d17d7d6a2f5fd8ae0d4d1304033",
+   "mode": 420,
+   "size": 1437
+  },
+  "opt/pepisos/bin/resources/help/button_lt.svg": {
+   "hash": "7a730f06c5dcf04e3c141323698c4a729ecfd93a900005467ca3a9fa17fa6758",
+   "mode": 420,
+   "size": 652
+  },
+  "opt/pepisos/bin/resources/help/button_r.svg": {
+   "hash": "70eaba75f6e5cadf66d3eeeac7eae3d6fe598ace6eeca3c21147becbe9eb25fb",
+   "mode": 420,
+   "size": 948
+  },
+  "opt/pepisos/bin/resources/help/button_rt.svg": {
+   "hash": "4c80838c0b357635ade7e7eb0f2ef514547429f02e56ab137858ea2d1e49a104",
+   "mode": 420,
+   "size": 1057
+  },
+  "opt/pepisos/bin/resources/help/button_select.svg": {
+   "hash": "16325ba2f8f1db3acd3df496ef41d8b4c3c3c13a27023ba2e4c347f9bdaa1e4e",
+   "mode": 420,
+   "size": 2521
+  },
+  "opt/pepisos/bin/resources/help/button_square.svg": {
+   "hash": "43ba1d4d23fc9c594757956a0841fd93187689670a5f2447a80b1b494297c375",
+   "mode": 420,
+   "size": 494
+  },
+  "opt/pepisos/bin/resources/help/button_start.svg": {
+   "hash": "807cbf1372dc8e6e15bd1ac730b94c0f4e08e66ef02857a11a97d7cd318240ca",
+   "mode": 420,
+   "size": 2113
+  },
+  "opt/pepisos/bin/resources/help/button_triangle.svg": {
+   "hash": "9b2158524203d18c52cd567f8237826fc9652a9fed053eac38bf8e253bafa798",
+   "mode": 420,
+   "size": 595
+  },
+  "opt/pepisos/bin/resources/help/button_x.svg": {
+   "hash": "6aa231627d51a8373b9f28d657a09986c2ca005d096c1fac63df9939072036b3",
+   "mode": 420,
+   "size": 557
+  },
+  "opt/pepisos/bin/resources/help/button_y.svg": {
+   "hash": "811f0faefea4d025cdc36550cc8a8bcda98543dcb2a343059edbe218a8f06231",
+   "mode": 420,
+   "size": 531
+  },
+  "opt/pepisos/bin/resources/help/buttons_east.svg": {
+   "hash": "e4716809a67da7d20e9a657ce2c51dc5250ca7d2525ba9d996d81cff93b4e0c0",
+   "mode": 420,
+   "size": 872
+  },
+  "opt/pepisos/bin/resources/help/buttons_north.svg": {
+   "hash": "cbaf4e8917a41cd53db388e9d04d6da56e936989fa04b9322adef9edf826bce5",
+   "mode": 420,
+   "size": 849
+  },
+  "opt/pepisos/bin/resources/help/buttons_south.svg": {
+   "hash": "f6e27a34cadc8db8d4a823cbf3da3c80c3b22064819ecc9d16041ba7f2a9914b",
+   "mode": 420,
+   "size": 1448
+  },
+  "opt/pepisos/bin/resources/help/buttons_west.svg": {
+   "hash": "2eb48364f944cc88941d7f073e47065a432cd11ec879590f6458561ae2f0bf8d",
+   "mode": 420,
+   "size": 821
+  },
+  "opt/pepisos/bin/resources/help/dpad_all.svg": {
+   "hash": "9362006f002dc501ecb8c66f5f6ace6347e770d5aa2fd4cfcda38ef9b905eef5",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_down.svg": {
+   "hash": "7cb652d549cddeb3552d3863780918fe887a4fc412bde441d44ba4fe1731b527",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_left.svg": {
+   "hash": "707dfca5b35aa21ac3b45fb47a8bec707e8e44b2877b1d3139a0d76153e39f02",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_leftright.svg": {
+   "hash": "f979807b78aaaab949d92597422a29fc7b0726e648b7a0a2ec779343de790faf",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_right.svg": {
+   "hash": "4da1d32f16732d9dc193030943dd6415f25619368327f0f50c5fb065a8d68111",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_up.svg": {
+   "hash": "2eae419b6cd4ffd329337c96c83b192904a7f762003de01203e898210e413355",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/help/dpad_updown.svg": {
+   "hash": "769604c44f5fad2efcb896f9488bdc9e9602538a93681af938c90bf19264ddb9",
+   "mode": 420,
+   "size": 1406
+  },
+  "opt/pepisos/bin/resources/mamebioses.xml": {
+   "hash": "508c689ca12ecaacee6403fa4ea1267eaabea169580d36a14d01c3608a44cf23",
+   "mode": 420,
+   "size": 1989
+  },
+  "opt/pepisos/bin/resources/mamedevices.xml": {
+   "hash": "06597b4716ebd73367f2e32ce43a27a3f603b0d17992cb05b320d92a03df18f1",
+   "mode": 420,
+   "size": 110784
+  },
+  "opt/pepisos/bin/resources/mamenames.xml": {
+   "hash": "dcbd2e3ee0fd6a30cabbb76413c7139b3f63d179f4ec0ced5360000fcef7974e",
+   "mode": 420,
+   "size": 4133659
+  },
+  "opt/pepisos/bin/resources/mameres.py": {
+   "hash": "f6ac2d54907d4ea6ea353d7bd532412fa9b57d0cfb4f3993237ad3627e57e8e0",
+   "mode": 493,
+   "size": 3823
+  },
+  "opt/pepisos/bin/resources/off.svg": {
+   "hash": "db28076457fc568a17962379b9251dcea5c0bf051024de21048bab3d7c39a218",
+   "mode": 420,
+   "size": 1363
+  },
+  "opt/pepisos/bin/resources/on.svg": {
+   "hash": "00dee30aa7269127a418ece6c9f79c1a5918c5bd7fc7f940dc134556723d846e",
+   "mode": 420,
+   "size": 1736
+  },
+  "opt/pepisos/bin/resources/opensans_hebrew_condensed_light.ttf": {
+   "hash": "08bb0621bff55fc6038ca9facd6169a44683f10697250bb15d4a50392e3e6f28",
+   "mode": 420,
+   "size": 32868
+  },
+  "opt/pepisos/bin/resources/opensans_hebrew_condensed_regular.ttf": {
+   "hash": "d123e83cbf90671d90ec1531bbc73715b53188510454d2961322f48ca05b35a1",
+   "mode": 420,
+   "size": 32364
+  },
+  "opt/pepisos/bin/resources/option_arrow.svg": {
+   "hash": "d9fc2aafb9c5269bf16c0850926320c339527eee5a5166f4d99f200c87dc20a7",
+   "mode": 420,
+   "size": 247
+  },
+  "opt/pepisos/bin/resources/scroll_gradient.png": {
+   "hash": "b0418f0841e1eb6acbe097f486d84ac1da8c37f74dc0ecb98be180c88c7a7055",
+   "mode": 420,
+   "size": 83384
+  },
+  "opt/pepisos/bin/resources/slider_knob.svg": {
+   "hash": "4e9c544e6069b3817b0af38af12ac83594a0afe839e52897c14c2422d79ca0c2",
+   "mode": 420,
+   "size": 190
+  },
+  "opt/pepisos/bin/resources/splash.svg": {
+   "hash": "535327c0e38bbf3616f9b9427e72b1cf1e3bdf484c4c3f64d8bb5652b2f5ec83",
+   "mode": 420,
+   "size": 19024
+  },
+  "opt/pepisos/bin/resources/star_filled.svg": {
+   "hash": "f7f637f8a1f5283c249f41caad3794265e3ab9570a27b618b61c2743bafff1ec",
+   "mode": 420,
+   "size": 807
+  },
+  "opt/pepisos/bin/resources/star_unfilled.svg": {
+   "hash": "87924d7ac491d8ec10f4e119e46a247fc25f15b649b160581a1b647f228f06bc",
+   "mode": 420,
+   "size": 807
+  },
+  "opt/pepisos/bin/resources/textinput_ninepatch.png": {
+   "hash": "2304874ddfce9e75b2726a04a1b135733cfec3dd85cfb77d75e00b443e64175d",
+   "mode": 420,
+   "size": 1275
+  },
+  "opt/pepisos/bin/resources/textinput_ninepatch_active.png": {
+   "hash": "c0458df7f42142c27492b7f67f1046f6d8ad35645e42cbb8d3f800aaaabeef7e",
+   "mode": 420,
+   "size": 3084
+  },
+  "opt/pepisos/bin/resources/window_icon_256.png": {
+   "hash": "ac589d9da5c258226f8de76e99afe2b07ac86030ced90d284d31b51193057f9c",
+   "mode": 420,
+   "size": 4870
+  },
+  "opt/pepisos/fonts/pirataone/OFL.txt": {
+   "hash": "e8ad3f3de5baeff6bac6e711d8c406e0a6b8a61d2944741532d8965d893a2681",
+   "mode": 420,
+   "size": 4427
+  },
+  "opt/pepisos/fonts/pirataone/PirataOne-Regular.ttf": {
+   "hash": "5347a2e155589ecf667d4b766613c8ee003edde9f83717fd24c09599a4b1ecc0",
+   "mode": 420,
+   "size": 56316
+  },
+  "opt/pepisos/keep-awake.sh": {
+   "hash": "a7dcfd46901c20e8ae3aa22606009e738fd07c805d58e1351df08a716ce63abf",
+   "mode": 493,
+   "size": 443
+  },
+  "opt/pepisos/libretro/dosbox_pure_libretro.so": {
+   "hash": "c4019b9ad9de9eea0cb7ac9f0fb94592d9cb566ad9845a9ad43f38b8edf9788b",
+   "mode": 493,
+   "size": 3102128
+  },
+  "opt/pepisos/libretro/fbneo_libretro.so": {
+   "hash": "27f8d16817063eb776bb9e38e7d970af995259ca4d8a109d05c3f207a86d167a",
+   "mode": 493,
+   "size": 82645904
+  },
+  "opt/pepisos/libretro/gambatte_libretro.so": {
+   "link": "/usr/lib/x86_64-linux-gnu/libretro/gambatte_libretro.so"
+  },
+  "opt/pepisos/libretro/genesis_plus_gx_libretro.so": {
+   "link": "/usr/lib/x86_64-linux-gnu/libretro/genesis_plus_gx_libretro.so"
+  },
+  "opt/pepisos/libretro/mame2000-keymap_libretro.so": {
+   "hash": "6d75224a19d44e7d6bb290c5c19defd6be02d4c66d7e650b04ab2b028b89c51c",
+   "mode": 493,
+   "size": 16936
+  },
+  "opt/pepisos/libretro/mame2000_libretro.so": {
+   "hash": "26b5d9e59e47fff0410727df7ad9acb8971dd3956fca4eacd035806c4fab08f6",
+   "mode": 493,
+   "size": 14968280
+  },
+  "opt/pepisos/libretro/mame2003-keymap_libretro.so": {
+   "hash": "e7a5b9b9ed39ec70ca8e4ea0121ed3472ef9295a5b0516360643bb640f519fda",
+   "mode": 493,
+   "size": 16936
+  },
+  "opt/pepisos/libretro/mame2003_libretro.so": {
+   "hash": "0f8c1452233eb1c410b982edfcddb5f52e7e3b7cff295e31b9eac3ebef1fab30",
+   "mode": 493,
+   "size": 36821576
+  },
+  "opt/pepisos/libretro/mednafen_pce_fast_libretro.so": {
+   "hash": "9f08c601bd84e6d63d4a1fbbaca05d5c1ce4719219e751751da8d44c59c11fd8",
+   "mode": 493,
+   "size": 4560520
+  },
+  "opt/pepisos/libretro/mednafen_psx_libretro.so": {
+   "hash": "62c3b03791d49b507bc8167087caa1f368804d7b1bbd600bb2c6e4b87c47eba4",
+   "mode": 493,
+   "size": 12290072
+  },
+  "opt/pepisos/libretro/mgba_libretro.so": {
+   "link": "/usr/lib/x86_64-linux-gnu/libretro/mgba_libretro.so"
+  },
+  "opt/pepisos/libretro/mupen64plus_next_libretro.so": {
+   "hash": "beb4598e0999e022fac0ff206bf9728d3210adfdaa93468bcaa8e81ad64fdc72",
+   "mode": 493,
+   "size": 7554344
+  },
+  "opt/pepisos/libretro/nestopia_libretro.so": {
+   "link": "/usr/lib/x86_64-linux-gnu/libretro/nestopia_libretro.so"
+  },
+  "opt/pepisos/libretro/ppsspp_libretro.so": {
+   "hash": "a7070152e847000bf01d6cf8995096e33fbe9d44df07caaf4add059273dec16c",
+   "mode": 493,
+   "size": 22314000
+  },
+  "opt/pepisos/libretro/snes9x_libretro.so": {
+   "link": "/usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so"
+  },
+  "opt/pepisos/libretro/stella_libretro.so": {
+   "hash": "9aeb38f00614865ad56c56729252f1a0cc0be4017ede8bffaf6cf1175ca0c4bf",
+   "mode": 493,
+   "size": 7500960
+  },
+  "opt/pepisos/portable-hardware-log.sh": {
+   "hash": "d32c6b6e194ee9f269910dd6ff1b938f8ff66c9eeaf6eb1eebc5c2d67248e0c9",
+   "mode": 493,
+   "size": 962
+  },
+  "opt/pepisos/retro-metadata/mame2000.dat": {
+   "hash": "696b3a91669c5478cf3604f20f167b98601b538bc3f6dd270d0a164d7ffe53cf",
+   "mode": 420,
+   "size": 2450014
+  },
+  "opt/pepisos/retro-metadata/mame2003.dat": {
+   "hash": "dacf9d5739ddf386705bc703f7f70239ac61b8ab44c438f76f6658c7156da147",
+   "mode": 420,
+   "size": 19304927
+  },
+  "opt/pepisos/retro-theme/background.svg": {
+   "hash": "fc987cb7d19984a0bc494b5958e775bde889e9de1a7cede7276c7a0e53625bc3",
+   "mode": 420,
+   "size": 9141
+  },
+  "opt/pepisos/retro-theme/build_theme.py": {
+   "hash": "54ea2b58d48a1e4ea7a22170edce5ce2cf28c49b63a4f4c1d3025cd850e17c19",
+   "mode": 420,
+   "size": 5349
+  },
+  "opt/pepisos/retro-theme/theme.xml": {
+   "hash": "9c81be193093e297db66f505d358be5a5d6e6f211c89d47d4a25bfd9e8b201bd",
+   "mode": 420,
+   "size": 5980
+  },
+  "opt/pepisos/retro_keymap.c": {
+   "hash": "3d1678b15ad5063006fc2bed63d0f6e5491ff84f97ece0598f650230bb94ca21",
+   "mode": 420,
+   "size": 3633
+  },
+  "opt/pepisos/setup_retro.py": {
+   "hash": "034725b3d76e2c2d46f5c6c74c3289e9554f32092c1aa663a6e85623a727a15a",
+   "mode": 420,
+   "size": 5119
+  },
+  "opt/pepisos/voice-runtime/LICENSE": {
+   "hash": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "mode": 420,
+   "size": 11358
+  },
+  "opt/pepisos/voice-runtime/libvosk.so": {
+   "hash": "85c4654de3acdeb99abab86eeb2a6e603927d37089597c0fcc33d8638dc2ccaf",
+   "mode": 420,
+   "size": 25986496
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/README": {
+   "hash": "c0cf286e4f7783306c5f6469b37db69228fb16803b03cae661edb2d7bba64ebb",
+   "mode": 420,
+   "size": 199
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/am/final.mdl": {
+   "hash": "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6",
+   "mode": 420,
+   "size": 15962575
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/conf/mfcc.conf": {
+   "hash": "1e2228006d01d805ad1c267fee9f79709ca87ac51bd82b0e3f5c69ba543f0fc4",
+   "mode": 420,
+   "size": 131
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/conf/model.conf": {
+   "hash": "8f14cb1eeb07c762c371db648c6be688d347236155ca0f64fb13b6567a8ce81f",
+   "mode": 420,
+   "size": 290
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/graph/Gr.fst": {
+   "hash": "023c8b7e30704a9e37765c635c252e608a02f361235bf94abdcf2a5225d85b20",
+   "mode": 420,
+   "size": 24013795
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/graph/HCLr.fst": {
+   "hash": "5caafba3081e1646545ac6bff0dd7a318e53dcbdc86f237909ce1d2ac1293d34",
+   "mode": 420,
+   "size": 22416994
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/graph/disambig_tid.int": {
+   "hash": "9ad87cc166d0998f08f758f47a6223a120dfffcbee805c4849c3aa5e6bb3c0fc",
+   "mode": 420,
+   "size": 102
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/graph/phones/word_boundary.int": {
+   "hash": "da199d9c991e0e84681ddbb34627b915b26302d50a8fdaa23c51e2bc3a50b5c3",
+   "mode": 420,
+   "size": 1761
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/final.dubm": {
+   "hash": "8c5d7dd69d2122313baaf19f61f35dd3fa18b70c62ac0687e311e1c46e6daca7",
+   "mode": 420,
+   "size": 168048
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/final.ie": {
+   "hash": "3f37faf90c375b9e4740b569398b5829ed9cc07d19be6d441f72c3b71d7efcc6",
+   "mode": 420,
+   "size": 8288887
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/final.mat": {
+   "hash": "ddd83586dc5f928cda8738b922c85ffe38fc789cb5f9151a712ca12f37265382",
+   "mode": 420,
+   "size": 44975
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/global_cmvn.stats": {
+   "hash": "33be09afcc80059847a275c3d043b51f1ab954c7c2438ddbbf4745e8ba144ff9",
+   "mode": 420,
+   "size": 1080
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/online_cmvn.conf": {
+   "hash": "a2f3571754b64297cb7efb2e7ca3df61995c5a45fcbb97188f90613552bb2dfe",
+   "mode": 420,
+   "size": 95
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-en-us-0.15/ivector/splice.conf": {
+   "hash": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756",
+   "mode": 420,
+   "size": 35
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/README": {
+   "hash": "e383d360ea5a5d0730d3f70a2319ad8cdcd77e42254ed106c2570d774c2aac94",
+   "mode": 420,
+   "size": 349
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/am/final.mdl": {
+   "hash": "4a4cd400c63a6636fc975f0aabc39e52d5f90c01c19415e38fed7b184f1cdbd1",
+   "mode": 420,
+   "size": 15955896
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/conf/mfcc.conf": {
+   "hash": "463aa0c186e327380ad8e40f0fcb76e47cceddafc57f6d635bbce5589b43e23b",
+   "mode": 420,
+   "size": 153
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/conf/model.conf": {
+   "hash": "8f14cb1eeb07c762c371db648c6be688d347236155ca0f64fb13b6567a8ce81f",
+   "mode": 420,
+   "size": 290
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/graph/Gr.fst": {
+   "hash": "62196dba8cb959a5b0a25df58ff2d7e780536f9e6501ea74021d290ae670447a",
+   "mode": 420,
+   "size": 33238113
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/graph/HCLr.fst": {
+   "hash": "e137c50d4ad835951a62f8a3fd8903d23ea74d3ddc42698c381a523e81ddb83e",
+   "mode": 420,
+   "size": 31961138
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/graph/disambig_tid.int": {
+   "hash": "f0d36309d8b62b44e85f401058dfbf4bda3ef9791beec2d35e8c02fec7774f7e",
+   "mode": 420,
+   "size": 125
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/graph/phones/word_boundary.int": {
+   "hash": "191085a234a6635c021b6574321cd9927675f26c1b79be2cae2c9daa3b61b6e4",
+   "mode": 420,
+   "size": 1671
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/final.dubm": {
+   "hash": "3bc07cd015044471d2375c596ecff980ab76fc3eecfcfc64789ff13e9fe7e790",
+   "mode": 420,
+   "size": 168048
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/final.ie": {
+   "hash": "fc2801f369143c3eef726badcb74b3a175d283471f5f7e068f11ed990017ff4a",
+   "mode": 420,
+   "size": 9927287
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/final.mat": {
+   "hash": "feeb7ace6ad6520abab617310a2de4cf05981017bb7b91d3684c40e88ec6c2c7",
+   "mode": 420,
+   "size": 44975
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/global_cmvn.stats": {
+   "hash": "5dec656b8beb4baac08df8a71ded89917468c6927b49521c204359f19b2f2dcb",
+   "mode": 420,
+   "size": 1070
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/online_cmvn.conf": {
+   "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "mode": 420,
+   "size": 0
+  },
+  "opt/pepisos/voice-runtime/vosk-model-small-it-0.22/ivector/splice.conf": {
+   "hash": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756",
+   "mode": 420,
+   "size": 35
+  },
+  "opt/pepisos/wait-display.sh": {
+   "hash": "1e9620ceb284d31c79a3b3e0532f699d3baea77c44f89819444d130e5018f783",
+   "mode": 493,
+   "size": 465
+  },
+  "usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so": {
+   "hash": "e43a2af9e6b92b205938712d12ad9a6f44902f1ccbb88752a84b69efa73272e8",
+   "mode": 420,
+   "size": 2300672
+  },
+  "usr/local/bin/pepisos-installa": {
+   "link": "/opt/pepisos/installer.py"
+  },
+  "usr/share/plymouth/themes/pepisos/background.png": {
+   "hash": "4b865afb06be915e3ece23bfd5693ec5ff8c8ace23ea0a1975015dd5702ec599",
+   "mode": 420,
+   "size": 39903
+  },
+  "usr/share/plymouth/themes/pepisos/fill.png": {
+   "hash": "9c40a160db5847d914c602c2540ceabc50a384353a532a388a2d4021987d4b2d",
+   "mode": 420,
+   "size": 118
+  },
+  "usr/share/plymouth/themes/pepisos/gear.png": {
+   "hash": "f18699f2ae9655e144df361d69bee02aa953796398edd76f0e8298d98e0e3c19",
+   "mode": 420,
+   "size": 2667
+  },
+  "usr/share/plymouth/themes/pepisos/pepisos.plymouth": {
+   "hash": "7564456509381f3985e25af638658dc7a4234caed2456f15cb29bfcc4de750ef",
+   "mode": 420,
+   "size": 239
+  },
+  "usr/share/plymouth/themes/pepisos/pepisos.script": {
+   "hash": "97346603a0f15fe3910d8b60c55acb44a9f858bbbd75430f32b9d2ff7fe4d60c",
+   "mode": 420,
+   "size": 1885
+  },
+  "usr/share/plymouth/themes/pepisos/track.png": {
+   "hash": "a31ef1bcbc605009b2dcc7ea52d5f5f916dce45924aa95d84fecd46b3eaceb88",
+   "mode": 420,
+   "size": 119
+  },
+  "var/lib/pepisos/retro/.emulationstation/es_input.cfg": {
+   "default": true,
+   "hash": "e509c8b58bf42cfb0eb1ed1fe70125023e86487c8083e73bf0124c28f78114d9",
+   "mode": 420,
+   "size": 933
+  },
+  "var/lib/pepisos/retro/.emulationstation/es_settings.cfg": {
+   "default": true,
+   "hash": "e65125cd5cf7091fdf9a07b40dfb2a7e3449a9a4c350064c4b2077488b1e6e54",
+   "mode": 420,
+   "size": 529
+  },
+  "var/lib/pepisos/retro/.emulationstation/es_systems.cfg": {
+   "default": true,
+   "hash": "608905db7740df684f3ffa65b41168a6b727008c710e7c1470dc34c7458d030a",
+   "mode": 420,
+   "size": 6127
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/arcade/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/arcade/logo.png": {
+   "hash": "5a3b14963261a4ec7f5a34f76bc1ec43d23b43e5671074e0d897c74b8ec7fa68",
+   "mode": 420,
+   "size": 16472
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/arcade/theme.xml": {
+   "hash": "62c1191de9dc5cc62170951d97b94fcd00dfc732a488f3c42f151800296ceee3",
+   "mode": 420,
+   "size": 526
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/atari2600/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/atari2600/logo.png": {
+   "hash": "f1881206586097cb2ded66f9b4dd37aa8cb2848670045f2d61298a7427e76366",
+   "mode": 420,
+   "size": 13625
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/atari2600/theme.xml": {
+   "hash": "3398ce42d1f222a8edcb853d98bea91b81c9d1e5dce0c2d144a4827d5cc8f8b3",
+   "mode": 420,
+   "size": 502
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-allgames/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-allgames/logo.png": {
+   "hash": "2e96e4a722cea614e18d95f953b4c91416a39d9f5ef68c01417294760967570a",
+   "mode": 420,
+   "size": 13009
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-allgames/theme.xml": {
+   "hash": "d6e60ca55e1729354ef5e9b07653a0e9c1f418aa0da0aea58a14d3868c5414c8",
+   "mode": 420,
+   "size": 510
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-favorites/emblem.svg": {
+   "hash": "cadca518c51082bd17cbffdf9ab0ecaad0a3857a930be9bc7e13e90443f17f01",
+   "mode": 420,
+   "size": 176
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-favorites/logo.png": {
+   "hash": "9b7c7209a333496f3cbeace5528fb8194f54e5fb82907638b6442a0ec478aeac",
+   "mode": 420,
+   "size": 11461
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-favorites/theme.xml": {
+   "hash": "22e6b736ec96b1bca551f2294023fc83dac3f2fc2e6a804fada464294f8955c2",
+   "mode": 420,
+   "size": 500
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-lastplayed/emblem.svg": {
+   "hash": "267825973d94deabab7c38b472e961d4055a074d87513b63fbf84c9451033d57",
+   "mode": 420,
+   "size": 230
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-lastplayed/logo.png": {
+   "hash": "470f0c9f91d0279b5d8c1679e25a37fa67415bedf67f8bda945f6c2ae33ade6e",
+   "mode": 420,
+   "size": 12087
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-lastplayed/theme.xml": {
+   "hash": "600b70a48471e3505b4275ce32e68db975e5e7007b4c3b618797ded1fdb6d41b",
+   "mode": 420,
+   "size": 496
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-random/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-random/logo.png": {
+   "hash": "0d3ed6afe7dd1d3c21d45a556fde02068de67e9979e387a0a442d7ecadc5ddaf",
+   "mode": 420,
+   "size": 14440
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/auto-random/theme.xml": {
+   "hash": "36eb9c710375af0d5ca82384026119e4c0759e0cd7def3b7a08143f914b18060",
+   "mode": 420,
+   "size": 502
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/background-list.svg": {
+   "hash": "32258bb1f4df9093969d26348dc35974e2492b43f96ea79e3c33c88908d15656",
+   "mode": 420,
+   "size": 6289
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/background-system.svg": {
+   "hash": "cf0139fd01c536b15fe80b3e9a87a90c5d042ddd244005be20f80a442efe2b80",
+   "mode": 420,
+   "size": 5987
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/custom-collections/emblem.svg": {
+   "hash": "cadca518c51082bd17cbffdf9ab0ecaad0a3857a930be9bc7e13e90443f17f01",
+   "mode": 420,
+   "size": 176
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/custom-collections/logo.png": {
+   "hash": "8c9d4807af248ec47ec557f8ae1d5ba54d780992fb563dd2c2335061dc7d96ff",
+   "mode": 420,
+   "size": 12070
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/custom-collections/theme.xml": {
+   "hash": "eb8cede406e2bf37f451af41ed39e45e27150db60f6398010deba32c3b81d79a",
+   "mode": 420,
+   "size": 502
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/dos/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/dos/logo.png": {
+   "hash": "cb0b92e68ec23ec103e2e0ed53d6dfb6004e75e1240be46c88c80daa16852cf6",
+   "mode": 420,
+   "size": 9022
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/dos/theme.xml": {
+   "hash": "d1c83cef8cf0411e0e7ec1fcf72c986210d4672035bc16512bb9c2f0c3b7ecce",
+   "mode": 420,
+   "size": 488
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gamegear/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gamegear/logo.png": {
+   "hash": "234cd8f777c6748b848f4a4a68a54b5023700a1681f21cf1804a7d6ffd690a62",
+   "mode": 420,
+   "size": 13794
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gamegear/theme.xml": {
+   "hash": "74781bc516314f087f48698850ef8802c58a39e5fad6ebac4ea60ed78fce1263",
+   "mode": 420,
+   "size": 510
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gb/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gb/logo.png": {
+   "hash": "cc16f485beaea6e9dd0b336bc1297dfa99265fcf6e9dc0b1ed4d0d5da106f4d8",
+   "mode": 420,
+   "size": 12909
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gb/theme.xml": {
+   "hash": "e24b980f59974089dd71b9cb6a402260d9d6fadb31fd7407cf162427054e9243",
+   "mode": 420,
+   "size": 498
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gba/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gba/logo.png": {
+   "hash": "e017dfe542ccf6bf7a3cabc76e8b60ae907b6746b9d085a2f3c61cb192ccd8e3",
+   "mode": 420,
+   "size": 15176
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gba/theme.xml": {
+   "hash": "d41c577301e1722edea42fc7db190e1689818304fd6c6e7990e9c104715e37fc",
+   "mode": 420,
+   "size": 514
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gbc/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gbc/logo.png": {
+   "hash": "32a6002498c6c01b9804d0f9c20603b1fb722cdd4de15825938eed6bbeee3d20",
+   "mode": 420,
+   "size": 15285
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/gbc/theme.xml": {
+   "hash": "e7291273bac073c73b56b140b42c1f4cf1b5ad946bdd7fb992a7af2d6498df5c",
+   "mode": 420,
+   "size": 510
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mame-mame4all/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mame-mame4all/logo.png": {
+   "hash": "275512a6fe79d8426757e51d9c4984ee6806dd77b3e7ac8b272a4e580c197714",
+   "mode": 420,
+   "size": 15082
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mame-mame4all/theme.xml": {
+   "hash": "2918babf50722b527e1c1c0d210bae4f36e018ee2f30a858d066fd29fa708543",
+   "mode": 420,
+   "size": 516
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mastersystem/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mastersystem/logo.png": {
+   "hash": "905ba55f16417e06ee1053663da82cb25471bad53ca6ddc54a0b71a3bd33024c",
+   "mode": 420,
+   "size": 16049
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/mastersystem/theme.xml": {
+   "hash": "b70890a10b152f1caa79cbe0bfe62ead1be8fbd9d924c3bb64ec9ed120b9ba22",
+   "mode": 420,
+   "size": 518
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/megadrive/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/megadrive/logo.png": {
+   "hash": "66f8f94d4ffa902cffe59c666ec4fd3fd97b68b62dad4b38a83ba446d1aaf6b8",
+   "mode": 420,
+   "size": 15310
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/megadrive/theme.xml": {
+   "hash": "4c413f7a95577a06f5d9fbea037073409f1d4d8e9b3c054e2304b2dd3a6bf4b7",
+   "mode": 420,
+   "size": 512
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/n64/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/n64/logo.png": {
+   "hash": "eb345d6443c945fe7e679b2896a28c4798049bf4d1a3e420b1ec7fb8a60f2061",
+   "mode": 420,
+   "size": 13472
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/n64/theme.xml": {
+   "hash": "6ff3cf0bc85cc40542330ea44cc0424d1edea9324291a8c406fc667a2720c371",
+   "mode": 420,
+   "size": 504
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/nes/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/nes/logo.png": {
+   "hash": "d41673e6d3777738a2076f8d81b7e8ca1f330c242b4664ee3156a832c0d3d865",
+   "mode": 420,
+   "size": 13310
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/nes/theme.xml": {
+   "hash": "acb2ea870810e3bdb965b7d9b36022aa6c337668b79927b36422296afac48824",
+   "mode": 420,
+   "size": 506
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/pcengine/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/pcengine/logo.png": {
+   "hash": "5b41597b65a7b3fd68535f7c26df1e8d5a38fee89f3cfa089d7f400f42f9a3ff",
+   "mode": 420,
+   "size": 11572
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/pcengine/theme.xml": {
+   "hash": "97c94ad5b85a4c01d5afd3c65dd213cfddcd8d90224ae4519f9c96dc900580cd",
+   "mode": 420,
+   "size": 500
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psp/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psp/logo.png": {
+   "hash": "de595252423c98dee34e6a2202459bdd65a20a0846c1373fd884031c3d512a4d",
+   "mode": 420,
+   "size": 11992
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psp/theme.xml": {
+   "hash": "f3153ce7e7d85e4213f846fb9bcc85c60a63105064c666f85d39d9556ba57962",
+   "mode": 420,
+   "size": 498
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psx/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psx/logo.png": {
+   "hash": "cde14fc95b77061b10d04763ebe4e9db38fa5172f98aeac601024f28c7f3acd7",
+   "mode": 420,
+   "size": 15162
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/psx/theme.xml": {
+   "hash": "5fb780d9bc90d366963af4fc081c142ed9caab9a2d46c0fef82ff93a8b544871",
+   "mode": 420,
+   "size": 514
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/retropie/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/retropie/logo.png": {
+   "hash": "8e26f7e23f81f1e610807bbf142db4a97e9e3ed4147622316969ff8b117e53d1",
+   "mode": 420,
+   "size": 11569
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/retropie/theme.xml": {
+   "hash": "77bd64296fcfa5ffca972da8dcfa524a1475f2e4a2b7d19d001f9f32ed02bcc8",
+   "mode": 420,
+   "size": 498
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/segacd/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/segacd/logo.png": {
+   "hash": "7dadc4313f1d692ca7ee8317804f8ae5350d1dc185a63521263b2d62dadab81d",
+   "mode": 420,
+   "size": 11954
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/segacd/theme.xml": {
+   "hash": "30e98af1abfad47d66ffcbee6109adb8fe73de6eaed8c3a69d2f504e0d3d2b35",
+   "mode": 420,
+   "size": 496
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/snes/emblem.svg": {
+   "hash": "a3dfc70ac599ea4723fc6c8ab1d64705f47685e941d496233214be5b88ac07f3",
+   "mode": 420,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/snes/logo.png": {
+   "hash": "de6ccd0ea3dcaf4d63081722e983844c92305138fef0278ff2cb39d69b777b45",
+   "mode": 420,
+   "size": 15765
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/snes/theme.xml": {
+   "hash": "d7c4713fc31454fe277efc1aa934a0692e94bbb49ac8e0e63e303e80a6cf7b83",
+   "mode": 420,
+   "size": 510
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/star.svg": {
+   "hash": "5edfc687ca26a98c4c603fe4fc334da828f1edf3ce47770920d0aa6c800e79d7",
+   "mode": 420,
+   "size": 196
+  },
+  "var/lib/pepisos/retro/.emulationstation/themes/pepisos/theme.xml": {
+   "hash": "9c81be193093e297db66f505d358be5a5d6e6f211c89d47d4a25bfd9e8b201bd",
+   "mode": 420,
+   "size": 5980
+  },
+  "var/lib/pepisos/retro/autoconfig/2Axes11KeysGamePad.cfg": {
+   "default": true,
+   "hash": "4d1ba8ae7f15fa3c4e68cdbea78698e05a8b8b64514e5cd582e77192a399c9ea",
+   "mode": 436,
+   "size": 306
+  },
+  "var/lib/pepisos/retro/autoconfig/3H Dual Arcade.cfg": {
+   "default": true,
+   "hash": "9b2b5ed7fb67b9c12c52e55c3618dcecfdfe0523b4e8c008b68f3412f43aabf8",
+   "mode": 436,
+   "size": 2586
+  },
+  "var/lib/pepisos/retro/autoconfig/7039RG.cfg": {
+   "default": true,
+   "hash": "afed9f7a4fb779983fdabfb9c8999ef9a1a6107f45b0a8e81e6457e1d4f6e50b",
+   "mode": 436,
+   "size": 2782
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo 8BitDo Pro 3.cfg": {
+   "default": true,
+   "hash": "55df34d57e0ca468f77f5d43f83d41e6352cc871d2ae04a4a2a16a41c01b3295",
+   "mode": 436,
+   "size": 1697
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_ Wired_Xbox.cfg": {
+   "default": true,
+   "hash": "fd013aa95ae15d4af8a355c877cef9dc11c5c73b73f54cf13f998e7c05b87b60",
+   "mode": 436,
+   "size": 1822
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_8BitDo_Lite_2.cfg": {
+   "default": true,
+   "hash": "5895b4c72564bc73aaa21ffc8ebe23aba9cda0252854dc5bd1374a23710ab73d",
+   "mode": 436,
+   "size": 1371
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_M30.cfg": {
+   "default": true,
+   "hash": "7bff4d07bff27a5fd2f4606450addcd1c947276611bcf88eb5e859af187ed9f7",
+   "mode": 436,
+   "size": 2264
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_M30_BT_B.cfg": {
+   "default": true,
+   "hash": "cc7cd9cc47788893f0839f2e602e1a4a09fe1a437064c66fbff7323b50b201b2",
+   "mode": 436,
+   "size": 2262
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_M30_BT_X.cfg": {
+   "default": true,
+   "hash": "e4c63f6fa9366bb327990aa3f683980ca6343d906561455bf8978f22d9247c27",
+   "mode": 436,
+   "size": 2198
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Micro.cfg": {
+   "default": true,
+   "hash": "3db204298acd628d891542e0c74b0b70560612640643848e9781cab74cd35c13",
+   "mode": 436,
+   "size": 1120
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_NEOGEO_24G.cfg": {
+   "default": true,
+   "hash": "b7c2e64f77f872072a93892b6c9c4754546efe2b4a224d72e46831288cfb1767",
+   "mode": 436,
+   "size": 1093
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_NEOGEO_BT.cfg": {
+   "default": true,
+   "hash": "ff53619e0bf5dd048a6e8029253637d10147a515eb3b84b2188cde30d9d23730",
+   "mode": 436,
+   "size": 1039
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Pro2_BT_D.cfg": {
+   "default": true,
+   "hash": "e77a91a964425360d2120d72989e2339a1794b079a58fa25984b7c89922d54dc",
+   "mode": 436,
+   "size": 1779
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Pro2_BT_X.cfg": {
+   "default": true,
+   "hash": "4b4d946b14ae30065295098b0bbc48dc34b742ff5fad354e230fdbec37fa2022",
+   "mode": 436,
+   "size": 1994
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Pro2_N30_BT.cfg": {
+   "default": true,
+   "hash": "8eb159d3fb96447034477f30641c52abfdf6cc483b0e874b02a1ffaba7c02519",
+   "mode": 436,
+   "size": 1936
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Pro2_N30_USB.cfg": {
+   "default": true,
+   "hash": "824395494eab7afcdd1d42ab65d2eff2e2ab3ae6bede97360e010750c65d41f4",
+   "mode": 436,
+   "size": 2195
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Pro_N30_USB.cfg": {
+   "default": true,
+   "hash": "891c0906457741eb21df1f22a9b031999482773b8f191a5e598b24ebb54c4a53",
+   "mode": 436,
+   "size": 2223
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_SN30_Pro+_BT_B.cfg": {
+   "default": true,
+   "hash": "07932a857df08182d0073e790eb8d8a9aec0ea79a9cc91c141bb2bf945250d73",
+   "mode": 436,
+   "size": 1890
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_SN30_Pro+_BT_X.cfg": {
+   "default": true,
+   "hash": "a326c000d43865f24c95e6b181d10a296f76b055232f8015c99104c50c442367",
+   "mode": 436,
+   "size": 1880
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_SN30_Pro+_USB.cfg": {
+   "default": true,
+   "hash": "2bfeeaf9d497499cfb1aaad32a0bb9c655f3426e1bc9f58c41b63542dc686a50",
+   "mode": 436,
+   "size": 2134
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_2C_Wired_Controller.cfg": {
+   "default": true,
+   "hash": "7c1761303022c1e8283f95336e7c96bbb16d68d7f72e38463a80f391b3725af1",
+   "mode": 436,
+   "size": 1655
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_2C_Wireless_Controller_BT.cfg": {
+   "default": true,
+   "hash": "3b0c8116abc3638fb7eca34a05565b0ca1dd7af77f8dcd92e072ae077ec5c5d2",
+   "mode": 436,
+   "size": 1884
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_2C_Wireless_Controller_USB.cfg": {
+   "default": true,
+   "hash": "79c12710eb7fbc137621f8ff22216ec9ed109047967425998610e99fe0473d81",
+   "mode": 436,
+   "size": 1884
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_2_Wireless_BT.cfg": {
+   "default": true,
+   "hash": "659e035fbe8e4e7a3f0916a1142bc5ed552e1f7c77153c930f7482a7f56e0b98",
+   "mode": 436,
+   "size": 1848
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_2_Wireless_USB.cfg": {
+   "default": true,
+   "hash": "09ce13ac5a877d6eb32e458191858604a0ac9a852cce86cf519e9c3aaa42c7f0",
+   "mode": 436,
+   "size": 1865
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_3mode_Xbox.cfg": {
+   "default": true,
+   "hash": "c2765046f4b8fb8d59d7c47117bb34f8bf50e8472c3fe9f5e2325ee9c58bfeae",
+   "mode": 436,
+   "size": 1415
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_C_Wired_Controller.cfg": {
+   "default": true,
+   "hash": "c82fded8f42f05d965ccfb44e0ceddc1626d69bdd58137dc0292487a3a60f671",
+   "mode": 436,
+   "size": 2033
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_C_Wired_Controller_DInput.cfg": {
+   "default": true,
+   "hash": "1db549641d7907e1d5e35f8cca6c0d7dbf3ecae384ebbdf432a02e771c0628f8",
+   "mode": 436,
+   "size": 2372
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_C_Wired_Controller_for_Xbox.cfg": {
+   "default": true,
+   "hash": "f239e13fce61593e0dfb00bf780721ca623090127651a1c37145eb8be4ad3aba",
+   "mode": 436,
+   "size": 1613
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_Wired_Controller.cfg": {
+   "default": true,
+   "hash": "30c33cb9a1e4f69934e45d048d830e126bbd6f58c5d272749804b9eacb8a9720",
+   "mode": 436,
+   "size": 1883
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_Wired_Controller_for_Xbox.cfg": {
+   "default": true,
+   "hash": "db9555a1bdf18af27236cc7401568d44665cecb420b674bd74cf8721e43f7608",
+   "mode": 436,
+   "size": 1820
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Ultimate_wireless_Controller.cfg": {
+   "default": true,
+   "hash": "3cd436bf9ccaa469fdfc07f3cb795cc59a7c079c028904cbe893feb2a26f61dc",
+   "mode": 436,
+   "size": 1899
+  },
+  "var/lib/pepisos/retro/autoconfig/8BitDo_Zero2_gamepad_BT.cfg": {
+   "default": true,
+   "hash": "5b5791280d0903b859c49e408b5688894fc3df3be908ef4990f13d0246a09749",
+   "mode": 436,
+   "size": 1099
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_24G_SF30_USB.cfg": {
+   "default": true,
+   "hash": "c8985ce8030ffecdde4ee1e8d991d0c3146a6c9e3eb95dc64665fa6ec7a9dd2f",
+   "mode": 436,
+   "size": 1191
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_24G_SN30_USB.cfg": {
+   "default": true,
+   "hash": "c4b2d2cce456fcbe76c2023c86066abe0eb105196e4ef6996fdd51eaae1e686a",
+   "mode": 436,
+   "size": 1191
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_64_Bluetooth_Controller.cfg": {
+   "default": true,
+   "hash": "53ddc300a8d617e2dbbb977a28f3f9a03bf007c746769e9849d9a6c63bdcc831",
+   "mode": 436,
+   "size": 675
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Arcade_F30_BT.cfg": {
+   "default": true,
+   "hash": "d231a7cf93571244e893521328c5094f3f630e35112a8ef53c1a85820a2ccd42",
+   "mode": 436,
+   "size": 1951
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Arcade_F30_USB.cfg": {
+   "default": true,
+   "hash": "916b8a937a8d63bfc5b46fad3f7c45c9f40e2a582120c69cf9d088c31aa99087",
+   "mode": 436,
+   "size": 1332
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Arcade_N30_BT.cfg": {
+   "default": true,
+   "hash": "13a2c9adbfd6658029f5d5ab107908e07b8d1241f9c03797fe98bbae17f294fd",
+   "mode": 436,
+   "size": 2266
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Arcade_N30_USB.cfg": {
+   "default": true,
+   "hash": "4591672536ec1ddd009b7528b3b35093063152794fd022fad6d95eb69bec3967",
+   "mode": 436,
+   "size": 1636
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_F30_P1_BT.cfg": {
+   "default": true,
+   "hash": "7e97d709cd7a0876ff316e8f9c940dfb958349afa07cfb2b4bb7fa10a4b89ce5",
+   "mode": 436,
+   "size": 1859
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_F30_P2_BT.cfg": {
+   "default": true,
+   "hash": "59a163de41e853625fe691921e6de5bbfc35b02cefe0cb008c5deb26473c908f",
+   "mode": 436,
+   "size": 1849
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_F30_USB.cfg": {
+   "default": true,
+   "hash": "73dc4845c1c0025f3cd0c3c592c9e6bd5a2377da9a5aef14d7ba88da966c1d20",
+   "mode": 436,
+   "size": 1224
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_N30_BT.cfg": {
+   "default": true,
+   "hash": "e1d0fbe483db4e04d047a97256ec53aa136d07b8c49f994cacd3c67382b951dc",
+   "mode": 436,
+   "size": 1861
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_N30_USB.cfg": {
+   "default": true,
+   "hash": "5c302a73aa5e7d13d0af93a8da34544514d53c9325bbcc598fb55e436f06b3bd",
+   "mode": 436,
+   "size": 1224
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_P30_Modkit_BT.cfg": {
+   "default": true,
+   "hash": "a403057d67ff045cb9f17e3c5b1e940d9cd03209be1259ea86b2477c49fd5f0d",
+   "mode": 436,
+   "size": 1950
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_F30_BT.cfg": {
+   "default": true,
+   "hash": "881e5cba9386d17830ed2007da56d20753de99eb3e1baa4090d63d2d7cce6e43",
+   "mode": 436,
+   "size": 2590
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_F30_USB.cfg": {
+   "default": true,
+   "hash": "3f62ab1405997ec5459bcf30542835632ef4d83de352296547af9d98119f789c",
+   "mode": 436,
+   "size": 2222
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_N30_BT.cfg": {
+   "default": true,
+   "hash": "d683d9187a15626cfa6d1720a69071d5a91f777ca5559796bd7849b7b0500eaa",
+   "mode": 436,
+   "size": 2592
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SF30_BT_B.cfg": {
+   "default": true,
+   "hash": "bf131da67c58f6470d2495d3cf855ae5806fda47c5a5ffce8f6981b1f1c5d42d",
+   "mode": 436,
+   "size": 2662
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SF30_BT_X.cfg": {
+   "default": true,
+   "hash": "d5fb55dc00ef3f5a04078b9948b5cd073ba8f1fcdacedcc9dfb741216e4d9f90",
+   "mode": 436,
+   "size": 2659
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SF30_USB.cfg": {
+   "default": true,
+   "hash": "964b19a0be823ff034b4931156375b1cb46a6f2195f878f872359dca7763de09",
+   "mode": 436,
+   "size": 2293
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SN30_BT_B.cfg": {
+   "default": true,
+   "hash": "a5acb1eb9419603ab4c818cf92c9156ed75fbf47994b07c18430b0f1e7e037cc",
+   "mode": 436,
+   "size": 2663
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SN30_BT_X.cfg": {
+   "default": true,
+   "hash": "592a27fc5fdd0ad8a10f83b33816ed3ca3fde3eeccddfb173fd00cf30d2cc908",
+   "mode": 436,
+   "size": 2659
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Pro_SN30_USB.cfg": {
+   "default": true,
+   "hash": "fcd85489d2eb7f07ed9081e4de4e4c05041c8d2fdb27c251c717ac0ae2c05534",
+   "mode": 436,
+   "size": 2293
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_S30_Modkit.cfg": {
+   "default": true,
+   "hash": "0b4806e7f8a9446178c2640b299ba3d66392b9f25e787876e05e8d94139956f0",
+   "mode": 436,
+   "size": 993
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SF30_BT.cfg": {
+   "default": true,
+   "hash": "8c9fc8d42de95e05a56ee96bfacba3f5eca39e39bc46362ebe5870fd6799a324",
+   "mode": 436,
+   "size": 1868
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SF30_USB.cfg": {
+   "default": true,
+   "hash": "49cf2b04664febaf2de4882df34d547bf0465ce0c6db3c6c65ca510e94003196",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SN30_BT.cfg": {
+   "default": true,
+   "hash": "ea0e23916c3c22b5dd23f49623f74ff0878af98cfef245071a28d0e500b08b4d",
+   "mode": 436,
+   "size": 1870
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SN30_GP_BT.cfg": {
+   "default": true,
+   "hash": "c6abda92f61635f0afd4bdef7daa2b67559ab3f60aee179936a96991cc3e66c1",
+   "mode": 436,
+   "size": 1846
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SN30_GP_USB.cfg": {
+   "default": true,
+   "hash": "ce4e75722cf7edbbed488099c0b7d69771ae3fd68d038333fc7ae946a02e576d",
+   "mode": 436,
+   "size": 1859
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SN30_Modkit_BT.cfg": {
+   "default": true,
+   "hash": "93afd25f56a6f84a73343de7c792d97a79889e4bcd1234b17ea16903e7c001cc",
+   "mode": 436,
+   "size": 1129
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_SN30_USB.cfg": {
+   "default": true,
+   "hash": "c3d2f8fc69c6a90376ec3f57294e7c9f50c740eaaf6215448fc1ff92fdf21844",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/8Bitdo_Zero_BT.cfg": {
+   "default": true,
+   "hash": "7cce900b36dc3df5d24e9e544e13b2f66dfcedd0caaf78e54abffcb1cb38c988",
+   "mode": 436,
+   "size": 2034
+  },
+  "var/lib/pepisos/retro/autoconfig/ACRUX_QuanBa_Arcade_JoyStick_1008.cfg": {
+   "default": true,
+   "hash": "e235801292c1132b2c47f892b658faf1cb9cb83242a6c12fa2c888fc483a3e3f",
+   "mode": 436,
+   "size": 1544
+  },
+  "var/lib/pepisos/retro/autoconfig/ASUS Gamepad.cfg": {
+   "default": true,
+   "hash": "4ffa86f6f38a362a18093b605799224e70cc69cad2592b9f0c877e7294d3af7b",
+   "mode": 436,
+   "size": 608
+  },
+  "var/lib/pepisos/retro/autoconfig/ASUS ROG Ally X Gamepad.cfg": {
+   "default": true,
+   "hash": "23c5982e68c86a6a3ee44930c26a09effb958245548dc4e096ab326541822494",
+   "mode": 436,
+   "size": 769
+  },
+  "var/lib/pepisos/retro/autoconfig/Afterglow AX.1 Gamepad for Xbox 360.cfg": {
+   "default": true,
+   "hash": "05537decc4af9959b0a787ae240d157bd45a97158c56a6bdab1875bdef712936",
+   "mode": 436,
+   "size": 1579
+  },
+  "var/lib/pepisos/retro/autoconfig/Afterglow Gamepad for Xbox 360.cfg": {
+   "default": true,
+   "hash": "fc393395cd776e2cfe4382b6e50211f61a2e81be22f82bf4286012aadd7e8dcf",
+   "mode": 436,
+   "size": 1838
+  },
+  "var/lib/pepisos/retro/autoconfig/Afterglow Prismatic Wired Controller.cfg": {
+   "default": true,
+   "hash": "fe295244e16a8781a9c999ac614a764c931d06b81f07a7475563f58762437e45",
+   "mode": 436,
+   "size": 682
+  },
+  "var/lib/pepisos/retro/autoconfig/Afterglow controller for PS3.cfg": {
+   "default": true,
+   "hash": "6f8930d7eafa06b3648003b2841911707f67bf9d1b788f6bda24674666ae6b46",
+   "mode": 436,
+   "size": 730
+  },
+  "var/lib/pepisos/retro/autoconfig/Akishop Customs PS360+ v1.66.cfg": {
+   "default": true,
+   "hash": "5b7fe2a1f1fbac38b85a14afe8b988821021f491249b57d49cd7957fb7771545",
+   "mode": 436,
+   "size": 908
+  },
+  "var/lib/pepisos/retro/autoconfig/Amazon Game Controller.cfg": {
+   "default": true,
+   "hash": "f9fc713589458b12e94a1f4fbffa0786b38f8f84ec31867dc24cb1738f4be45d",
+   "mode": 436,
+   "size": 1728
+  },
+  "var/lib/pepisos/retro/autoconfig/Arcade Pad (Mad Catz BrawlPad).cfg": {
+   "default": true,
+   "hash": "a3e4e1caeb3f7d7d405cbffe33f5d7e75ed1179b1ec8e3f61886dd1a32e30bfb",
+   "mode": 436,
+   "size": 1570
+  },
+  "var/lib/pepisos/retro/autoconfig/Arcade Pad (Mad Catz BrawlStick).cfg": {
+   "default": true,
+   "hash": "afef71df31db20cd5d4b0cf4da4358c590ce1d856ca877e7213f6778c0f9b964",
+   "mode": 436,
+   "size": 1572
+  },
+  "var/lib/pepisos/retro/autoconfig/Arcade Stick (MadCatz FightStick TE).cfg": {
+   "default": true,
+   "hash": "22a4e5565ed0d476830c71e26bee4608591776f54573a784cbe4abe546de27d7",
+   "mode": 436,
+   "size": 1576
+  },
+  "var/lib/pepisos/retro/autoconfig/Arduino LLC Arduino Leonardo.cfg": {
+   "default": true,
+   "hash": "1107501ed0964d1a9506bd58af2e239e0ffa41089b4569d3af83688c8535fe5d",
+   "mode": 436,
+   "size": 1252
+  },
+  "var/lib/pepisos/retro/autoconfig/Astro city mini Arcade stick.cfg": {
+   "default": true,
+   "hash": "3b519cccc80c36acf2e5e64aa4954dd429c885cd3a2b4b8c400cf16ff1422f7b",
+   "mode": 436,
+   "size": 827
+  },
+  "var/lib/pepisos/retro/autoconfig/Atari VCS Modern Controller.cfg": {
+   "default": true,
+   "hash": "4bd8d9ff532ee9f21991901366961ed3b35424a6811e476f3bcb10a2ebe192a8",
+   "mode": 436,
+   "size": 1579
+  },
+  "var/lib/pepisos/retro/autoconfig/Austgame_PS_to_USB_convert_cable.cfg": {
+   "default": true,
+   "hash": "37e5153d9668ecd191bb37564d52ae5afb6ba4c1194d1c1ca971836a1feb9347",
+   "mode": 436,
+   "size": 1475
+  },
+  "var/lib/pepisos/retro/autoconfig/BDA Pro Ex.cfg": {
+   "default": true,
+   "hash": "36dce2891b2ef17074198c0b839345c27595651eae478f5a2ede63bb8becc215",
+   "mode": 436,
+   "size": 1575
+  },
+  "var/lib/pepisos/retro/autoconfig/BETOP BETOP XF1 BFM DONGLE.cfg": {
+   "default": true,
+   "hash": "b8685c9474aa890d83d12852ec5c9dbde6207ae6fa5888bdde8dea1146bded35",
+   "mode": 436,
+   "size": 705
+  },
+  "var/lib/pepisos/retro/autoconfig/BETOP_AX1_BFM.cfg": {
+   "default": true,
+   "hash": "4500dcc25c5848be6f0897bfcfc6442078e2d7e29d8ab0e2303be145ea346f16",
+   "mode": 436,
+   "size": 2192
+  },
+  "var/lib/pepisos/retro/autoconfig/BUFFALO INC. BUFFALO BGC-FC801 USB Gamepad.cfg": {
+   "default": true,
+   "hash": "a6ba7b82e4e6e7c1019cf3438344005217fe347df44f76e856dff0e6e79fdf31",
+   "mode": 436,
+   "size": 788
+  },
+  "var/lib/pepisos/retro/autoconfig/Bigben-Revolution-Pro.cfg": {
+   "default": true,
+   "hash": "24b6f799fd952a4f804ec72c323705dd69bf249dfe87607d21d288942634b965",
+   "mode": 436,
+   "size": 1921
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play ATARI Port 1.cfg": {
+   "default": true,
+   "hash": "af970e5be2aed8ea832237be24b51e93147f71f14d69cd3fcbdd0766c60f11cb",
+   "mode": 436,
+   "size": 1448
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play ATARI Port 2.cfg": {
+   "default": true,
+   "hash": "a29e62b862a4e7e1852fac004a1220705c439f4a09ff0b0459b2b5c247b2ffa3",
+   "mode": 436,
+   "size": 1448
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play ATARI Port 3.cfg": {
+   "default": true,
+   "hash": "a1913f93df644fb640adad23a001e7ca5ae07290d030eeb8f944cb3f68da4c4c",
+   "mode": 436,
+   "size": 1448
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play ATARI Port 4.cfg": {
+   "default": true,
+   "hash": "7eba210eec35855743addc7cf3fa497bb4ab2a3d76056cc0204fa06b41cf39e8",
+   "mode": 436,
+   "size": 1448
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GC Port 1.cfg": {
+   "default": true,
+   "hash": "1ffdcde6bc3cb7e52e4124b093febb8a30eb40323801832b5db946aa6207535b",
+   "mode": 436,
+   "size": 2404
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GC Port 2.cfg": {
+   "default": true,
+   "hash": "20613d8283ff009eb83de68902a2852af66f506f86a5d7456a4ff27caf1262a2",
+   "mode": 436,
+   "size": 2404
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GC Port 3.cfg": {
+   "default": true,
+   "hash": "8377882e2cd33f5de8c24ca4f4b609480eaf965b1e50da0fda9cc158375cdb45",
+   "mode": 436,
+   "size": 2404
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GC Port 4.cfg": {
+   "default": true,
+   "hash": "0d9de85687bbb5ec4bce803b9579cbd88d2baf651b796e84377cb53a7c16a7fb",
+   "mode": 436,
+   "size": 2404
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_3 Port 1.cfg": {
+   "default": true,
+   "hash": "541e47f8ea6a113d0589e65062cd578312fb449050ee40139bc4cc99d0ac1ccf",
+   "mode": 436,
+   "size": 1604
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_3 Port 2.cfg": {
+   "default": true,
+   "hash": "507d6ea4586ed65826235dc7bfdd04ef49a4fb352331e1191ebaeb6ab19f75c9",
+   "mode": 436,
+   "size": 1604
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_3 Port 3.cfg": {
+   "default": true,
+   "hash": "2a664e8e24c325feff09bb55dc41419b23e08df9893a190041a0e327f6bcd9b4",
+   "mode": 436,
+   "size": 1604
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_3 Port 4.cfg": {
+   "default": true,
+   "hash": "63c14ad1b9126b049bfbdc6c7d96e7b1b2e75acb663e833bcf61345142e92874",
+   "mode": 436,
+   "size": 1604
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_6 Port 1.cfg": {
+   "default": true,
+   "hash": "ebe36195f54ed515df2aad26f5214a0f37d312f81feb3304a8dc3ff97c3ed5fc",
+   "mode": 436,
+   "size": 1785
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_6 Port 2.cfg": {
+   "default": true,
+   "hash": "b162e08bf180e2e12b3d521e93f6a75c3f8460cd47f664b0efdf3604441f6af0",
+   "mode": 436,
+   "size": 1785
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_6 Port 3.cfg": {
+   "default": true,
+   "hash": "771403713e4fe526541dc662681e883db81a68e8f6e4db5449447c1ede13ef95",
+   "mode": 436,
+   "size": 1785
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play GEN_6 Port 4.cfg": {
+   "default": true,
+   "hash": "047996b7bc44b78ad949d9fc75f47e97cb0fcb20fb0d22b449ac694f2949d01d",
+   "mode": 436,
+   "size": 1785
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play N64 Port 1.cfg": {
+   "default": true,
+   "hash": "1ac0287745df0eec6679f3691fec01553fa0922564c0b56b2eb95dd62e19a514",
+   "mode": 436,
+   "size": 2634
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play N64 Port 2.cfg": {
+   "default": true,
+   "hash": "8e9f288502e5c5f5e23bd7558fdebefac0b9ebb5c810245f7173353b1af3bef7",
+   "mode": 436,
+   "size": 2634
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play N64 Port 3.cfg": {
+   "default": true,
+   "hash": "9690128d92b78b00d606d6099341869b311dcaea9015dd4572c8efc2c7f998fc",
+   "mode": 436,
+   "size": 2634
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play N64 Port 4.cfg": {
+   "default": true,
+   "hash": "b0def31bd18cacf01d353bb0f38c4aa6c57525de8629d8caf58e4f2890bff854",
+   "mode": 436,
+   "size": 2634
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play NES Port 1.cfg": {
+   "default": true,
+   "hash": "cc18162601403d152953fadb74bb166b41e1ee098a36820cfd4e6e76f9950fe1",
+   "mode": 436,
+   "size": 1618
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play NES Port 2.cfg": {
+   "default": true,
+   "hash": "d82909c2d6e9c773c4e9c2b4ed19b690c8f620f8b53711be35c0d0695aa86cd9",
+   "mode": 436,
+   "size": 1618
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play NES Port 3.cfg": {
+   "default": true,
+   "hash": "b48f88238f3a0831519f1c6d7865fa98d6d89b4681dd894b5f861b362061aee8",
+   "mode": 436,
+   "size": 1618
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play NES Port 4.cfg": {
+   "default": true,
+   "hash": "34cb31e29d6f7624a6247959d18da368ba08a8240fcae7757caacfbd791b8d3b",
+   "mode": 436,
+   "size": 1618
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play PSX_DS2 Port 1.cfg": {
+   "default": true,
+   "hash": "7816f876ba329126a1641d02b1ac342ee092dab698307f00aa8e65aae5062b37",
+   "mode": 436,
+   "size": 2655
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play PSX_DS2 Port 2.cfg": {
+   "default": true,
+   "hash": "12ceaf502bcd1254f786a03ecc481df5a9da54fd867377fec53deaed2b6f4882",
+   "mode": 436,
+   "size": 2655
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play PSX_DS2 Port 3.cfg": {
+   "default": true,
+   "hash": "c7dfd53bc1dc968e353656a3e6d3317860c95db65b2d5e18341366318f13671d",
+   "mode": 436,
+   "size": 2655
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play PSX_DS2 Port 4.cfg": {
+   "default": true,
+   "hash": "d0795f737a11700013d0154f5020d2a6793db738c31255bf042559a99dd4b4c8",
+   "mode": 436,
+   "size": 2655
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SATURN_DIGITAL Port 1.cfg": {
+   "default": true,
+   "hash": "929b182b79b82ff8e2c6a6364b306d1838b73ec041c79917d0b58326f2806ebd",
+   "mode": 436,
+   "size": 1861
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SATURN_DIGITAL Port 2.cfg": {
+   "default": true,
+   "hash": "57dbdfb127c25e2c4bd25b1e9ca9567145bce6398af6b9149b419d1e68e2bd49",
+   "mode": 436,
+   "size": 1861
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SATURN_DIGITAL Port 3.cfg": {
+   "default": true,
+   "hash": "516ce250b1b0df9c9ba1a8e7a02863a7e1a48d5fe3076f0b4f584ebb98bf42a0",
+   "mode": 436,
+   "size": 1861
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SATURN_DIGITAL Port 4.cfg": {
+   "default": true,
+   "hash": "c8182fdd07c6659232672539d58aabaff79e8f802834aa10a8c3b6d51b767688",
+   "mode": 436,
+   "size": 1861
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SNES Port 1.cfg": {
+   "default": true,
+   "hash": "ad411fcedd63dea9fb56c8b7c9f7e03d3b5085671bd41cb6362912240d633729",
+   "mode": 436,
+   "size": 1788
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SNES Port 2.cfg": {
+   "default": true,
+   "hash": "4533b2e8e2b426308ec99ce3032994b4ebdcd018941bcb27e8f3d5c5c767e513",
+   "mode": 436,
+   "size": 1788
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SNES Port 3.cfg": {
+   "default": true,
+   "hash": "a524a132f263106b3d46f7f64fe02db5d7764a47beb39ebb6d09861be5256d7e",
+   "mode": 436,
+   "size": 1788
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play SNES Port 4.cfg": {
+   "default": true,
+   "hash": "abf12e765aec13cdad17e030680424980ff0df4c41534df685d15a7754be9ed4",
+   "mode": 436,
+   "size": 1788
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play WII_CLASSIC Port 1.cfg": {
+   "default": true,
+   "hash": "acb364e6567357bcf8775ec1ca9427afdc8b8d00287e2339b52c69f9ca36e0d0",
+   "mode": 436,
+   "size": 2521
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play WII_CLASSIC Port 2.cfg": {
+   "default": true,
+   "hash": "f1b1f4199c56ac88ad787af21601bc8bb26d84317e10a26d5c0beb4d55cf2e9f",
+   "mode": 436,
+   "size": 2521
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play WII_CLASSIC Port 3.cfg": {
+   "default": true,
+   "hash": "f9c811b048a0d746a6f02e088779439cb0e15ae57e2ddb34637f196ef150e12a",
+   "mode": 436,
+   "size": 2521
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box 4-Play WII_CLASSIC Port 4.cfg": {
+   "default": true,
+   "hash": "bcd32684c9e155932ba7afa0b9cac753162e4e728e7f1fc37da97a2ea004ed2b",
+   "mode": 436,
+   "size": 2521
+  },
+  "var/lib/pepisos/retro/autoconfig/Bliss-Box-4play.cfg": {
+   "default": true,
+   "hash": "42bd30cde817675a4d72c84baaae069f676927517eeb138d0677e6fc7be2f3bc",
+   "mode": 436,
+   "size": 653
+  },
+  "var/lib/pepisos/retro/autoconfig/CHA1.cfg": {
+   "default": true,
+   "hash": "a88ee29f42aeee949459f75c40e72bd3625d372d4e60137a8ebb3d5ba0fbf74a",
+   "mode": 436,
+   "size": 793
+  },
+  "var/lib/pepisos/retro/autoconfig/CHA2.cfg": {
+   "default": true,
+   "hash": "846dd14c1e708d5508b6d7dfc911b965336ea593f031674a823790c7fb856b92",
+   "mode": 436,
+   "size": 793
+  },
+  "var/lib/pepisos/retro/autoconfig/ControlBlockArcadeGamepad.cfg": {
+   "default": true,
+   "hash": "c2646f0d8a0c212b9d44af76e16b5d1b3058a65f0a3ff2bda8ec68de1a86b7eb",
+   "mode": 436,
+   "size": 389
+  },
+  "var/lib/pepisos/retro/autoconfig/ControlBlockSNESGamepad.cfg": {
+   "default": true,
+   "hash": "9fbe7d254c145f311dc30ce37d1630528a51c9e43263c1cd8ea77e651cdfd0ad",
+   "mode": 436,
+   "size": 309
+  },
+  "var/lib/pepisos/retro/autoconfig/DIALOG_GP-A11.cfg": {
+   "default": true,
+   "hash": "ccd0877350a4dcd2cdb1c07c0f8fa7e9a811ea9d40954701b7594bb978c29d73",
+   "mode": 436,
+   "size": 2132
+  },
+  "var/lib/pepisos/retro/autoconfig/Defender_Game_Master_Gamepad.cfg": {
+   "default": true,
+   "hash": "1d2e888602d5ecdbb77d9ddc3be329db9151fc6345dfb3ec8eba5737cca0d109",
+   "mode": 436,
+   "size": 653
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise Inc. Gamepad.cfg": {
+   "default": true,
+   "hash": "15defc61c58110a8a10957f390c38fc62c1af0d9115d6ab26ef52d382968fe38",
+   "mode": 436,
+   "size": 1812
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise Inc. NES.cfg": {
+   "default": true,
+   "hash": "586a3a9840a7e3fdad157d8a36e2ada1369329e17132cb3ec2f79a6a0b53a596",
+   "mode": 436,
+   "size": 469
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise_Inc._PC_TWIN_SHOCK_Gamepad.cfg": {
+   "default": true,
+   "hash": "4de8af9fd85541ef48980da95c1b755cafa061eaca0899d1130d8625e6d59ce2",
+   "mode": 436,
+   "size": 658
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise_Inc.___Generic___USB__Joystick__.cfg": {
+   "default": true,
+   "hash": "c84975cce304caad5ddb49ee75e95d78820f4abc6dc0cbd136e754b4b51547fe",
+   "mode": 436,
+   "size": 1584
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise_N64.cfg": {
+   "default": true,
+   "hash": "22c5ac601e128acf69de934386544ac24f35bb2547804e3da2efef830f0866fd",
+   "mode": 436,
+   "size": 1222
+  },
+  "var/lib/pepisos/retro/autoconfig/DragonRise_X-Box_Gamepad_with_Force_Feedback.cfg": {
+   "default": true,
+   "hash": "7736ef97d132d4a5b321470667dc10d376ae4ac48377e4268a5f14d72edefd21",
+   "mode": 436,
+   "size": 2841
+  },
+  "var/lib/pepisos/retro/autoconfig/EA_SPORTS_PS3_Football_Club_Wired_Controller_PL-6416.cfg": {
+   "default": true,
+   "hash": "da7918679f4618c9ca6380e63412adf639ce6db53a86c57e1a4deff94e6d3692",
+   "mode": 436,
+   "size": 1615
+  },
+  "var/lib/pepisos/retro/autoconfig/ELECOM JC-U4113S DirectInput Mode.cfg": {
+   "default": true,
+   "hash": "479fa9738ff7ebb0db64080140d0148d54f06cdb786a8041fc41c16a9d5236c3",
+   "mode": 436,
+   "size": 1982
+  },
+  "var/lib/pepisos/retro/autoconfig/ELECOM JC-U4113S XInput Mode.cfg": {
+   "default": true,
+   "hash": "e9e91a740fe6bb5ed147acc2ac04a44ad569726b43879908be2b1116090f4da8",
+   "mode": 436,
+   "size": 2128
+  },
+  "var/lib/pepisos/retro/autoconfig/EXEQ_PROACTION.cfg": {
+   "default": true,
+   "hash": "1515f6bb242f09492f01d4d4ae3426bc2a0f3be57c73f2900b11962a43a0482e",
+   "mode": 436,
+   "size": 1818
+  },
+  "var/lib/pepisos/retro/autoconfig/Flydigi Vader 2 Pro.cfg": {
+   "default": true,
+   "hash": "b06f9038f9e9a502199456611b788f0cb7f8c396cf04f6f70f068f15dc74d2a2",
+   "mode": 436,
+   "size": 2068
+  },
+  "var/lib/pepisos/retro/autoconfig/Flydigi Vader 2.cfg": {
+   "default": true,
+   "hash": "296b646b720a8f751bb8d4cca9a83be71928a33ffb3a9aaf84e0b2d288bee891",
+   "mode": 436,
+   "size": 2063
+  },
+  "var/lib/pepisos/retro/autoconfig/GAMESAIKE USB GAME Controller .cfg": {
+   "default": true,
+   "hash": "2d0a659d4d59ababa53c8a4c7e38c0528d1355685f80e0e9a7b2040c710f1021",
+   "mode": 436,
+   "size": 1575
+  },
+  "var/lib/pepisos/retro/autoconfig/GEN GAME S3.cfg": {
+   "default": true,
+   "hash": "28d9a328c6050725023b46951ca01903b9befee7fdac373825e5532e7e57c3ff",
+   "mode": 436,
+   "size": 1455
+  },
+  "var/lib/pepisos/retro/autoconfig/GPD Win 2 X-Box Controller.cfg": {
+   "default": true,
+   "hash": "ddea6029bcde4252f5e6d76f2e51e17b1f19bf3abc8f57664718bb0d4f758edf",
+   "mode": 436,
+   "size": 1596
+  },
+  "var/lib/pepisos/retro/autoconfig/GameSir Nova Lite.cfg": {
+   "default": true,
+   "hash": "1abf5b8e8c10e1ed20ee9f3a02a228807c2bb9b74369d6d1efd7e201d3677974",
+   "mode": 436,
+   "size": 1675
+  },
+  "var/lib/pepisos/retro/autoconfig/GameSir-G7 Pro XInput Mode.cfg": {
+   "default": true,
+   "hash": "d5ffb14ce79008288036941a1988ed90d3ba82a2913e5194c3a955e2f2c79a41",
+   "mode": 436,
+   "size": 1956
+  },
+  "var/lib/pepisos/retro/autoconfig/GameSir-G7 Pro.cfg": {
+   "default": true,
+   "hash": "3a9904e281fa976566d04c7b219bb9a8f77bc1a2ba68b18241bc5cf922d247e8",
+   "mode": 436,
+   "size": 1942
+  },
+  "var/lib/pepisos/retro/autoconfig/GameStick Controller.cfg": {
+   "default": true,
+   "hash": "75f3199ce56eb119d2250a55bc27c8c051b712e7a096335ad826dcbc68134abf",
+   "mode": 436,
+   "size": 1921
+  },
+  "var/lib/pepisos/retro/autoconfig/Gamegirl.cfg": {
+   "default": true,
+   "hash": "11ad3e8ec5746c33ce05fe91266b1d8685c7b703d332b5241c81fc5d554d2927",
+   "mode": 436,
+   "size": 341
+  },
+  "var/lib/pepisos/retro/autoconfig/Gamesir-T4 1.25.cfg": {
+   "default": true,
+   "hash": "1c25e672899bc5d9183e86d2c57271b6fd51c2d8d41074a21fa96c3f993f4eaf",
+   "mode": 436,
+   "size": 1711
+  },
+  "var/lib/pepisos/retro/autoconfig/Gamester_Reflex_Arcade_Stick.cfg": {
+   "default": true,
+   "hash": "981ca57082a1ea03c8de619e004ace2fd7e247609d23e5e16add4195ed37b19e",
+   "mode": 436,
+   "size": 1183
+  },
+  "var/lib/pepisos/retro/autoconfig/Gametel.cfg": {
+   "default": true,
+   "hash": "d7688e8b8528fe11b95100a8783649df919c1d1cb467d93dcaa30071f2aefc6c",
+   "mode": 436,
+   "size": 1181
+  },
+  "var/lib/pepisos/retro/autoconfig/Gametel_Bluetooth_controller.cfg": {
+   "default": true,
+   "hash": "7620e8bfb6c01821bf63ebc8887a5e56cb08727220a9ed677761d6edfbce9758",
+   "mode": 436,
+   "size": 1707
+  },
+  "var/lib/pepisos/retro/autoconfig/Gamtec.,Ltd_SmartJoy_PLUS_Adapter.cfg": {
+   "default": true,
+   "hash": "799ef5239e70980c175b9a9be2ff0d4e007edc6bf4760f97fa38d33ce0d2391f",
+   "mode": 436,
+   "size": 692
+  },
+  "var/lib/pepisos/retro/autoconfig/Gasia_PS_Gamepad_BT.cfg": {
+   "default": true,
+   "hash": "c4369cf4b7d328ca227eaf6c5b8b27f8dd3acfb810f4e960bc7b5efe1ed33dc4",
+   "mode": 436,
+   "size": 1646
+  },
+  "var/lib/pepisos/retro/autoconfig/Gasia_PS_Gamepad_USB.cfg": {
+   "default": true,
+   "hash": "e3141f953e16aa823c4cb431a313e0ec57b4161cf56dc183311f5472deca7631",
+   "mode": 436,
+   "size": 1783
+  },
+  "var/lib/pepisos/retro/autoconfig/Generic   USB  Joystick  .cfg": {
+   "default": true,
+   "hash": "60e67baa7ce7ffdcb8039bbd1fe5cfd4e4ee825b60df07fcb956e3c231e2897f",
+   "mode": 436,
+   "size": 1295
+  },
+  "var/lib/pepisos/retro/autoconfig/Generic X-Box pad.cfg": {
+   "default": true,
+   "hash": "3df8e39afd61bab2bbda8ef7f82e13494de484abd8af05bae6339f8f5b0bc2a2",
+   "mode": 436,
+   "size": 729
+  },
+  "var/lib/pepisos/retro/autoconfig/Generic_X-Box_pad.cfg": {
+   "default": true,
+   "hash": "2931a1e052b632d242c05627d36f3d5a5c11f49e5390ef8b30356ca5c691d8b3",
+   "mode": 436,
+   "size": 641
+  },
+  "var/lib/pepisos/retro/autoconfig/Google LLC Stadia Controller rev. A.cfg": {
+   "default": true,
+   "hash": "c3ae6cedb4858e4c15b9f9866c2bfd7d01a185fa8d46dc6e48ea47e6f8dc06ca",
+   "mode": 436,
+   "size": 1644
+  },
+  "var/lib/pepisos/retro/autoconfig/Gravis_Destroyer_Tiltpad.cfg": {
+   "default": true,
+   "hash": "da7c378ebf08abbd9e6952600fb63baa728125c103d8dc70fd76f7a6157068fa",
+   "mode": 436,
+   "size": 640
+  },
+  "var/lib/pepisos/retro/autoconfig/Gravis_GamePad_Pro_USB.cfg": {
+   "default": true,
+   "hash": "71af39219a6e43add266adee65d1a70f761f1d815920f1aa82fce23a4f29ad40",
+   "mode": 436,
+   "size": 822
+  },
+  "var/lib/pepisos/retro/autoconfig/GreenAsia_USB_Joystick_1.cfg": {
+   "default": true,
+   "hash": "c9fd2103c48e5a70400f2ff42edc32f430805211020c90942f52bcb2a6516954",
+   "mode": 436,
+   "size": 617
+  },
+  "var/lib/pepisos/retro/autoconfig/GreenAsia_USB_Joystick_2.cfg": {
+   "default": true,
+   "hash": "44d8e7cc1435e2d472684339c39eaf6de49e6714a0c789ba06c8abc1da922410",
+   "mode": 436,
+   "size": 677
+  },
+  "var/lib/pepisos/retro/autoconfig/HJZ Mayflash WiiU Pro Game Controller Adapter.cfg": {
+   "default": true,
+   "hash": "91a2160987c1e6b9445e81a2312d8c0037764e76b7400e9f6d7937301f30ef56",
+   "mode": 436,
+   "size": 688
+  },
+  "var/lib/pepisos/retro/autoconfig/HOLTEK_Twin-Shock.cfg": {
+   "default": true,
+   "hash": "0aacbce213d7cd5e74c78f43af241e48692e158582d100da1d5964ccbe0b1e43",
+   "mode": 436,
+   "size": 1736
+  },
+  "var/lib/pepisos/retro/autoconfig/HORIPAD S.cfg": {
+   "default": true,
+   "hash": "09e79189dc360b7e90a3181ad2609ed4f927b8289891f97043ab79a6b6774e3f",
+   "mode": 436,
+   "size": 1679
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_4.cfg": {
+   "default": true,
+   "hash": "cd3cff37eaaa75f4c9376cf8d50a5e4b5d10ae6a16166503c2481af3a0f8efd4",
+   "mode": 436,
+   "size": 1694
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_PS4-044_3.cfg": {
+   "default": true,
+   "hash": "9e17d75b085e7046bbc2f3f82bf7ccecf1146234f29bc39e3df14a5f9e17c8b9",
+   "mode": 436,
+   "size": 1953
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_PS4-044_4.cfg": {
+   "default": true,
+   "hash": "82fcbd627101cefa7516d6d61286c3c5aa691577653d97883bd7fec378b554ee",
+   "mode": 436,
+   "size": 1953
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_PS4-044_PC.cfg": {
+   "default": true,
+   "hash": "e32c46cb118f27c1a9d558563641fa70d15e0115e2b80dedb383dc6f901d048b",
+   "mode": 436,
+   "size": 1944
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_for_Nintendo_Switch_1.cfg": {
+   "default": true,
+   "hash": "340b992d2294e7e9629c899e8729acdf5c4df318c340950262cb0dd2eeabc340",
+   "mode": 436,
+   "size": 1762
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Commander_for_Nintendo_Switch_2.cfg": {
+   "default": true,
+   "hash": "79ca59d37e9092161235c059fc6b2dc3b1a48ee8353ee3bcca72a55753c051de",
+   "mode": 436,
+   "size": 1677
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Stick_EX2.cfg": {
+   "default": true,
+   "hash": "0ef92b8991573b5a560dfe05dab891350ebd914593ee1c03a9b6b77715275d36",
+   "mode": 436,
+   "size": 405
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Stick_mini_4.cfg": {
+   "default": true,
+   "hash": "3eb9090b187055995a0e46d4bd90d8dfb622c7638cf0c517064af2343821823a",
+   "mode": 436,
+   "size": 912
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Fighting_Stick_mini_Switch.cfg": {
+   "default": true,
+   "hash": "c235558f1c6970509b79117c5f62a90685dfb9ed0b28ef3a1c1d6c46e93c7ab1",
+   "mode": 436,
+   "size": 939
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_HORIPAD_ONE.cfg": {
+   "default": true,
+   "hash": "eb89c64390a034097880c4a7bb3ee6544b75ef422bc1faa95135c12eccc108b4",
+   "mode": 436,
+   "size": 1550
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_HORIPAD_mini_PS4.cfg": {
+   "default": true,
+   "hash": "04b9a42abe8163077b25bb7b0309c3ecb13876b8c8a42944b7909c001868ee14",
+   "mode": 436,
+   "size": 1591
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_PAD_A.cfg": {
+   "default": true,
+   "hash": "6730895f607cd29b8b7ab4c318ca7fc669948c42d3621ea92305ed37aeacfb05",
+   "mode": 436,
+   "size": 661
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Real_Arcade_Pro_3.cfg": {
+   "default": true,
+   "hash": "509c1a2872eaa1df8d9cfa54af033ede47ea9356254f0aba96b0a84b59ccfb71",
+   "mode": 436,
+   "size": 997
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Real_Arcade_Pro_4.cfg": {
+   "default": true,
+   "hash": "77bd30f49829ff581301100389abbb4a179892624247bbfb177a6edcf9f56165",
+   "mode": 436,
+   "size": 1000
+  },
+  "var/lib/pepisos/retro/autoconfig/HORI_Real_Arcade_Pro_V.cfg": {
+   "default": true,
+   "hash": "344cb8428c26d2c139993422496e0b73adc36bba31d34037623f27179d29ab9a",
+   "mode": 436,
+   "size": 1066
+  },
+  "var/lib/pepisos/retro/autoconfig/Handheld Daemon Controller.cfg": {
+   "default": true,
+   "hash": "fa1a8bd41171cd8b5f7d393a877c1b65e22937d3e32503b16639b7441f471f34",
+   "mode": 436,
+   "size": 671
+  },
+  "var/lib/pepisos/retro/autoconfig/HandyGCCS-Controller.cfg": {
+   "default": true,
+   "hash": "3da78986428bc62d718304da8cac46503b120211f7b85edf50b57085f20369d8",
+   "mode": 436,
+   "size": 1608
+  },
+  "var/lib/pepisos/retro/autoconfig/Harmonix Xbox 360 Controller.cfg": {
+   "default": true,
+   "hash": "47391bcc9314fb081ce5a64fe1b5f17c9a6ce67f13eb2cbea317f38ce8b25b44",
+   "mode": 436,
+   "size": 1573
+  },
+  "var/lib/pepisos/retro/autoconfig/Honey Bee QuasiCON.cfg": {
+   "default": true,
+   "hash": "a781a4741c6a6d303f0ec6473d34d88bd3f069e4aafb710777b5cba63317ffaa",
+   "mode": 436,
+   "size": 2374
+  },
+  "var/lib/pepisos/retro/autoconfig/HuiJia  JC-W01U.cfg": {
+   "default": true,
+   "hash": "bcbbcef08062f009b5dafe6fec0cd1ea2996ba641c6c8a11f5d5f15c1474d234",
+   "mode": 436,
+   "size": 1464
+  },
+  "var/lib/pepisos/retro/autoconfig/HuiJia  USB GamePad.cfg": {
+   "default": true,
+   "hash": "378320d96a77f92938f1103b595399dac94f78e1318bacbe6aa328a490c2ae59",
+   "mode": 436,
+   "size": 1031
+  },
+  "var/lib/pepisos/retro/autoconfig/Hyperkin_DuchesS.cfg": {
+   "default": true,
+   "hash": "6060be68437a8a7c5f2e46297d3cc49e4fd750206d3ed2804238fe29bff688de",
+   "mode": 436,
+   "size": 1705
+  },
+  "var/lib/pepisos/retro/autoconfig/Hyperkin_Genesis_6_Button.cfg": {
+   "default": true,
+   "hash": "9c87653e75856fae3b2b958796cea92911c2f44f1068d9239399f6d5cc981ae1",
+   "mode": 436,
+   "size": 819
+  },
+  "var/lib/pepisos/retro/autoconfig/Hyperkin_Trooper_V2.cfg": {
+   "default": true,
+   "hash": "f55a7e899294169206892eff7bfdc5772dfc4d95fa9479809173d83443907834",
+   "mode": 436,
+   "size": 841
+  },
+  "var/lib/pepisos/retro/autoconfig/ION_iCade.cfg": {
+   "default": true,
+   "hash": "b8bf2783317511db39f789c16840bd7dc568d6229555d407aa0fbaae4cb6ffac",
+   "mode": 436,
+   "size": 408
+  },
+  "var/lib/pepisos/retro/autoconfig/Jess_Tech_Colour_Rumble_Pad.cfg": {
+   "default": true,
+   "hash": "4df716a49e1bcaadcf410c4257dbbd30a6fa617ba83127b9af5f71a0a177760b",
+   "mode": 436,
+   "size": 670
+  },
+  "var/lib/pepisos/retro/autoconfig/Jess_Tech_Dual_Analog_Rumble_Pad.cfg": {
+   "default": true,
+   "hash": "f038b28e1ad7e615e38053d0f1dc71439e53fb417e6546f1cb77de55890c0dca",
+   "mode": 436,
+   "size": 675
+  },
+  "var/lib/pepisos/retro/autoconfig/Logic3 Controller.cfg": {
+   "default": true,
+   "hash": "45e99e12b98b735cdc2c30ede4e3fc57305929157669d5f937ab283d629925f4",
+   "mode": 436,
+   "size": 1557
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Chillstream.cfg": {
+   "default": true,
+   "hash": "3fb8fd68af100ad964d304b9dc9dd08e1b244cdfbee9ced5b689ec9e43b373b9",
+   "mode": 436,
+   "size": 688
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Chillstream_Controller.cfg": {
+   "default": true,
+   "hash": "cbedb714ea28c415c41dd78f6e9396debb60e9a5f842ae6a72094627c8c74eb8",
+   "mode": 436,
+   "size": 1563
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Cordless_RumblePad_2.cfg": {
+   "default": true,
+   "hash": "846f230ee4d1e7c662dcfae943c0d983086bb5f04d7123ad117795074f905620",
+   "mode": 436,
+   "size": 1653
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Driving_Force_GT.cfg": {
+   "default": true,
+   "hash": "f4fe2e4e935dafb08a6d93263226b4b5a70840c549b028d53e13f736d6c24f1f",
+   "mode": 436,
+   "size": 1314
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Dual_Action.cfg": {
+   "default": true,
+   "hash": "242e39a357ac277cf8c634a25216cc5c73e928160fc38dabc761128e6d6f6afa",
+   "mode": 436,
+   "size": 1510
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_G27_Racing_Wheel.cfg": {
+   "default": true,
+   "hash": "c5696c971a0b40f9a38b6ce0eb413caba04627a664213b723b5de9f23022d9c9",
+   "mode": 436,
+   "size": 765
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Gamepad_F310.cfg": {
+   "default": true,
+   "hash": "da63a41cfd9a6c78bce55ea8180da7a84d3b53f6dc914b7cfacd8bb1a043426a",
+   "mode": 436,
+   "size": 1579
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Gamepad_F510.cfg": {
+   "default": true,
+   "hash": "18aa944d910ef40ceac2aa83fd10df72d0ac97e03ab5d101587dcec27bdd98b7",
+   "mode": 436,
+   "size": 697
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Gamepad_F710.cfg": {
+   "default": true,
+   "hash": "e9a5c2ce64d28ee073539ebee38a234517930409d29d809e5ba1b88435ffa7a0",
+   "mode": 436,
+   "size": 1721
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_Precision_Gamepad.cfg": {
+   "default": true,
+   "hash": "6ec17886e7bde9edb8d8237e528fbd43b9b5c777adf59c42141723d4275f9a16",
+   "mode": 436,
+   "size": 674
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_RumblePad_2_USB.cfg": {
+   "default": true,
+   "hash": "815178c24fde56fec44a7941d13e1b458210f92e00bb8c7a6fb9681a94d8e5b3",
+   "mode": 436,
+   "size": 1701
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_WingMan_Action_Pad.cfg": {
+   "default": true,
+   "hash": "62beae01838ddf6ec726c71f91f3314d5b1db9acb3122426d88265a2b0d995b9",
+   "mode": 436,
+   "size": 1071
+  },
+  "var/lib/pepisos/retro/autoconfig/Logitech_WingMan_RumblePad.cfg": {
+   "default": true,
+   "hash": "02d64b468698556d2ba5b271fa076bc759c8acf616cc0581eddb31efe837075d",
+   "mode": 436,
+   "size": 1289
+  },
+  "var/lib/pepisos/retro/autoconfig/MAD CATZ ,Ltd. Mad Catz Game Controller.cfg": {
+   "default": true,
+   "hash": "ba54bde1160d6e449768353f8e43af5d7ad8b7d7f9b2a5974826fdad057d1682",
+   "mode": 436,
+   "size": 1561
+  },
+  "var/lib/pepisos/retro/autoconfig/MAGIC-NS.cfg": {
+   "default": true,
+   "hash": "8bd5aca19f5ab07b178d529fbe157d7d88046d681e486b4cb7b66897fd640756",
+   "mode": 436,
+   "size": 1652
+  },
+  "var/lib/pepisos/retro/autoconfig/MAYFLASH N64 USB Adapter MF103.cfg": {
+   "default": true,
+   "hash": "e18339fe245de53f907d29e238bd10615e9ddbe181a19740e0e87a28366d8f83",
+   "mode": 436,
+   "size": 1511
+  },
+  "var/lib/pepisos/retro/autoconfig/MAYFLASH_GameCube_Controller_Adapter.cfg": {
+   "default": true,
+   "hash": "064dda318bbb7351f4379cf4fbb1601a16fb825defb2c83d1f5e13a797c05e60",
+   "mode": 436,
+   "size": 1473
+  },
+  "var/lib/pepisos/retro/autoconfig/MOSIC______SPEED-LINK_Competition_Pro_.cfg": {
+   "default": true,
+   "hash": "48c140606245f05f2d4a6a8414b092cb398845141e8d1f31ba1314e22cce4f2b",
+   "mode": 436,
+   "size": 631
+  },
+  "var/lib/pepisos/retro/autoconfig/MOSIC______USB_2A8K__GamePad__________.cfg": {
+   "default": true,
+   "hash": "814bf6bc616280b8ddeaef64804a80c5af11601a3d9b118f456006517fdedbc1",
+   "mode": 436,
+   "size": 374
+  },
+  "var/lib/pepisos/retro/autoconfig/MP-8800_Quad_USB_Joypad.cfg": {
+   "default": true,
+   "hash": "68557fdadfd75b4b8fc4eab8a684537d573899fd9c490b4dd58d2e12415a3a71",
+   "mode": 436,
+   "size": 1479
+  },
+  "var/lib/pepisos/retro/autoconfig/MP-8866_Dual_USB_Joypad.cfg": {
+   "default": true,
+   "hash": "891f6c9d3d39eaead340d2a826d1618ca665e015ad55424557d4d22e636240ae",
+   "mode": 436,
+   "size": 1479
+  },
+  "var/lib/pepisos/retro/autoconfig/MY-POWER_CO__LTD__2In1_USB_Joystick.cfg": {
+   "default": true,
+   "hash": "df5ad293f6e83b34c207c1e0770ce38a02fade4ab5e881f8fe7bb2cfe5441af8",
+   "mode": 436,
+   "size": 676
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz FightPad PRO PS3.cfg": {
+   "default": true,
+   "hash": "7f41c5b22d54c1c6afe91229d9a452cc8420a96b41795ff416d2efa390dd6e7a",
+   "mode": 436,
+   "size": 1602
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz FightPad PRO PS4.cfg": {
+   "default": true,
+   "hash": "c7968fcc49506543c4fd5f88aac98e06351f280d6be2099fa5c54f7b5f03a01e",
+   "mode": 436,
+   "size": 1603
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz FightStick TE2+ PS3.cfg": {
+   "default": true,
+   "hash": "1a23b87f83fea2eccf7b0bd187c8357f4cce3ae3f1daeb434dcbd015ecbbcd34",
+   "mode": 436,
+   "size": 1000
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz FightStick TE2+ PS4.cfg": {
+   "default": true,
+   "hash": "2d1f328e7609e2ac92d407e296ac927434742fa117d534ccde043b1ab2c9a475",
+   "mode": 436,
+   "size": 1000
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz V.1 Stick.cfg": {
+   "default": true,
+   "hash": "45c6b2f474bb37d4f2591a7c9b5dfe531b863afee6c95154a74bff8146287ffa",
+   "mode": 436,
+   "size": 1125
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz Wired Xbox 360 Controller (SFIV).cfg": {
+   "default": true,
+   "hash": "3a065d9c0fc1cbfd2c5df1bf9810f880feb1422298b9d43611abcfc28835fc47",
+   "mode": 436,
+   "size": 1420
+  },
+  "var/lib/pepisos/retro/autoconfig/Mad Catz Xbox 360 Controller.cfg": {
+   "default": true,
+   "hash": "4c6233f77e531a0cacfddf304fe5ca1de1ae8e8868b253e4cedd7d41b7234423",
+   "mode": 436,
+   "size": 1600
+  },
+  "var/lib/pepisos/retro/autoconfig/Magicsee_R1.cfg": {
+   "default": true,
+   "hash": "8d4ce7380755530d4254d4d49a6f6079d426a1520786e89fef575388a033e517",
+   "mode": 436,
+   "size": 1678
+  },
+  "var/lib/pepisos/retro/autoconfig/Manba One BFM.cfg": {
+   "default": true,
+   "hash": "d15fe0c424fc1168707e420a814955bcb3c2f7920e87e6e9eb09fe199e580be6",
+   "mode": 436,
+   "size": 1547
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash Ltd Mayflash MD USB Adapter.cfg": {
+   "default": true,
+   "hash": "9fadc5266c2764b24e41748bfbc302fc89eebf6d234d44da5cc13a92d525ed93",
+   "mode": 436,
+   "size": 720
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Arcade_Fightstick_F101_DINPUT.cfg": {
+   "default": true,
+   "hash": "74b0220a0bde4127209bcd79cfd8dc753caa3cef2f17cafcdd264f15037601e6",
+   "mode": 436,
+   "size": 962
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Arcade_Fightstick_F101_XINPUT.cfg": {
+   "default": true,
+   "hash": "e012452be934e2adf6709ba1ea75e2756663465767dc6888755b609dc9b67824",
+   "mode": 436,
+   "size": 965
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Arcade_Fightstick_F300_CONSOLE.cfg": {
+   "default": true,
+   "hash": "882f35a79fc626881a6a157bca553c47fcc36af48c303954869e05d3f5f15e98",
+   "mode": 436,
+   "size": 763
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Arcade_Fightstick_F300_DINPUT.cfg": {
+   "default": true,
+   "hash": "479523ccffe79ff2e30028befc47d4c3f607ee90a83af5e9419ed24a47bdd1b7",
+   "mode": 436,
+   "size": 595
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_GameCube_to_USB_Adapter.cfg": {
+   "default": true,
+   "hash": "3bdae66390768f3283843e5b34b644c42cf0870b9c348035ab95f7213b6acb75",
+   "mode": 436,
+   "size": 1411
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_N64_Controller_Adapter.cfg": {
+   "default": true,
+   "hash": "ff0e958cb411b6a2d14ab885a57c3b802c9a9b1dc87c47ee0bf6177d179d6d92",
+   "mode": 436,
+   "size": 1326
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_N64_to_USB_Adapter.cfg": {
+   "default": true,
+   "hash": "ad09c8cc995340937fa31c2d8a77cfefbc08a74ed0a478abf6efa38cade7ed68",
+   "mode": 436,
+   "size": 1271
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Sega_Saturn_to_USB_Adapter.cfg": {
+   "default": true,
+   "hash": "477fd63d8bd7f595e29af7c48431825f726fbba702c1d6e5df30af9733feaee6",
+   "mode": 436,
+   "size": 1253
+  },
+  "var/lib/pepisos/retro/autoconfig/Mayflash_Wiimote_PC_Adapter.cfg": {
+   "default": true,
+   "hash": "24668010956974e1cdc5120c6bc6999418a7c8e9aba480d55f25f2bd5039a673",
+   "mode": 436,
+   "size": 1407
+  },
+  "var/lib/pepisos/retro/autoconfig/Mega_World_Thrustmaster_dual_analog_3.2.cfg": {
+   "default": true,
+   "hash": "f5c6917c6d5811596104699ec64db9ab6241a7de9fed62e71c5de5b743f75f96",
+   "mode": 436,
+   "size": 684
+  },
+  "var/lib/pepisos/retro/autoconfig/Mega_World_USB_2-Axis_8-Button_Gamepad.cfg": {
+   "default": true,
+   "hash": "e5d7a87c836549e7ffecf976f020ab5cf544158b77eb267dfd0165480d5360cb",
+   "mode": 436,
+   "size": 372
+  },
+  "var/lib/pepisos/retro/autoconfig/Mega_World_USB_Game_Controllers.cfg": {
+   "default": true,
+   "hash": "164cbefb8a0a1613d3e397061e946e7e84b02291cbf1b468bf6a5d57453a0833",
+   "mode": 436,
+   "size": 1524
+  },
+  "var/lib/pepisos/retro/autoconfig/Microntek              USB Joystick          .cfg": {
+   "default": true,
+   "hash": "fe8b34e0d0c3e05f3b32b5b34dd1267d448676c919ff4fe23da84793ffe4f30c",
+   "mode": 436,
+   "size": 1731
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft X-Box 360 pad.cfg": {
+   "default": true,
+   "hash": "5765040cd5d00a4f3e4386826077c0a3576c035ecedfc19e44199ab6625962e8",
+   "mode": 436,
+   "size": 1684
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft X-Box pad (US).cfg": {
+   "default": true,
+   "hash": "70784697f4f67105154f8c70f48fc89492d91018b96e2569ced11402d1cd235f",
+   "mode": 436,
+   "size": 1764
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_SideWinder_Game_Pad_USB.cfg": {
+   "default": true,
+   "hash": "b750058145edb2c5b1be280e95f217e95eb1f14a58da2d94dc375bd9c8a716b6",
+   "mode": 436,
+   "size": 873
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_SideWinder_Plug_Play_Game_Pad.cfg": {
+   "default": true,
+   "hash": "151e89dd1d9b88ba4d152e5e97bd390f208645d48b644e3b465d53b9a37cd1df",
+   "mode": 436,
+   "size": 408
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_Sidewinder_Dual_Strike_USB_version_1.cfg": {
+   "default": true,
+   "hash": "a7574fe2184aa1d0d2d98e97fa9420b9f609e4d56f3440a1ce9b6709fa1bb223",
+   "mode": 436,
+   "size": 863
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_Elite_Series_2_pad.cfg": {
+   "default": true,
+   "hash": "781527e43a0f22e0411915edb70438626e1eed95d0e14d48cc467105c424f234",
+   "mode": 436,
+   "size": 1833
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_BT.cfg": {
+   "default": true,
+   "hash": "dc35b1f7fb5fd1acf950c9e4c12450a928f57b5604720930063534e4d9cffc7c",
+   "mode": 436,
+   "size": 1697
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_Elite_pad.cfg": {
+   "default": true,
+   "hash": "0f3dd59055902110ec84c99a51876a435bdedc078c9fe6917b6ea093027a74cd",
+   "mode": 436,
+   "size": 1642
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_S_pad.cfg": {
+   "default": true,
+   "hash": "8d2d705ac61d952b5b9aadd74b5f00222d69e110152bc38cbbfe38fdf15c8263",
+   "mode": 436,
+   "size": 1710
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_S_pad_v2.cfg": {
+   "default": true,
+   "hash": "76e04b8c9c73d971f3ad68d76b7d059f98d4163050d627813313daa54727f4c3",
+   "mode": 436,
+   "size": 1613
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_pad.cfg": {
+   "default": true,
+   "hash": "273b859ceef3c0d84212c83b6892d716b53d408b5ef5471eba03f29cd4809614",
+   "mode": 436,
+   "size": 1630
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_One_pad_(Firmware_2015).cfg": {
+   "default": true,
+   "hash": "c9319985531a57ded45892627155c466728685406778b462520adeaba75dced9",
+   "mode": 436,
+   "size": 1646
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_Series_XS_pad.cfg": {
+   "default": true,
+   "hash": "062a7d87729bcda6497f1e2a75cfc871866ae20c9cb0137a83ca8f7b35e0347c",
+   "mode": 436,
+   "size": 1727
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_Series_XS_pad_BT.cfg": {
+   "default": true,
+   "hash": "e6a05ab961b06b244d1e637ed7b23381167ebf3c8964ad6c41b478626ffde395",
+   "mode": 436,
+   "size": 1743
+  },
+  "var/lib/pepisos/retro/autoconfig/Microsoft_X-Box_pad_Japan.cfg": {
+   "default": true,
+   "hash": "0a86d37728ebe895c3741a447db96f9fe7331d0c49d3c747ca445a9b5396c0db",
+   "mode": 436,
+   "size": 1812
+  },
+  "var/lib/pepisos/retro/autoconfig/Mocute_Bluetooth_Remote.cfg": {
+   "default": true,
+   "hash": "9aa72f9b2f750cbcbeb8fde3f955a7ae2e885ec874c38691f6f2856ca213a0f8",
+   "mode": 436,
+   "size": 637
+  },
+  "var/lib/pepisos/retro/autoconfig/Moga Pro HID.cfg": {
+   "default": true,
+   "hash": "290af0c04880b5cac02809de3d8e7415025851f8a6d4196198716a599eef8e51",
+   "mode": 436,
+   "size": 1762
+  },
+  "var/lib/pepisos/retro/autoconfig/NVIDIA Corporation NVIDIA Controller v01.04.cfg": {
+   "default": true,
+   "hash": "e24f0d4303d6a9d36bd7fce98ce211dfb8c6ceb50557539fc3a359a682913250",
+   "mode": 436,
+   "size": 667
+  },
+  "var/lib/pepisos/retro/autoconfig/NVIDIA_Controller_v01_03.cfg": {
+   "default": true,
+   "hash": "7d84bc1722d66015b1604becd6e5e3610b231a35de349ff91e9a5f3d0efec669",
+   "mode": 436,
+   "size": 1548
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch - Mega Drive Genesis Controller.cfg": {
+   "default": true,
+   "hash": "391338c5ffa7a2e9b572cb4e04accb61f57c8afe7a3437435d68e3060af6c66b",
+   "mode": 436,
+   "size": 1044
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch - N64 Controller.cfg": {
+   "default": true,
+   "hash": "0534d54e3c156649403b9320efb7628bb7d9adf89522b9867ca4af4c801c35a4",
+   "mode": 436,
+   "size": 1407
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch - SNES Controller.cfg": {
+   "default": true,
+   "hash": "e6c0ac4c23a4b01cbc8930c59fe7a13f82ce4e610074fc6e975e120b30911166",
+   "mode": 436,
+   "size": 966
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch Left Joy-Con.cfg": {
+   "default": true,
+   "hash": "ef6414568d1515153236f6232e5c79558b3802611693e7909c90d7b6e478faf9",
+   "mode": 436,
+   "size": 1252
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch Pro Controller (non-HID) (default-off).cfg": {
+   "default": true,
+   "hash": "7811ece97adc90c272dbbde891b34f795b599b5c293d7c5737043607fd3d3dc2",
+   "mode": 436,
+   "size": 1814
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch Pro Controller.cfg": {
+   "default": true,
+   "hash": "27926bcbde91da21a6ed352952abe9ac281935c617a3c2cb7af21fed091b4452",
+   "mode": 436,
+   "size": 1808
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo Switch Right Joy-Con.cfg": {
+   "default": true,
+   "hash": "3586e6f7a4392a221b4c190d0880954f153feb8047b50b33f8764ef3438bcee2",
+   "mode": 436,
+   "size": 1213
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo-Switch-Online_NES-Controller_Left.cfg": {
+   "default": true,
+   "hash": "fae7d9b7c4e6b5772a0e5b8481a38918e50e8d61845415dfde09168c792bcafa",
+   "mode": 436,
+   "size": 656
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo-Switch-Online_NES-Controller_Right.cfg": {
+   "default": true,
+   "hash": "3a67d2ff1eecff763a77b18d54e4d73c496c7be95ee550607bfd7cf5fb66e403",
+   "mode": 436,
+   "size": 656
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Clovercon_-_controller1.cfg": {
+   "default": true,
+   "hash": "6e4dfc3c136caebf25e00f5cd87f65cef2313a5cfaced9bf6dd503ad04477d00",
+   "mode": 436,
+   "size": 871
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Clovercon_-_controller2.cfg": {
+   "default": true,
+   "hash": "5a0bf922034bfa4671be6d2eca2cd28aaca6421b791235792fca69b3a48bce2f",
+   "mode": 436,
+   "size": 871
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Wii_Pro_Controller.cfg": {
+   "default": true,
+   "hash": "118a356d34cb30b060dbc0c2b3cb894d4171d82cdd8f62e3017d0a6e47b0e13c",
+   "mode": 436,
+   "size": 1563
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Wii_Remote.cfg": {
+   "default": true,
+   "hash": "a2d8d8334c27ca537bd89062393e112882820f304a38f31d5603dc063058b670",
+   "mode": 436,
+   "size": 410
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Wii_Remote_Classic_Controller.cfg": {
+   "default": true,
+   "hash": "b64aaaca7cf18e733af0248c7ea020176e1ef4b31a05d7c4fe8a3611a73a2794",
+   "mode": 436,
+   "size": 667
+  },
+  "var/lib/pepisos/retro/autoconfig/Nintendo_Wii_Remote_TR.cfg": {
+   "default": true,
+   "hash": "6514247017fb53ccb358a47af20e83109d8efea820bc042f4a03faceca349604",
+   "mode": 436,
+   "size": 419
+  },
+  "var/lib/pepisos/retro/autoconfig/Nokia GC 5000.cfg": {
+   "default": true,
+   "hash": "2fa79496a4af1df643c7e5ff5b6f3bdfac2dcf6da93f051e8c7119500347543b",
+   "mode": 436,
+   "size": 1712
+  },
+  "var/lib/pepisos/retro/autoconfig/OUYA Game Controller.cfg": {
+   "default": true,
+   "hash": "0a71230990aef50f9f8a2c645a741a248a0f4dd588f7ae54779be98b7f10cfb8",
+   "mode": 436,
+   "size": 1463
+  },
+  "var/lib/pepisos/retro/autoconfig/PDP Fight Pad Pro.cfg": {
+   "default": true,
+   "hash": "4e574572e31a02403e23f2df54d551d9bfc5b8024967ec9938567f816a5914fa",
+   "mode": 436,
+   "size": 1664
+  },
+  "var/lib/pepisos/retro/autoconfig/PDP Wired Controller for Xbox One - Camo Series.cfg": {
+   "default": true,
+   "hash": "14443819ec15cb4b6ef2ef165d9f49889d5478b3afb9f484de810848d975ea35",
+   "mode": 436,
+   "size": 1657
+  },
+  "var/lib/pepisos/retro/autoconfig/PDP Wired Controller for Xbox One - Stealth Series.cfg": {
+   "default": true,
+   "hash": "31a8154f8c4d83c94d33f608ff1a24d37f145da0c85888c1190cf1a2e5b46cb0",
+   "mode": 436,
+   "size": 1660
+  },
+  "var/lib/pepisos/retro/autoconfig/PLAYSTATION(R)3Conteroller-PANHAI.cfg": {
+   "default": true,
+   "hash": "b79fefcca7f02a23c86e2d91ac52b57376d69f636cc865f49eef68688ab840a0",
+   "mode": 436,
+   "size": 1461
+  },
+  "var/lib/pepisos/retro/autoconfig/Padix_Co.,_Ltd_(Rockfire).cfg": {
+   "default": true,
+   "hash": "767dcda2ace2126807ec5ca76448a8a4fff9ec1c7e91d10701efedb91d52d839",
+   "mode": 436,
+   "size": 674
+  },
+  "var/lib/pepisos/retro/autoconfig/PlayStation_Classic_Controller.cfg": {
+   "default": true,
+   "hash": "ecfdcb16cc256c66d13a213f7f5c0e2f964e057816d75c10477ed800964f8736",
+   "mode": 436,
+   "size": 908
+  },
+  "var/lib/pepisos/retro/autoconfig/Play_SEGA_USB_HL-F2412.cfg": {
+   "default": true,
+   "hash": "98d560eba1feb12816ade1ae30e25fda3558671bce35ace196d37d2ec128c2b5",
+   "mode": 436,
+   "size": 813
+  },
+  "var/lib/pepisos/retro/autoconfig/Pokken Controller.cfg": {
+   "default": true,
+   "hash": "f9fc02868a7381f6ea6f35da5ca468a4d439543c950bdebe25d0452f9256e531",
+   "mode": 436,
+   "size": 1632
+  },
+  "var/lib/pepisos/retro/autoconfig/PowerA NSW wired controller.cfg": {
+   "default": true,
+   "hash": "4dc890002ac427526a90cfb180ab31761dc0471a4d0025a6e3f9dd5aa599d29a",
+   "mode": 436,
+   "size": 1370
+  },
+  "var/lib/pepisos/retro/autoconfig/PowerA_Enhanced_Wired_Controller_For_Xbox_Series_X_S_Blue_Hint-xone.cfg": {
+   "default": true,
+   "hash": "623c4b74cb903c0c4e4913b13bf9423b31a50805f60248cb6e560dd361276858",
+   "mode": 436,
+   "size": 1989
+  },
+  "var/lib/pepisos/retro/autoconfig/PowerA_Enhanced_Wired_Controller_For_Xbox_Series_X_S_Blue_Hint.cfg": {
+   "default": true,
+   "hash": "0fd3b5f3ad01a483892ecdd1bf77ded24c0ea32ce3f90e065529b76a8c2cef2c",
+   "mode": 436,
+   "size": 1877
+  },
+  "var/lib/pepisos/retro/autoconfig/PowerA_Wired_Switch_Controller_-_BoTW_Edition.cfg": {
+   "default": true,
+   "hash": "34aa597eaa05795d70b165ad047f1c1f3fc24456b18b93687370f500ca2a88c4",
+   "mode": 436,
+   "size": 1453
+  },
+  "var/lib/pepisos/retro/autoconfig/PowerA_Wireless_Controller_for_Nintendo_Switch.cfg": {
+   "default": true,
+   "hash": "61b179497d93e4bd9f1bba3d858599164249aa10ea20b3656d6758aa9c175c75",
+   "mode": 436,
+   "size": 1834
+  },
+  "var/lib/pepisos/retro/autoconfig/QanBa_Q4RAF_Arcade_Stick.cfg": {
+   "default": true,
+   "hash": "45b5947e19151401081089d315635449e5173e4f9d16a8891072ca662b050338",
+   "mode": 436,
+   "size": 1949
+  },
+  "var/lib/pepisos/retro/autoconfig/Qnix_SNES_Replica.cfg": {
+   "default": true,
+   "hash": "b9787f4b74e604e8f41b9b5142cd8103cc27521a5836d0054549d2c4d93f1c46",
+   "mode": 436,
+   "size": 650
+  },
+  "var/lib/pepisos/retro/autoconfig/Razer Kishi.cfg": {
+   "default": true,
+   "hash": "f736f90dfd09b27b110bd9256e05d4f4c33265dc369cad75f3a4c51dba49dca1",
+   "mode": 436,
+   "size": 1507
+  },
+  "var/lib/pepisos/retro/autoconfig/Razer Raiju Tournament Edition Wired.cfg": {
+   "default": true,
+   "hash": "a5b78532564ed42b25f5584e97fa395171368e0f92001e334f1fc3a678c32505",
+   "mode": 436,
+   "size": 1600
+  },
+  "var/lib/pepisos/retro/autoconfig/Razer Raiju Tournament Edition.cfg": {
+   "default": true,
+   "hash": "19fee01101a5f54588012a5d3c2095d10996badf83081782ac5c4dc44916bebf",
+   "mode": 436,
+   "size": 1588
+  },
+  "var/lib/pepisos/retro/autoconfig/Razer Serval.cfg": {
+   "default": true,
+   "hash": "2ce1bfcf07ba9e19d9cc8d6e24f8411d3823c1b5220c87cd9f99cf9e75e1fe53",
+   "mode": 436,
+   "size": 1451
+  },
+  "var/lib/pepisos/retro/autoconfig/RedOctane_Guitar_Hero_World_Tour_Controller_PS3.cfg": {
+   "default": true,
+   "hash": "9260eacaf77c2f1396fc063e46054e2ff8dbaff0ad9e3c0b7cc119445c29ec7a",
+   "mode": 436,
+   "size": 1208
+  },
+  "var/lib/pepisos/retro/autoconfig/RedOctane_Guitar_Hero_World_Tour_Drum_Controller_PS3.cfg": {
+   "default": true,
+   "hash": "e583b96511a021ef65ab9b1942651d3265f48a06e3143d7be784481cf9fe8371",
+   "mode": 436,
+   "size": 1067
+  },
+  "var/lib/pepisos/retro/autoconfig/Retro-Bit_8Bitdo_RB8-64_BT.cfg": {
+   "default": true,
+   "hash": "4728bdb151757c33f3c23026da8b9f0bb9ffd730174104532533ca74c41d0611",
+   "mode": 436,
+   "size": 2279
+  },
+  "var/lib/pepisos/retro/autoconfig/Retro-Bit_8Bitdo_RB8-64_USB.cfg": {
+   "default": true,
+   "hash": "cb7906f797cf6067168e52ac5d957dffa1f9570c38d521a2ab6f6134834512b2",
+   "mode": 436,
+   "size": 1642
+  },
+  "var/lib/pepisos/retro/autoconfig/Retro-Bit_Genesis_Saturn_8_Button_Arcade_Pad.cfg": {
+   "default": true,
+   "hash": "c1d3cdb5caa8d6134efe7d3e8309ef124b741b8f1d0108ef53816bcf498c5967",
+   "mode": 436,
+   "size": 878
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroFlag_Classic_USB_Controller-M.cfg": {
+   "default": true,
+   "hash": "4c671c64768f33b802efe6c253ddf56fb99606cdf98f41a29f25a83641be539d",
+   "mode": 436,
+   "size": 928
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroUSB-N64-RetroPort.cfg": {
+   "default": true,
+   "hash": "43419f6214fbb39525ea7e54b4d71619f1d9823b90ece5495852aa4470d89904",
+   "mode": 436,
+   "size": 1380
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroUSB-NES-RetroPort-v2.cfg": {
+   "default": true,
+   "hash": "8bb396381dab42766de8e3ae07ea5b26607fefc9dd85b616e5245e2f1171d06e",
+   "mode": 436,
+   "size": 603
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroUSB-RetroPad-NES.cfg": {
+   "default": true,
+   "hash": "1b0329395e0713d7497ade62dafb24a1b712ae9d1ff34f7560b6bcf5a3288445",
+   "mode": 436,
+   "size": 543
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroUSB-RetroPort-NES.cfg": {
+   "default": true,
+   "hash": "64f8f3ca753a31cb12346f993b39be12460359e8b62fd678ae7960943f3b443d",
+   "mode": 436,
+   "size": 538
+  },
+  "var/lib/pepisos/retro/autoconfig/RetroUSB.com SNES RetroPort.cfg": {
+   "default": true,
+   "hash": "4a63145394c651a747bc332a8e7fec10e6c3ba0d1c4ae3b106664c9a74cf64b1",
+   "mode": 436,
+   "size": 362
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrode Mega Drive _1.cfg": {
+   "default": true,
+   "hash": "61d42295fd14f8f1d39d546e99e2c8d4cc6340085cadc23b538d441108caf77f",
+   "mode": 436,
+   "size": 814
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrode Mega Drive _2.cfg": {
+   "default": true,
+   "hash": "79eb9d38b8ab80f1996fcf6ff7509dc64d77dba19c695c4b7dbae8901b286710",
+   "mode": 436,
+   "size": 814
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrode SNES _ N64 _1.cfg": {
+   "default": true,
+   "hash": "d261b3fe832a1e19f88b34d4bcbf5a35aa219a565566402eebd98eac631135fc",
+   "mode": 436,
+   "size": 814
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrode SNES _ N64 _2.cfg": {
+   "default": true,
+   "hash": "ac99b1ee035ee8bb8910d0371a271aea76c291d08e798d148b8da5f0c9f4d6b7",
+   "mode": 436,
+   "size": 814
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrolink_N64_USB_controller.cfg": {
+   "default": true,
+   "hash": "97c90af5812d01a251f8e0d4da4437f70fe9860c182152bc04ee21229770eb6f",
+   "mode": 436,
+   "size": 1226
+  },
+  "var/lib/pepisos/retro/autoconfig/Retrolink_Sega_Saturn_USB_GamePad.cfg": {
+   "default": true,
+   "hash": "f475d86f4a09fb5b97fbee24aba8c9c500829025fba4515dd9725acce70e9a37",
+   "mode": 436,
+   "size": 797
+  },
+  "var/lib/pepisos/retro/autoconfig/Rock_Candy_Gamepad_for_PS3.cfg": {
+   "default": true,
+   "hash": "ddbc9800352f986f4a82349f6c85458ef4b3b8eb3a7bda15963873dcdd1dc0f7",
+   "mode": 436,
+   "size": 669
+  },
+  "var/lib/pepisos/retro/autoconfig/SEGA Genesis Mini 3-button.cfg": {
+   "default": true,
+   "hash": "3c17bf84010b4e0be1e6c7285ab48b9f25699eb14210e5811e408d9e29c7fe91",
+   "mode": 436,
+   "size": 576
+  },
+  "var/lib/pepisos/retro/autoconfig/SEGA_Mega_Drive_Mini_6B_Controller.cfg": {
+   "default": true,
+   "hash": "57594b0e42c2d2be9c922612c08f1f6fb648a39bb5cbb83c124e690c13895a5b",
+   "mode": 436,
+   "size": 760
+  },
+  "var/lib/pepisos/retro/autoconfig/SHANWAN Android Gamepad.cfg": {
+   "default": true,
+   "hash": "30aeb709f5e3a5babf68823ddfe07ac4c5fa1bfb655a67e18a1a0e63162c7418",
+   "mode": 436,
+   "size": 1113
+  },
+  "var/lib/pepisos/retro/autoconfig/SHANWAN PC_PS3_Android Gamepad.cfg": {
+   "default": true,
+   "hash": "ab5cf983285028fdb04d8e9c29072a8375adf66cf68a2a63b39342312e6670c3",
+   "mode": 436,
+   "size": 1541
+  },
+  "var/lib/pepisos/retro/autoconfig/SHANWAN PS3 GamePad.cfg": {
+   "default": true,
+   "hash": "6ec872ddf411de28cedeadac52f745777d38ac3ff617f6daf2dd44c79ff3b24b",
+   "mode": 436,
+   "size": 1723
+  },
+  "var/lib/pepisos/retro/autoconfig/SLS-Sega-Saturn-USB-Gamepad.cfg": {
+   "default": true,
+   "hash": "2dfd82194d8a3c0ed7d54a6798fa81ce7f20e770ed609608af2891c188b26d12",
+   "mode": 436,
+   "size": 800
+  },
+  "var/lib/pepisos/retro/autoconfig/SNES PC Game Pad    SNES PC Game Pad   .cfg": {
+   "default": true,
+   "hash": "71b256349896d23a60f711f193758d7046826c272ee6f13ed5c1b2ad2103179b",
+   "mode": 436,
+   "size": 892
+  },
+  "var/lib/pepisos/retro/autoconfig/SNES-to-GamepadDevice.cfg": {
+   "default": true,
+   "hash": "248ce107a6ecd1a005cb66b62af143a76b49240a787d39958f25fcbcf26f3153",
+   "mode": 436,
+   "size": 306
+  },
+  "var/lib/pepisos/retro/autoconfig/SPEEDLINK COMPETITION PRO Game Controller for Android .cfg": {
+   "default": true,
+   "hash": "87be89e1739b0eace096652fc1d09c7a8f2ada1204ffa20e13ee56d429cdae4c",
+   "mode": 436,
+   "size": 795
+  },
+  "var/lib/pepisos/retro/autoconfig/SPEEDLINK TORID.cfg": {
+   "default": true,
+   "hash": "477aaf8b6930ce09d57abaf0243304a48ac58156dc4661db7119b8bed360dff2",
+   "mode": 436,
+   "size": 1572
+  },
+  "var/lib/pepisos/retro/autoconfig/STD AxisPad.cfg": {
+   "default": true,
+   "hash": "5d2bfcf6fafa201086e1f012b7ff66de9da473257700e3b6d1c0ac03b4922f5f",
+   "mode": 436,
+   "size": 1497
+  },
+  "var/lib/pepisos/retro/autoconfig/SWITCH CO.,LTD. Controller (Dinput).cfg": {
+   "default": true,
+   "hash": "db96901115ab08bf82c01107b9532a49af229a507de2a5f259af0438ea5abee9",
+   "mode": 436,
+   "size": 1300
+  },
+  "var/lib/pepisos/retro/autoconfig/SWITCH CO.,LTD. USB Gamepad .cfg": {
+   "default": true,
+   "hash": "add4145276bcace7c208df4773937c9b92ac394a254a03ced5759df7e8249f51",
+   "mode": 436,
+   "size": 985
+  },
+  "var/lib/pepisos/retro/autoconfig/SZMy-power LTD CO.  Dual Box WII.cfg": {
+   "default": true,
+   "hash": "50e771f29bc7e8ccf1a5387da66b59195cfecd223f6eb708e5fb8f7f084b4902",
+   "mode": 436,
+   "size": 599
+  },
+  "var/lib/pepisos/retro/autoconfig/Saitek Cyborg Rumble Pad.cfg": {
+   "default": true,
+   "hash": "312d65d007864633bcedb929c47938756587fed61c7a68d9056e444056e2daa9",
+   "mode": 436,
+   "size": 632
+  },
+  "var/lib/pepisos/retro/autoconfig/Saitek_P880.cfg": {
+   "default": true,
+   "hash": "9d97b8894e09bf5faee5d4cb941a5f050cf25c0317dcd59e3e5796551406a228",
+   "mode": 436,
+   "size": 1488
+  },
+  "var/lib/pepisos/retro/autoconfig/Saitek_P990.cfg": {
+   "default": true,
+   "hash": "b26e02776559cd6ad47c9a0c4cdc7fab8b6d412e26a1dd32a8e1bc88f5d71085",
+   "mode": 436,
+   "size": 1606
+  },
+  "var/lib/pepisos/retro/autoconfig/Saitek_PLC_P2600_Rumble_Force_Pad.cfg": {
+   "default": true,
+   "hash": "86c75d00606678fe2aaa453d2a349298db810ee3702c494cbce70bbef517ce63",
+   "mode": 436,
+   "size": 645
+  },
+  "var/lib/pepisos/retro/autoconfig/Saitek_X52_Flight_Control_System.cfg": {
+   "default": true,
+   "hash": "9c09bfca93514199d17c01aa6b7df9eea96c45bdb03c6ca0fdd171c8a9c472ea",
+   "mode": 436,
+   "size": 675
+  },
+  "var/lib/pepisos/retro/autoconfig/Samsung Game Pad EI-GP20.cfg": {
+   "default": true,
+   "hash": "d49e0c3ada3ff5bf3295e3b8f7871b4908e644bbdd2708ca1008a6d045aefe6e",
+   "mode": 436,
+   "size": 2115
+  },
+  "var/lib/pepisos/retro/autoconfig/Sanmos JY-P62U Series ONLINE GRIP.cfg": {
+   "default": true,
+   "hash": "0ddc2eee6080ee1f61ba48c2918cc8e6a006d862253a9d9f78a93f523284710a",
+   "mode": 436,
+   "size": 1572
+  },
+  "var/lib/pepisos/retro/autoconfig/ShanWan PC_PS3_Android.cfg": {
+   "default": true,
+   "hash": "516142315ff2616d8a468f12f2bb006878df7812502430aea4cced06ee0bb69e",
+   "mode": 436,
+   "size": 1530
+  },
+  "var/lib/pepisos/retro/autoconfig/Smartjoy Family Super Smartjoy 2.cfg": {
+   "default": true,
+   "hash": "da4d6d6f9fa019be71b778fca59893ecee7d8bb3d8cc2aa4c0bd49aefc56facf",
+   "mode": 436,
+   "size": 725
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony DualShock 4 Controller.cfg": {
+   "default": true,
+   "hash": "79bc167d73857d7a6625b7f6c41716cbeb21f00edbd9078a93d845dca46f418e",
+   "mode": 436,
+   "size": 2382
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony Interactive Entertainment DUALSHOCK4 USB Wireless Adaptor.cfg": {
+   "default": true,
+   "hash": "00ee098968830b3d90de10d25ece00fa23e673dad4f7ca23dcc457072780e8da",
+   "mode": 436,
+   "size": 1635
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony Interactive Entertainment DualSense Edge Wireless Controller.cfg": {
+   "default": true,
+   "hash": "f6253f5bfe675ff0b1ed6473a81cb1e97783db417a7313f63c15067fa4a25dd0",
+   "mode": 436,
+   "size": 1682
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony Interactive Entertainment DualSense Wireless Controller.cfg": {
+   "default": true,
+   "hash": "91eb1cb43e57fc30b2ee2593755fbc6f61d1af2e0a86cc50e7ad34ea22d34d75",
+   "mode": 436,
+   "size": 1790
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony-PlayStation3-DualShock3-Controller-Bluetooth.cfg": {
+   "default": true,
+   "hash": "6530ecdfcc45c12a505777dfc1a2b5a527ba95b1ef633a93d9f88ebdecc61dd9",
+   "mode": 436,
+   "size": 1730
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony-PlayStation3-DualShock3-Controller-Bluez.cfg": {
+   "default": true,
+   "hash": "99e6930ab95871c32147206c144cf69574ee052fe74bfd61bb06df70cb2627a7",
+   "mode": 436,
+   "size": 1751
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony-PlayStation3-DualShock3-Controller-USB.cfg": {
+   "default": true,
+   "hash": "dd53c82cfcf3c64e31a4205fd705ececbd258aa2710979be94d408eedad226ba",
+   "mode": 436,
+   "size": 1802
+  },
+  "var/lib/pepisos/retro/autoconfig/Sony-PlayStation4-DualShock4v2-Wireless-Crystal-Controller.cfg": {
+   "default": true,
+   "hash": "7b9bf12efb77c84a2616238d3e4ba15c35096583a11f6ff12b2dd9008de7fda7",
+   "mode": 436,
+   "size": 1591
+  },
+  "var/lib/pepisos/retro/autoconfig/Spartan Gear Oplon Dinput.cfg": {
+   "default": true,
+   "hash": "9a40f504b6f52cc31de72e5f8e67eebc751afa525a8824359d30b362737914be",
+   "mode": 436,
+   "size": 2225
+  },
+  "var/lib/pepisos/retro/autoconfig/Spartan Gear Oplon.cfg": {
+   "default": true,
+   "hash": "be317413e887fa3ba5100cad018bbd16f239b9d93e626905a77bc1493cd4471f",
+   "mode": 436,
+   "size": 2164
+  },
+  "var/lib/pepisos/retro/autoconfig/Steam Input x-box.cfg": {
+   "default": true,
+   "hash": "09b026d8310a5b8f3cb35f2a256d3f0c4edfc99471fda901614ccd14af251337",
+   "mode": 436,
+   "size": 1792
+  },
+  "var/lib/pepisos/retro/autoconfig/Steam_Controller.cfg": {
+   "default": true,
+   "hash": "61df65b804934bee2910f252a9aef9fcdfc57da8f5009e7a82255ae9b5662f81",
+   "mode": 436,
+   "size": 1638
+  },
+  "var/lib/pepisos/retro/autoconfig/SteelSeries Stratus Duo BT.cfg": {
+   "default": true,
+   "hash": "081942367e88101df9c3a62c1205675951ce9caceea349dd01c82b1bd77386d6",
+   "mode": 436,
+   "size": 1817
+  },
+  "var/lib/pepisos/retro/autoconfig/SteelSeries Stratus Duo.cfg": {
+   "default": true,
+   "hash": "68c08d401d53de93eb4c1c0f1c968df418bc09c18d52c6282f0c2d52f4d6248e",
+   "mode": 436,
+   "size": 1849
+  },
+  "var/lib/pepisos/retro/autoconfig/Street Fighter IV FightPad.cfg": {
+   "default": true,
+   "hash": "dbed0d13a149edaf0d88420799e646d6d576bd27fc91818f7b7e1d117684dbec",
+   "mode": 436,
+   "size": 917
+  },
+  "var/lib/pepisos/retro/autoconfig/TAITO Densha de Go! Plug _ Play (DC Two Handle mode).cfg": {
+   "default": true,
+   "hash": "8ecd95087201c268fd9ba64224fb63d562a23f6e985003b4feab874cd5fb7fa1",
+   "mode": 436,
+   "size": 815
+  },
+  "var/lib/pepisos/retro/autoconfig/TAITO Densha de Go! Plug _ Play (N64 Two Handle mode).cfg": {
+   "default": true,
+   "hash": "473e4d099b3284ec95ffbebcfca2422d24a68e40db49fefe966c4e6c0b271fb8",
+   "mode": 436,
+   "size": 817
+  },
+  "var/lib/pepisos/retro/autoconfig/TAITO Densha de Go! Plug _ Play (PS1 Two Handle mode).cfg": {
+   "default": true,
+   "hash": "352db45252b1e8cef0e435af9d143dc02db6b25c3661879e4046f58f1944d8c4",
+   "mode": 436,
+   "size": 956
+  },
+  "var/lib/pepisos/retro/autoconfig/TAITO Densha de Go! Plug _ Play (SAT Two Handle mode).cfg": {
+   "default": true,
+   "hash": "84248b79fc2a4e28c025d4df7b464544b9be5527ebe673f7ea437650dd691ae9",
+   "mode": 436,
+   "size": 819
+  },
+  "var/lib/pepisos/retro/autoconfig/TOMMO_NEOGEOX_Arcade_Stick.cfg": {
+   "default": true,
+   "hash": "b096dd34f58ce95d64ad4e274699d853ef225803d9cf91f5319df79da8f00d15",
+   "mode": 436,
+   "size": 337
+  },
+  "var/lib/pepisos/retro/autoconfig/TRBot Joypad 0.cfg": {
+   "default": true,
+   "hash": "e166d50f74933a3b5ac4cd2c4fd8bed090162a05ceba3211579d67cb865de3e3",
+   "mode": 436,
+   "size": 650
+  },
+  "var/lib/pepisos/retro/autoconfig/TRBot Joypad 1.cfg": {
+   "default": true,
+   "hash": "bd47f536f17be60a7f495e5900ab65a57c169aaa77e539673d49e446c5925a1f",
+   "mode": 436,
+   "size": 651
+  },
+  "var/lib/pepisos/retro/autoconfig/TRBot Joypad 2.cfg": {
+   "default": true,
+   "hash": "87ec41d9edb6326cd000a3e74833cde2b55ff0ae56946ddff0235d5e01c76683",
+   "mode": 436,
+   "size": 651
+  },
+  "var/lib/pepisos/retro/autoconfig/TRBot Joypad 3.cfg": {
+   "default": true,
+   "hash": "6da654b928d020d8e55600499cec7d93ca21450577cfb3a56e2063d4589bb9d4",
+   "mode": 436,
+   "size": 651
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster FGT Rumble 3-in-1.cfg": {
+   "default": true,
+   "hash": "a9ce9e2189a896197f10f456539274c29ca41564e1c5f03cac486cfba70fac5f",
+   "mode": 436,
+   "size": 1607
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_Dual_Trigger_3-in-1.cfg": {
+   "default": true,
+   "hash": "4a2d0bdf06d3347365549427b4b4a18443dcc67d274215ee050138988431e137",
+   "mode": 436,
+   "size": 677
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_FireStorm_Dual_Analog_2.cfg": {
+   "default": true,
+   "hash": "3141463d0a3cedb99f33cb15ae1133802d6b6fc165b64ed73c08aec065cd8774",
+   "mode": 436,
+   "size": 627
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_FireStorm_Dual_Power_2.cfg": {
+   "default": true,
+   "hash": "db7b8adf60c7436b3a800b47e0676cf348b4b0c44d8ba30c542a5cc41601976d",
+   "mode": 436,
+   "size": 681
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_T_Mini_2.cfg": {
+   "default": true,
+   "hash": "664390cd75855f3e697af6f6af70264c30174bd723dfad9221f28273dd9c2837",
+   "mode": 436,
+   "size": 664
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_T_Mini_Wireless.cfg": {
+   "default": true,
+   "hash": "5808bea1221c49e63ce52a80514581884a0734b1da97b762c29a6ae049c90ee1",
+   "mode": 436,
+   "size": 650
+  },
+  "var/lib/pepisos/retro/autoconfig/Thrustmaster_Top_Gun_Fox_2_Pro.cfg": {
+   "default": true,
+   "hash": "4ae2a7f2bcdb37cf91b641fbfab61be26c122468f49b7b0dd38688a047dd0433",
+   "mode": 436,
+   "size": 528
+  },
+  "var/lib/pepisos/retro/autoconfig/Tomee_N64_USB_controller.cfg": {
+   "default": true,
+   "hash": "d7733fa5882b4feae5bde670f0b3d5e1ac0c67c3f486cd5ff1fe5649a797c16e",
+   "mode": 436,
+   "size": 1277
+  },
+  "var/lib/pepisos/retro/autoconfig/Tomee_NES_to_USB_Adapter.cfg": {
+   "default": true,
+   "hash": "16c4f8e64fc1c8f8a958c84ace9d0c6843f6134d5a25cf2bd69dc4b637d3f19c",
+   "mode": 436,
+   "size": 467
+  },
+  "var/lib/pepisos/retro/autoconfig/Toodles 2008 ChImp PC_PS3 Controller.cfg": {
+   "default": true,
+   "hash": "010d6ae8c7fede948504a44e75f94d55d7b32b8591fb0eb81fcf0ddc526585b6",
+   "mode": 436,
+   "size": 805
+  },
+  "var/lib/pepisos/retro/autoconfig/Toodles 2008 Cthulhu Mult.cfg": {
+   "default": true,
+   "hash": "b74a9b67a91f2a3f6595907b75f89415d8d7af0088f6cfbf8dd7cbdb71200401",
+   "mode": 436,
+   "size": 900
+  },
+  "var/lib/pepisos/retro/autoconfig/Twin_USB_Joystick.cfg": {
+   "default": true,
+   "hash": "103c76fc82dfc84947ab4df90f015bd1c253273f7c86a414a1eae25ef579cbf2",
+   "mode": 436,
+   "size": 647
+  },
+  "var/lib/pepisos/retro/autoconfig/USB_Gamepad_.cfg": {
+   "default": true,
+   "hash": "a0434966b7575a1900aeb7dd4190ae20eee8aeab888808be69a38b67fa482a50",
+   "mode": 436,
+   "size": 1108
+  },
+  "var/lib/pepisos/retro/autoconfig/USB_Joystick_.cfg": {
+   "default": true,
+   "hash": "6f8b49837e21be86ca4d8fdb591ff1c4adb7c9197da1dff6317ede905c236299",
+   "mode": 436,
+   "size": 647
+  },
+  "var/lib/pepisos/retro/autoconfig/USB_Vibration_Joystick.cfg": {
+   "default": true,
+   "hash": "2127d2d17157c067bdb93f7b88207293d46f93a3c64dfd00b0d2aa7258cc1bde",
+   "mode": 436,
+   "size": 652
+  },
+  "var/lib/pepisos/retro/autoconfig/USB_gamepad.cfg": {
+   "default": true,
+   "hash": "ae1435db4c06057dbff9cfcc9a9b37a87dd4c4ace2aaa21f2f7b71d861e3759e",
+   "mode": 436,
+   "size": 408
+  },
+  "var/lib/pepisos/retro/autoconfig/Ultimarc_J-PAC.cfg": {
+   "default": true,
+   "hash": "e812fa439afb086b7ee003d243ec3f9acd6f9dc3b412c93624e7433e222a044d",
+   "mode": 436,
+   "size": 738
+  },
+  "var/lib/pepisos/retro/autoconfig/VenomLimitedPS3PS4ArcadeJoystick.cfg": {
+   "default": true,
+   "hash": "5456eb56f6c69c87c13291630cbe3d08c8b6f353d0033ce2766e71ff4d130fca",
+   "mode": 436,
+   "size": 985
+  },
+  "var/lib/pepisos/retro/autoconfig/WeTek_Gamepad.cfg": {
+   "default": true,
+   "hash": "67e470c03af8352308800e70e7f664ba4fa55e3ad363a3ffde9ee4e93fbf9e92",
+   "mode": 436,
+   "size": 1436
+  },
+  "var/lib/pepisos/retro/autoconfig/Wii U GameCube Adapter Port 1.cfg": {
+   "default": true,
+   "hash": "88278145e8c49dcff360cef1dafa6d2aa5953efc46bd49f5791df9339a587b39",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/Wii U GameCube Adapter Port 2.cfg": {
+   "default": true,
+   "hash": "610b3420e02b383ec3fddb885f3678f37f8ab52ed42e744389a0448cd2b6a0d7",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/Wii U GameCube Adapter Port 3.cfg": {
+   "default": true,
+   "hash": "0c6857ae4b6b6691df72881b8c325d60283390eece4c2877df32fad0691bd5fb",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/Wii U GameCube Adapter Port 4.cfg": {
+   "default": true,
+   "hash": "feebddaf42c5e557ddf170d5ae18386eb8e282a3bf4bcd4b999991fa74cccb90",
+   "mode": 436,
+   "size": 1231
+  },
+  "var/lib/pepisos/retro/autoconfig/Wireless Steam Controller.cfg": {
+   "default": true,
+   "hash": "7771dfd90213e4ab97fa4524f1e0eacb04a6d0e7fb3fff1ce1174e238b2691bf",
+   "mode": 436,
+   "size": 2883
+  },
+  "var/lib/pepisos/retro/autoconfig/XEOXPro.cfg": {
+   "default": true,
+   "hash": "6bf2da016fd13e93ef37b3b7e17f7630fb8066979e7e4f7538987bb61c89775e",
+   "mode": 436,
+   "size": 2036
+  },
+  "var/lib/pepisos/retro/autoconfig/Xarcade-to-Gamepad-Device.cfg": {
+   "default": true,
+   "hash": "d834cdd3ddca746cc1ccdcfca74531afb5054a637e73bd2aa59c46e325f90b8a",
+   "mode": 436,
+   "size": 398
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox One S Wireless Controller.cfg": {
+   "default": true,
+   "hash": "ed6b29d925cd4fb859662d69df4347a0a65383de92c484a62a6715936210b987",
+   "mode": 436,
+   "size": 1707
+  },
+  "var/lib/pepisos/retro/autoconfig/XboxGamepad(userspacedriver).cfg": {
+   "default": true,
+   "hash": "ee20a1ef114506cbdb33457173f325fadca9410f5f96bedea264b429a91457bb",
+   "mode": 436,
+   "size": 660
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox_360_Wireless_RF_Module_RF01.cfg": {
+   "default": true,
+   "hash": "61f66830a8e9a27199042c989c003b84e6ee903e510bbb6e8d68565bdbb2449b",
+   "mode": 436,
+   "size": 1628
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox_360_Wireless_RF_Module_Rev_VA.cfg": {
+   "default": true,
+   "hash": "6dc9404f7929f8f1a811d1aa2a48b2a27c2c02dc523d13fc2cc989f64ea501bb",
+   "mode": 436,
+   "size": 1703
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox_360_Wireless_Receiver.cfg": {
+   "default": true,
+   "hash": "473bbd7effa55d5b602246fec31fef619d4eefa0790404337244b15d5dadfe5c",
+   "mode": 436,
+   "size": 1628
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox_360_Wireless_Receiver_Chinese01.cfg": {
+   "default": true,
+   "hash": "71c9d0b8a65602aa0818085ef09d498984f8350ca3d96a96537e41171b4875ea",
+   "mode": 436,
+   "size": 1627
+  },
+  "var/lib/pepisos/retro/autoconfig/Xbox_Wireless_Controller.cfg": {
+   "default": true,
+   "hash": "79389bf4dc155ecf755e7b8f730edf65fdcb1413aa9231ee543fde537ffa911d",
+   "mode": 436,
+   "size": 1773
+  },
+  "var/lib/pepisos/retro/autoconfig/XiaoMi_Bluetooth_Gamepad.cfg": {
+   "default": true,
+   "hash": "5479f69f3d3e6357ef169b670ecb7263993d45f04a3a06b7fb26468b6788d410",
+   "mode": 436,
+   "size": 1848
+  },
+  "var/lib/pepisos/retro/autoconfig/Xin-Mo Xin-Mo Dual Arcade.cfg": {
+   "default": true,
+   "hash": "2f96d1c61f9091cf0e3b150850a8883115286b67334750231dbc24388a9e9db4",
+   "mode": 436,
+   "size": 508
+  },
+  "var/lib/pepisos/retro/autoconfig/Xtreme_Morpheus.cfg": {
+   "default": true,
+   "hash": "c344d0383cab5dc81859039641dc4d314c9c8e802e8f5740c7a430a6de6c17c8",
+   "mode": 436,
+   "size": 724
+  },
+  "var/lib/pepisos/retro/autoconfig/YSTEK MICREAL USB Gamepad.cfg": {
+   "default": true,
+   "hash": "775663405acf6d4a6ba3ba0c796813a3c07bd663af47031f3b029f03cfeb2c27",
+   "mode": 436,
+   "size": 832
+  },
+  "var/lib/pepisos/retro/autoconfig/Zeemote_SteelSeries_FREE.cfg": {
+   "default": true,
+   "hash": "3edb67ec2407a9d455df5d9e4728f900dc9bc06056fb96554d373086c1f3be73",
+   "mode": 436,
+   "size": 622
+  },
+  "var/lib/pepisos/retro/autoconfig/Zeroplus_PS_Vibration_Feedback_Converter_.cfg": {
+   "default": true,
+   "hash": "924ce75072c8290d59f3f43588d44bd2f32805dee742d01a983db44ab5cdb882",
+   "mode": 436,
+   "size": 1522
+  },
+  "var/lib/pepisos/retro/autoconfig/ZhiXu_Gamepad.cfg": {
+   "default": true,
+   "hash": "d1b7dfd05ef9b378fbf2ca203d32736e44d987f5cb26166bbe79deba3fc5db71",
+   "mode": 436,
+   "size": 2756
+  },
+  "var/lib/pepisos/retro/autoconfig/_S_NES_Atari_USB.cfg": {
+   "default": true,
+   "hash": "78c94f45d3c7af3d90c986bda258a2b7453444f6c8227d190911f64ed65c1fb7",
+   "mode": 436,
+   "size": 1019
+  },
+  "var/lib/pepisos/retro/autoconfig/gioteck-vx2.cfg": {
+   "default": true,
+   "hash": "7caf57efb043b8304a7cd11b85670ca0a00e649baf284988f04eceac203b10d4",
+   "mode": 436,
+   "size": 780
+  },
+  "var/lib/pepisos/retro/autoconfig/gioteck-vx3.cfg": {
+   "default": true,
+   "hash": "c3e2be1eff38223b50ea4fa61c793f037bbc3292c68d553142f9400486504dac",
+   "mode": 436,
+   "size": 817
+  },
+  "var/lib/pepisos/retro/autoconfig/go_advance_gamepad.cfg": {
+   "default": true,
+   "hash": "f0d1ed1eb1b265644fc8bea4853eb5a06483c7228ef233eac3d894681923f4aa",
+   "mode": 436,
+   "size": 935
+  },
+  "var/lib/pepisos/retro/autoconfig/go_advance_gamepad_v11.cfg": {
+   "default": true,
+   "hash": "bb7286ebade14ab3161fb4466abe55f29ae63ed4dde2d01d880fef9e56f06bd9",
+   "mode": 436,
+   "size": 1047
+  },
+  "var/lib/pepisos/retro/autoconfig/go_super_gamepad.cfg": {
+   "default": true,
+   "hash": "dabe1a1ca80e912d715615889033650d982129493ebc88416af22963d81699f5",
+   "mode": 436,
+   "size": 1163
+  },
+  "var/lib/pepisos/retro/autoconfig/iBuffalo_BGCFC801.cfg": {
+   "default": true,
+   "hash": "f0d151e66661a1bc391078f6ff5778624b994382c7472865b41a9507e86452d4",
+   "mode": 436,
+   "size": 848
+  },
+  "var/lib/pepisos/retro/autoconfig/iBuffalo_BSGP1601.cfg": {
+   "default": true,
+   "hash": "aa4962c4a4fdc6f11a10a0d30b25bd1281755732318dbe1ec2e00a07b77101f3",
+   "mode": 436,
+   "size": 1836
+  },
+  "var/lib/pepisos/retro/autoconfig/iBuffalo_BSGP801.cfg": {
+   "default": true,
+   "hash": "ac86a0bdb0ec59f364eb92cf65b62e8f51cbf30a9737741d7e6aea7899446d99",
+   "mode": 436,
+   "size": 1052
+  },
+  "var/lib/pepisos/retro/autoconfig/iNNEXT SNES Gamepad.cfg": {
+   "default": true,
+   "hash": "caaf16854736baf8f043dbdfafc64043c9c93d470c82d6d862742b95591fe7bc",
+   "mode": 436,
+   "size": 435
+  },
+  "var/lib/pepisos/retro/autoconfig/iNNEXT SNES remote.cfg": {
+   "default": true,
+   "hash": "c34aee0df34ac2888ead33e506e9cf44f862f540e61b8cd927a1359e89fa117d",
+   "mode": 436,
+   "size": 745
+  },
+  "var/lib/pepisos/retro/autoconfig/iPEGA_PG_9021_BT.cfg": {
+   "default": true,
+   "hash": "e6ec45ab49de7ee83034d64d67378bad8ef90252af23d40b2847d74201311db4",
+   "mode": 436,
+   "size": 2190
+  },
+  "var/lib/pepisos/retro/autoconfig/iPEGA_PG_9068.cfg": {
+   "default": true,
+   "hash": "7cf87e8598db6e4ecdd9989b226bcbe0cc80658d4125e6ace1290a610230a572",
+   "mode": 436,
+   "size": 829
+  },
+  "var/lib/pepisos/retro/autoconfig/iPEGA_PG_9083S.cfg": {
+   "default": true,
+   "hash": "05332c5b997b821ae184d5ded6c486990c902b24bb38e776075d29c01596f1b5",
+   "mode": 436,
+   "size": 1501
+  },
+  "var/lib/pepisos/retro/autoconfig/iPEGA_PG_9087.cfg": {
+   "default": true,
+   "hash": "cf34047e610b8ad71198720daa4029c449c44968e4d98f26c88f9280a8bd2dba",
+   "mode": 436,
+   "size": 1960
+  },
+  "var/lib/pepisos/retro/autoconfig/kadevice.com_KADE_-_Kick_Ass_Dynamic_Encoder.cfg": {
+   "default": true,
+   "hash": "50dd7860d8755f38c948b32772ca78ebb3a9a14fb6d418d4a5c7c54e62aed3c5",
+   "mode": 436,
+   "size": 718
+  },
+  "var/lib/pepisos/retro/autoconfig/odroidgo2_joypad.cfg": {
+   "default": true,
+   "hash": "ac08525fdab824183d1f33f27202656461be9afbc869c496dff865f0bfdb4e59",
+   "mode": 436,
+   "size": 1019
+  },
+  "var/lib/pepisos/retro/autoconfig/odroidgo2_joypad_v11.cfg": {
+   "default": true,
+   "hash": "10ea4b6e931478ee015d34a7a40cd715b32d7b2404dd6eeadb84b3625614ad76",
+   "mode": 436,
+   "size": 1130
+  },
+  "var/lib/pepisos/retro/autoconfig/odroidgo3_joypad.cfg": {
+   "default": true,
+   "hash": "7293b5bc1962dc3e81e4c914d172a02c1de8ab97599c2209ffe5951b0d4d7062",
+   "mode": 436,
+   "size": 1100
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet-tech_Dual_GC_N64_to_USB_Adapter_3.cfg": {
+   "default": true,
+   "hash": "0c41e8c34ed94f2b0f2d004864fa09feaf1d6bc073493237e1bace1c853ed783",
+   "mode": 436,
+   "size": 546
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet-tech_Dual_SNES_to_USB_v2.1.x.cfg": {
+   "default": true,
+   "hash": "3449e4d24c1b0a66a880054c1230c2ff74e26bb587cda3311092fb23d7029ac2",
+   "mode": 436,
+   "size": 743
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet-tech_SNES_to_USB_v2.0.x.cfg": {
+   "default": true,
+   "hash": "dfec17151b1cf659c80acac927dd1056de1506aff946b9d99c200c0ba23a5b2e",
+   "mode": 436,
+   "size": 733
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet-tech_SNES_to_USB_v2.1.x.cfg": {
+   "default": true,
+   "hash": "6c99031379f10b8e5d8aca3894b0bf44be76e5049b23d9b7c7b9933efb962ef4",
+   "mode": 436,
+   "size": 733
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet-tech_Sega_Saturn_to_USB_Adapter_2_0.cfg": {
+   "default": true,
+   "hash": "4ab886ee76ed4e445d860a2006f51d78ce71402b580064968ef93a1a171c8df1",
+   "mode": 436,
+   "size": 881
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet.net_4nes4snes.cfg": {
+   "default": true,
+   "hash": "4b4dd33050c24e66f9f5d1baac7e33425994c45ceeae922b5d21e6057f0200ea",
+   "mode": 436,
+   "size": 715
+  },
+  "var/lib/pepisos/retro/autoconfig/raphnet.net_GC_N64_to_USB_Adapter_2_3.cfg": {
+   "default": true,
+   "hash": "0ce1c309aeddc651df9d9c6de812f4ddd2e96c0e5b9bcfb329cb1dc33b61b05f",
+   "mode": 436,
+   "size": 730
+  },
+  "var/lib/pepisos/retro/autoconfig/retronicdesign.com_Sega_Joypad_Adapter_v3.0.cfg": {
+   "default": true,
+   "hash": "9fdd8deecde58363f43ce5e757201203b298da4709c08dc20040029fea013928",
+   "mode": 436,
+   "size": 728
+  },
+  "var/lib/pepisos/retro/autoconfig/usb_gamepad___________(NES).cfg": {
+   "default": true,
+   "hash": "5bdf2579a80c4873cb9c4ee2553dae978c5c099af7f91a5cd950c0e2c2b60ca1",
+   "mode": 436,
+   "size": 1143
+  },
+  "var/lib/pepisos/retro/autoconfig/usb_gamepad___________(PS1).cfg": {
+   "default": true,
+   "hash": "30a5b56501dd35e2d4e563a29b38f10835d52d0ee98cc5b0423a477ae0ab9c80",
+   "mode": 436,
+   "size": 1093
+  },
+  "var/lib/pepisos/retro/autoconfig/usb_gamepad___________(SEGA).cfg": {
+   "default": true,
+   "hash": "14e3e77b0e529bf16f6738180497984b5f4e9c7d986bd3059b23219b430587f1",
+   "mode": 436,
+   "size": 1654
+  },
+  "var/lib/pepisos/retro/autoconfig/usb_gamepad___________(SNES).cfg": {
+   "default": true,
+   "hash": "63b1e48baf79421dfb3486d805335093a4c09d93d47698089efefe85ac4522a0",
+   "mode": 436,
+   "size": 1314
+  },
+  "var/lib/pepisos/retro/autoconfig/wisegroup_ltd_smartjoy_dual_plus_adapter.cfg": {
+   "default": true,
+   "hash": "6721b26795bdbf99368d2dca307b552213ec75a1344e1b5f42753afc8725278e",
+   "mode": 436,
+   "size": 1680
+  },
+  "var/lib/pepisos/retro/autoconfig/xiaoji_GameSir_G3s.cfg": {
+   "default": true,
+   "hash": "f3bacc1b80ffd33e8d2d800b93f6dd4feb6f9787ce0d8ca0e0c201c83c0364f8",
+   "mode": 436,
+   "size": 1772
+  },
+  "var/lib/pepisos/retro/autoconfig/xiaoji_GameSir_G3s_1_02.cfg": {
+   "default": true,
+   "hash": "e30f2dfbeba3da7e26baa89bb5bffd9a4856032cd4ad88516e5e1a5c39846fd2",
+   "mode": 436,
+   "size": 1789
+  },
+  "var/lib/pepisos/retro/autoconfig/xiaoji_GameSir_G3v.cfg": {
+   "default": true,
+   "hash": "c2fd60bd4316d2a6d88a95c4074b1c8a9a2cf1bb98da5002dd1a652576f9ee1a",
+   "mode": 436,
+   "size": 1772
+  },
+  "var/lib/pepisos/retro/autoconfig/xiaoji_GameSir_G3v_1_00.cfg": {
+   "default": true,
+   "hash": "007f41bcd61834d6d46b6ce74bc8cd1fdf6cbd7cdaee37471682a6c880eb5bc0",
+   "mode": 436,
+   "size": 1789
+  },
+  "var/lib/pepisos/retro/retroarch.cfg": {
+   "default": true,
+   "hash": "d9e092c754e3add6c8b321c714a2a2d4f0575185bca8792780912336c48f6999",
+   "mode": 420,
+   "size": 2232
+  },
+  "var/lib/pepisos/retro/systems.json": {
+   "default": true,
+   "hash": "29c1498c3add9aab2cad45404cd05fbba7dd3261fa0a191bc1e1f475c656d243",
+   "mode": 420,
+   "size": 2548
+  }
+ },
+ "format": 1,
+ "packages": [
+  "acl",
+  "adduser",
+  "adwaita-icon-theme",
+  "alsa-ucm-conf",
+  "alsa-utils",
+  "apt",
+  "at-spi2-common",
+  "avahi-daemon",
+  "avahi-utils",
+  "base-files",
+  "base-passwd",
+  "bash",
+  "bash-completion",
+  "bluez",
+  "bsdutils",
+  "ca-certificates",
+  "chromium",
+  "chromium-common",
+  "console-setup",
+  "console-setup-linux",
+  "coreutils",
+  "cpio",
+  "cron",
+  "cron-daemon-common",
+  "curl",
+  "dash",
+  "dbus",
+  "dbus-bin",
+  "dbus-daemon",
+  "dbus-session-bus-common",
+  "dbus-system-bus-common",
+  "dbus-user-session",
+  "dconf-gsettings-backend",
+  "dconf-service",
+  "debconf",
+  "debian-archive-keyring",
+  "debianutils",
+  "dialog",
+  "diffutils",
+  "dmidecode",
+  "dmsetup",
+  "dnsmasq-base",
+  "dosfstools",
+  "dpkg",
+  "dracut-install",
+  "dropbear",
+  "dropbear-bin",
+  "e2fsprogs",
+  "efibootmgr",
+  "ethtool",
+  "fake-hwclock",
+  "fdisk",
+  "findutils",
+  "firmware-ath9k-htc",
+  "firmware-atheros",
+  "firmware-brcm80211",
+  "firmware-carl9170",
+  "firmware-iwlwifi",
+  "firmware-mediatek",
+  "firmware-realtek",
+  "fontconfig",
+  "fontconfig-config",
+  "fonts-cantarell",
+  "fonts-dejavu-core",
+  "fonts-dejavu-mono",
+  "fonts-droid-fallback",
+  "fonts-noto-extra",
+  "fonts-roboto-unhinted",
+  "fuse3",
+  "gcc-14-base",
+  "gettext-base",
+  "gir1.2-atk-1.0",
+  "gir1.2-freedesktop",
+  "gir1.2-gdkpixbuf-2.0",
+  "gir1.2-girepository-2.0",
+  "gir1.2-glib-2.0",
+  "gir1.2-gtk-3.0",
+  "gir1.2-gtklayershell-0.1",
+  "gir1.2-harfbuzz-0.0",
+  "gir1.2-pango-1.0",
+  "gir1.2-vte-2.91",
+  "git",
+  "git-man",
+  "glib-networking",
+  "glib-networking-common",
+  "glib-networking-services",
+  "gmediarender",
+  "gpg",
+  "gpgconf",
+  "grep",
+  "grub-common",
+  "grub-efi-amd64",
+  "grub-efi-amd64-bin",
+  "grub-efi-amd64-signed",
+  "grub-efi-amd64-unsigned",
+  "grub2-common",
+  "gsettings-desktop-schemas",
+  "gstreamer1.0-alsa",
+  "gstreamer1.0-gl",
+  "gstreamer1.0-libav",
+  "gstreamer1.0-plugins-bad",
+  "gstreamer1.0-plugins-base",
+  "gstreamer1.0-plugins-good",
+  "gstreamer1.0-pulseaudio",
+  "gstreamer1.0-tools",
+  "gtk-update-icon-cache",
+  "gzip",
+  "hdparm",
+  "hicolor-icon-theme",
+  "hostname",
+  "htop",
+  "ifupdown",
+  "init-system-helpers",
+  "initramfs-tools",
+  "initramfs-tools-bin",
+  "initramfs-tools-core",
+  "intel-media-va-driver",
+  "iproute2",
+  "iputils-ping",
+  "isc-dhcp-client",
+  "iso-codes",
+  "iw",
+  "kbd",
+  "keyboard-configuration",
+  "klibc-utils",
+  "kmod",
+  "libaa1",
+  "libabsl20240722",
+  "libacl1",
+  "libaom3",
+  "libapparmor1",
+  "libapt-pkg7.0",
+  "libarchive13t64",
+  "libaribb24-0t64",
+  "libasound2-data",
+  "libasound2-plugins",
+  "libasound2t64",
+  "libass9",
+  "libassuan9",
+  "libasyncns0",
+  "libatk-bridge2.0-0t64",
+  "libatk1.0-0t64",
+  "libatomic1",
+  "libatopology2t64",
+  "libatspi2.0-0t64",
+  "libattr1",
+  "libaudit-common",
+  "libaudit1",
+  "libavahi-client3",
+  "libavahi-common-data",
+  "libavahi-common3",
+  "libavahi-compat-libdnssd1",
+  "libavahi-core7",
+  "libavc1394-0",
+  "libavcodec61",
+  "libavdevice61",
+  "libavfilter10",
+  "libavformat61",
+  "libavtp0",
+  "libavutil59",
+  "libblas3",
+  "libblkid1",
+  "libbluetooth3",
+  "libbluray2",
+  "libbpf1",
+  "libbrotli1",
+  "libbs2b0",
+  "libbsd0",
+  "libbz2-1.0",
+  "libc-bin",
+  "libc-l10n",
+  "libc6",
+  "libcaca0",
+  "libcairo-gobject2",
+  "libcairo2",
+  "libcap-ng0",
+  "libcap2",
+  "libcap2-bin",
+  "libcbor0.10",
+  "libcddb2",
+  "libcdio-cdda2t64",
+  "libcdio-paranoia2t64",
+  "libcdio19t64",
+  "libcdparanoia0",
+  "libchromaprint1",
+  "libcjson1",
+  "libcloudproviders0",
+  "libcodec2-1.2",
+  "libcolord2",
+  "libcom-err2",
+  "libcpuinfo0",
+  "libcrypt1",
+  "libcups2t64",
+  "libcurl3t64-gnutls",
+  "libcurl4t64",
+  "libdaemon0",
+  "libdatrie1",
+  "libdav1d7",
+  "libdb5.3t64",
+  "libdbus-1-3",
+  "libdc1394-25",
+  "libdca0",
+  "libdconf1",
+  "libde265-0",
+  "libdebconfclient0",
+  "libdecor-0-0",
+  "libdeflate0",
+  "libdevmapper1.02.1",
+  "libdialog15",
+  "libdisplay-info2",
+  "libdnnl3.6",
+  "libdouble-conversion3",
+  "libdrm-amdgpu1",
+  "libdrm-common",
+  "libdrm-intel1",
+  "libdrm2",
+  "libduktape207",
+  "libdv4t64",
+  "libdvbpsi10",
+  "libdvdnav4",
+  "libdvdread8t64",
+  "libdw1t64",
+  "libebml5",
+  "libebur128-1",
+  "libedit2",
+  "libefiboot1t64",
+  "libefivar1t64",
+  "libegl-mesa0",
+  "libegl1",
+  "libelf1t64",
+  "libepoxy0",
+  "liberror-perl",
+  "libevdev2",
+  "libexpat1",
+  "libext2fs2t64",
+  "libfaad2",
+  "libfdisk1",
+  "libffi8",
+  "libfftw3-double3",
+  "libfftw3-single3",
+  "libfido2-1",
+  "libflac14",
+  "libflite1",
+  "libfluidsynth3",
+  "libfontconfig1",
+  "libfreeaptx0",
+  "libfreeimage3",
+  "libfreetype6",
+  "libfribidi0",
+  "libfuse3-4",
+  "libgbm1",
+  "libgcc-s1",
+  "libgcrypt20",
+  "libgdbm-compat4t64",
+  "libgdbm6t64",
+  "libgdk-pixbuf-2.0-0",
+  "libgdk-pixbuf2.0-common",
+  "libgfortran5",
+  "libgirepository-1.0-1",
+  "libgl1",
+  "libgl1-mesa-dri",
+  "libgles2",
+  "libglib2.0-0t64",
+  "libglvnd0",
+  "libglx-mesa0",
+  "libglx0",
+  "libgme0",
+  "libgmp10",
+  "libgnutls30t64",
+  "libgomp1",
+  "libgpg-error0",
+  "libgpm2",
+  "libgraphene-1.0-0",
+  "libgraphite2-3",
+  "libgsm1",
+  "libgssapi-krb5-2",
+  "libgssdp-1.6-0",
+  "libgstreamer-gl1.0-0",
+  "libgstreamer-plugins-bad1.0-0",
+  "libgstreamer-plugins-base1.0-0",
+  "libgstreamer1.0-0",
+  "libgtk-3-0t64",
+  "libgtk-3-common",
+  "libgtk-layer-shell0",
+  "libgudev-1.0-0",
+  "libgupnp-1.6-0",
+  "libgupnp-igd-1.6-0",
+  "libharfbuzz-gobject0",
+  "libharfbuzz-subset0",
+  "libharfbuzz0b",
+  "libhogweed6t64",
+  "libhwy1t64",
+  "libice6",
+  "libicu76",
+  "libidn12",
+  "libidn2-0",
+  "libiec61883-0",
+  "libigdgmm12",
+  "libimagequant0",
+  "libimath-3-1-29t64",
+  "libinih1",
+  "libinput-bin",
+  "libinput10",
+  "libinstpatch-1.0-2",
+  "libixml11t64",
+  "libjack-jackd2-0",
+  "libjansson4",
+  "libjbig0",
+  "libjpeg62-turbo",
+  "libjson-c5",
+  "libjson-glib-1.0-0",
+  "libjson-glib-1.0-common",
+  "libjxl0.11",
+  "libjxr0t64",
+  "libk5crypto3",
+  "libkate1",
+  "libkeyutils1",
+  "libklibc",
+  "libkmod2",
+  "libkrb5-3",
+  "libkrb5support0",
+  "libksba8",
+  "liblapack3",
+  "liblastlog2-2",
+  "liblc3-1",
+  "liblcms2-2",
+  "libldacbt-enc2",
+  "libldap2",
+  "liblerc4",
+  "libliftoff0",
+  "liblilv-0-0",
+  "liblirc-client0t64",
+  "libllvm19",
+  "liblocale-gettext-perl",
+  "liblrdf0",
+  "libltc11",
+  "libltdl7",
+  "liblua5.2-0",
+  "liblz4-1",
+  "liblzma5",
+  "libmad0",
+  "libmatroska7",
+  "libmbedcrypto16",
+  "libmd0",
+  "libmd4c0",
+  "libminizip1t64",
+  "libmjpegutils-2.1-0t64",
+  "libmm-glib0",
+  "libmnl0",
+  "libmodplug1",
+  "libmount1",
+  "libmp3lame0",
+  "libmpcdec6",
+  "libmpeg2encpp-2.1-0t64",
+  "libmpg123-0t64",
+  "libmplex2-2.1-0t64",
+  "libmpv2",
+  "libmtdev1t64",
+  "libmtp-common",
+  "libmtp9t64",
+  "libmujs3",
+  "libmysofa1",
+  "libncurses6",
+  "libncursesw6",
+  "libndp0",
+  "libneon27t64",
+  "libnetfilter-conntrack3",
+  "libnettle8t64",
+  "libnewt0.52",
+  "libnfnetlink0",
+  "libnfs14",
+  "libnftables1",
+  "libnftnl11",
+  "libnghttp2-14",
+  "libnghttp3-9",
+  "libngtcp2-16",
+  "libngtcp2-crypto-gnutls8",
+  "libnice10",
+  "libnl-3-200",
+  "libnl-genl-3-200",
+  "libnl-route-3-200",
+  "libnm0",
+  "libnorm1t64",
+  "libnpth0t64",
+  "libnspr4",
+  "libnss3",
+  "libntfs-3g89t64",
+  "libnuma1",
+  "libogg0",
+  "libonnx1t64",
+  "libonnxruntime1.21",
+  "libopenal-data",
+  "libopenal1",
+  "libopencore-amrnb0",
+  "libopencore-amrwb0",
+  "libopenexr-3-1-30",
+  "libopenh264-8",
+  "libopenjp2-7",
+  "libopenmpt-modplug1",
+  "libopenmpt0t64",
+  "libopenni2-0",
+  "libopus0",
+  "liborc-0.4-0t64",
+  "libp11-kit0",
+  "libpam-modules",
+  "libpam-modules-bin",
+  "libpam-runtime",
+  "libpam-systemd",
+  "libpam0g",
+  "libpango-1.0-0",
+  "libpangocairo-1.0-0",
+  "libpangoft2-1.0-0",
+  "libpangoxft-1.0-0",
+  "libparted-fs-resize0t64",
+  "libparted2t64",
+  "libpciaccess0",
+  "libpcre2-16-0",
+  "libpcre2-8-0",
+  "libpcsclite1",
+  "libperl5.40",
+  "libpgm-5.3-0t64",
+  "libpipewire-0.3-0t64",
+  "libpixman-1-0",
+  "libplacebo349",
+  "libplist-2.0-4",
+  "libplymouth5",
+  "libpng16-16t64",
+  "libpocketsphinx3",
+  "libpopt0",
+  "libpostproc58",
+  "libproc2-0",
+  "libprotobuf-lite32t64",
+  "libprotobuf32t64",
+  "libproxy1v5",
+  "libpsl5t64",
+  "libpthreadpool0",
+  "libpulse0",
+  "libpulsedsp",
+  "libpython3-stdlib",
+  "libpython3.13-minimal",
+  "libpython3.13-stdlib",
+  "libqrencode4",
+  "libqt5core5t64",
+  "libqt5dbus5t64",
+  "libqt5gui5t64",
+  "libqt5network5t64",
+  "libqt5widgets5t64",
+  "librabbitmq4",
+  "libraptor2-0",
+  "libraqm0",
+  "librav1e0.7",
+  "libraw1394-11",
+  "libraw23t64",
+  "libre2-11",
+  "libreadline8t64",
+  "libresid-builder0c2a",
+  "libretro-core-info",
+  "libretro-gambatte",
+  "libretro-genesisplusgx",
+  "libretro-mgba",
+  "libretro-nestopia",
+  "libretro-snes9x",
+  "librist4",
+  "librsvg2-2",
+  "librtmp1",
+  "librubberband2",
+  "libsamplerate0",
+  "libsasl2-2",
+  "libsasl2-modules-db",
+  "libsbc1",
+  "libsdl2-2.0-0",
+  "libseat1",
+  "libseccomp2",
+  "libsecret-1-0",
+  "libsecret-common",
+  "libselinux1",
+  "libsemanage-common",
+  "libsemanage2",
+  "libsensors-config",
+  "libsensors5",
+  "libsepol2",
+  "libserd-0-0",
+  "libsharpyuv0",
+  "libshine3",
+  "libshout3",
+  "libsidplay2",
+  "libsixel1",
+  "libslang2",
+  "libsm6",
+  "libsmartcols1",
+  "libsnappy1v5",
+  "libsndfile1",
+  "libsndio7.0",
+  "libsodium23",
+  "libsord-0-0",
+  "libsoundtouch1",
+  "libsoup-3.0-0",
+  "libsoup-3.0-common",
+  "libsoxr0",
+  "libspa-0.2-modules",
+  "libspandsp2t64",
+  "libspatialaudio0t64",
+  "libspeex1",
+  "libspeexdsp1",
+  "libsphinxbase3t64",
+  "libsqlite3-0",
+  "libsratom-0-0",
+  "libsrt1.5-gnutls",
+  "libsrtp2-1",
+  "libss2",
+  "libssh-4",
+  "libssh2-1t64",
+  "libssl3t64",
+  "libstdc++6",
+  "libsvtav1enc2",
+  "libswresample5",
+  "libswscale8",
+  "libsystemd-shared",
+  "libsystemd0",
+  "libtag2",
+  "libtasn1-6",
+  "libtdb1",
+  "libteamdctl0",
+  "libtext-charwidth-perl",
+  "libtext-wrapi18n-perl",
+  "libthai-data",
+  "libthai0",
+  "libtheora0",
+  "libtheoradec1",
+  "libtheoraenc1",
+  "libtiff6",
+  "libtinfo6",
+  "libtirpc-common",
+  "libtirpc3t64",
+  "libtomcrypt1",
+  "libtommath1",
+  "libtwolame0",
+  "libuchardet0",
+  "libudev1",
+  "libudfread0",
+  "libunibreak6",
+  "libunistring5",
+  "libupnp17t64",
+  "libusb-1.0-0",
+  "libuuid1",
+  "libv4l-0t64",
+  "libv4lconvert0t64",
+  "libva-drm2",
+  "libva-wayland2",
+  "libva-x11-2",
+  "libva2",
+  "libvdpau1",
+  "libvidstab1.1",
+  "libvisual-0.4-0",
+  "libvlc5",
+  "libvlccore9",
+  "libvo-aacenc0",
+  "libvo-amrwbenc0",
+  "libvorbis0a",
+  "libvorbisenc2",
+  "libvorbisfile3",
+  "libvpl2",
+  "libvpx9",
+  "libvte-2.91-0",
+  "libvte-2.91-common",
+  "libvulkan1",
+  "libwacom-common",
+  "libwacom9",
+  "libwavpack1",
+  "libwayland-client0",
+  "libwayland-cursor0",
+  "libwayland-egl1",
+  "libwayland-server0",
+  "libwebp7",
+  "libwebpdemux2",
+  "libwebpmux3",
+  "libwebrtc-audio-processing-1-3",
+  "libwildmidi2",
+  "libwlroots-0.18",
+  "libwrap0",
+  "libx11-6",
+  "libx11-data",
+  "libx11-xcb1",
+  "libx264-164",
+  "libx265-215",
+  "libxau6",
+  "libxaw7",
+  "libxcb-composite0",
+  "libxcb-dri3-0",
+  "libxcb-errors0",
+  "libxcb-ewmh2",
+  "libxcb-glx0",
+  "libxcb-icccm4",
+  "libxcb-image0",
+  "libxcb-keysyms1",
+  "libxcb-present0",
+  "libxcb-randr0",
+  "libxcb-render-util0",
+  "libxcb-render0",
+  "libxcb-res0",
+  "libxcb-shape0",
+  "libxcb-shm0",
+  "libxcb-sync1",
+  "libxcb-util1",
+  "libxcb-xfixes0",
+  "libxcb-xinerama0",
+  "libxcb-xinput0",
+  "libxcb-xkb1",
+  "libxcb1",
+  "libxcomposite1",
+  "libxcursor1",
+  "libxdamage1",
+  "libxdmcp6",
+  "libxext6",
+  "libxfixes3",
+  "libxft2",
+  "libxi6",
+  "libxinerama1",
+  "libxkbcommon-x11-0",
+  "libxkbcommon0",
+  "libxkbfile1",
+  "libxml2",
+  "libxmu6",
+  "libxmuu1",
+  "libxnnpack0.20241108",
+  "libxnvctrl0",
+  "libxpm4",
+  "libxpresent1",
+  "libxrandr2",
+  "libxrender1",
+  "libxshmfence1",
+  "libxslt1.1",
+  "libxss1",
+  "libxt6t64",
+  "libxtables12",
+  "libxtst6",
+  "libxv1",
+  "libxvidcore4",
+  "libxxf86dga1",
+  "libxxf86vm1",
+  "libxxhash0",
+  "libyajl2",
+  "libz3-4",
+  "libzbar0t64",
+  "libzimg2",
+  "libzix-0-0",
+  "libzmq5",
+  "libzstd1",
+  "libzvbi-common",
+  "libzvbi0t64",
+  "libzxing3",
+  "linux-base",
+  "linux-image-amd64",
+  "locales",
+  "login",
+  "login.defs",
+  "logsave",
+  "mawk",
+  "media-types",
+  "mesa-libgallium",
+  "mesa-va-drivers",
+  "mokutil",
+  "mount",
+  "mpv",
+  "nano",
+  "ncurses-base",
+  "ncurses-bin",
+  "netbase",
+  "network-manager",
+  "ntfs-3g",
+  "ocl-icd-libopencl1",
+  "openssh-client",
+  "openssl",
+  "openssl-provider-legacy",
+  "parted",
+  "passwd",
+  "pciutils",
+  "perl",
+  "perl-base",
+  "perl-modules-5.40",
+  "plymouth",
+  "plymouth-label",
+  "plymouth-themes",
+  "procps",
+  "psmisc",
+  "pulseaudio",
+  "pulseaudio-module-bluetooth",
+  "pulseaudio-utils",
+  "python3",
+  "python3-cairo",
+  "python3-certifi",
+  "python3-chardet",
+  "python3-charset-normalizer",
+  "python3-dbus",
+  "python3-evdev",
+  "python3-gi",
+  "python3-idna",
+  "python3-minimal",
+  "python3-numpy",
+  "python3-numpy-dev",
+  "python3-pil",
+  "python3-qrcode",
+  "python3-requests",
+  "python3-urllib3",
+  "python3-websocket",
+  "python3.13",
+  "python3.13-minimal",
+  "readline-common",
+  "retroarch",
+  "retroarch-assets",
+  "rfkill",
+  "rsync",
+  "seatd",
+  "sed",
+  "sensible-utils",
+  "shared-mime-info",
+  "shim-helpers-amd64-signed",
+  "shim-signed",
+  "shim-signed-common",
+  "shim-unsigned",
+  "sqv",
+  "sudo",
+  "sway",
+  "swaybg",
+  "systemd",
+  "systemd-sysv",
+  "systemd-timesyncd",
+  "sysvinit-utils",
+  "tar",
+  "timgm6mb-soundfont",
+  "tzdata",
+  "ucf",
+  "udev",
+  "usbutils",
+  "util-linux",
+  "uxplay",
+  "vlc-data",
+  "vlc-plugin-base",
+  "wget",
+  "whiptail",
+  "wireless-regdb",
+  "wpasupplicant",
+  "x11-common",
+  "x11-utils",
+  "xdg-utils",
+  "xkb-data",
+  "zlib1g",
+  "zstd"
+ ],
+ "release": "3.1"
+}

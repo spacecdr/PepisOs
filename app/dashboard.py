@@ -823,7 +823,7 @@ class Dashboard:
                     txt(d,(895,427),'PANNELLO WEB',11,'brass')
                 except ImportError:pass
         else:
-            lines={'retro':['La sala giochi sarà utilizzabile anche senza Internet.','Menu e avvio sono pronti: configureremo ora il motore di gioco.','Nessun emulatore o gioco è stato ancora installato.'],'iptv':['Internet è disponibile. Il sistema è pronto per il lettore IPTV.','Il lettore e le sorgenti saranno configurati nel prossimo passaggio.'],'offline':['La TV in streaming richiede una connessione Internet funzionante.','Apri RETE E CONFIGURAZIONE per collegare il PepisOs.','Il retrogaming rimane disponibile offline.']}[self.modal]
+            lines={'retro':['Menu e avvio sono pronti: configureremo ora il motore di gioco.','Nessun emulatore o gioco è stato ancora installato.'],'iptv':['Internet è disponibile. Il sistema è pronto per il lettore IPTV.','Il lettore e le sorgenti saranno configurati nel prossimo passaggio.'],'offline':['La TV in streaming richiede una connessione Internet funzionante.','Apri RETE E CONFIGURAZIONE per collegare il PepisOs.']}[self.modal]
             for n,line in enumerate(lines):txt(d,(230,270+n*48),line,18,'dim',maxw=810)
         for n,(box,label) in enumerate([((230,530,530,580),'TORNA ALLA CONSOLE'),((740,530,1050,580),'ATTIVA PepisOs-Setup')]):
             if n and self.modal!='network':continue
@@ -839,15 +839,12 @@ class Dashboard:
                 if countdown and self.modal is None:
                     self.modal='ota';self.modal_focus=0
                 elif self.modal=='ota' and not countdown:self.modal=None
-                retro_launch=ota_common.launch_marker('retro')
-                if retro_launch.exists():
-                    retro_launch.unlink(missing_ok=True);self.activate('retro')
-                cast_launch=ota_common.launch_marker('cast')
-                if cast_launch.exists():
-                    cast_launch.unlink(missing_ok=True);self.activate('cast')
-                launch=ota_common.launch_marker('iptv')
-                if launch.exists():
-                    launch.unlink(missing_ok=True);self.activate('iptv')
+                for app in ('retro','cast','iptv','browser'):
+                    launch=ota_common.launch_marker(app)
+                    if launch.exists():
+                        launch.unlink(missing_ok=True)
+                        self.activate(app)
+                        break
                 if now-self.last_device>2:
                     if self.framebuffer and not self.gpu and os.stat('/dev/fb0').st_ino!=os.fstat(self.fd).st_ino:
                         raise RuntimeError('Framebuffer replaced; restarting on current device')

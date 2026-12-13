@@ -7,6 +7,7 @@ import energy as energy_profiles
 import touchpad
 import instruments
 import secrets,pwd
+import shlex
 import power
 from voice import DRIFT_ACTIVE, Voice
 import microphone
@@ -127,7 +128,7 @@ def start_ap(manual=False):
     update(message='Apertura rete di configurazione…',internet=False)
     code,_=nm('connection','up',AP_ID,'ifname',iface,timeout=25)
     if code:update(message='Errore access point: riprovo tra pochi secondi')
-    else:update(mode='ap',ip=AP_IP,ssid=AP,message='Collegati a PepisOs-Setup e apri http://10.42.0.1')
+    else:update(mode='ap',ip=AP_IP,interface=iface,link_type='Wi-Fi',ssid=AP,message='Collegati a PepisOs-Setup e apri http://10.42.0.1')
     return code==0
 
 def activate(uid,rollback_uid=None):
@@ -147,7 +148,7 @@ def activate(uid,rollback_uid=None):
     else:
         addresses=nm('-g','IP4.ADDRESS','device','show',iface)[1].splitlines()
         ip=addresses[0].split('/')[0] if addresses else ''
-        update(mode='connected',ip=ip,ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',uid)[1],gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1],message='Rete collegata. Verifica Internet in corso…')
+        update(mode='connected',ip=ip,interface=iface,link_type='Wi-Fi',ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',uid)[1],gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1],message='Rete collegata. Verifica Internet in corso…')
     update(busy=False)
     return code==0
 
@@ -217,15 +218,15 @@ def network_loop():
                 routes=json.loads(run(['ip','-j','-4','route','show','default','dev',primary.name])[1] or '[]')
                 addresses=json.loads(run(['ip','-j','-4','addr','show','dev',primary.name])[1] or '[]')
                 ip=next((a['local'] for n in addresses for a in n['addr_info'] if a['scope']=='global'),'')
-                if ip and routes:
+                if ip:
                     now=time.monotonic()
-                    update(mode='connected',ssid='Ethernet',ip=ip,gateway=routes[0].get('gateway',''),saved=profiles(),message='Ethernet')
+                    update(mode='connected',ssid='Ethernet',ip=ip,interface=primary.name,link_type='Ethernet',gateway=routes[0].get('gateway','') if routes else '',saved=profiles(),message='Ethernet')
                     if now-last_internet>15:
                         update(internet=internet_reachable());last_internet=now
                     time.sleep(3)
                     continue
             if not iface:
-                update(mode='no_wifi',internet=False,ip='',ssid='',gateway='',networks=[],message='Scheda Wi-Fi non rilevata')
+                update(mode='no_wifi',internet=False,ip='',interface='',link_type='',ssid='',gateway='',networks=[],message='Scheda Wi-Fi non rilevata')
                 time.sleep(3)
                 continue
             with netlock:
@@ -234,7 +235,7 @@ def network_loop():
                 gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1]
                 ip=ip[0].split('/')[0] if ip else ''
                 saved=profiles(); is_ap=active==AP_ID; connected=bool(ip and not is_ap)
-                update(mode='ap' if is_ap else 'connected' if connected else 'searching',ssid=AP if is_ap else nm('--escape','no','-g','802-11-wireless.ssid','connection','show',active)[1] if connected else '',ip=ip,gateway=gateway,saved=saved)
+                update(mode='ap' if is_ap else 'connected' if connected else 'searching',ssid=AP if is_ap else nm('--escape','no','-g','802-11-wireless.ssid','connection','show',active)[1] if connected else '',ip=ip,interface=iface if ip else '',link_type='Wi-Fi' if ip else '',gateway=gateway,saved=saved)
                 now=time.monotonic()
                 if connected:
                     last_good=now
@@ -331,6 +332,22 @@ def backlights():
     return sorted((p for p in pathlib.Path('/sys/class/backlight').glob('*') if (number(p/'max_brightness') or 0)>0),
                   key=lambda p:(priority.get(read(p/'type'),3),p.name))
 
+def disk_inventory():
+    root_id=run(['findmnt','-nro','MAJ:MIN','-M','/'],3)[1].strip()
+    _,raw=run(['lsblk','-JbT','-e','1,7','-o','NAME,PATH,TYPE,SIZE,MODEL,TRAN,MAJ:MIN'],4)
+    if not raw:return []
+    def mounted_root(node):
+        if node['maj:min']==root_id:return node['path']
+        return next((path for child in node.get('children',[]) if (path:=mounted_root(child))),None)
+    disks=[]
+    for disk in json.loads(raw)['blockdevices']:
+        if disk['type']!='disk' or re.fullmatch(r'(?:mmcblk\d+boot\d+|zram\d+|ram\d+)',disk['name']):continue
+        model=disk['model'] or read(pathlib.Path('/sys/class/block')/disk['name']/'device/name')
+        disks.append(dict(path=disk['path'],model=''.join(c for c in model if c.isprintable()).strip(),
+                          size_gib=round(disk['size']/1024**3,1),bus=disk['tran'],system=mounted_root(disk)))
+    return sorted(disks,key=lambda item:(not item['system'],item['path']))
+
+
 def machine_specs():
     cpuinfo=read('/proc/cpuinfo')
     model=re.search(r'^model name\s*:\s*(.+)$',cpuinfo,re.M)
@@ -342,7 +359,33 @@ def machine_specs():
         disk=os.statvfs('/')
         root_gib=round(disk.f_blocks*disk.f_frsize/1024**3,1)
     except OSError:root_gib=None
-    return dict(cpu=cpu,threads=os.cpu_count(),
+    topology=run(['lscpu','-p=SOCKET,CORE'],3)[1].splitlines()
+    cores={row for row in topology if re.fullmatch(r'\d+,\d+',row)}
+    dmi=pathlib.Path('/sys/class/dmi/id')
+    names=[read(dmi/k) for k in ('sys_vendor','product_name')]
+    machine=' '.join(s for s in dict.fromkeys(names) if s and s.lower() not in
+                     ('to be filled by o.e.m.','system product name','system manufacturer','default string','unknown'))
+    graphics=[]
+    for line in run(['lspci','-Dmm'],3)[1].splitlines():
+        fields=shlex.split(line)
+        if len(fields)>=4 and fields[1] in ('VGA compatible controller','3D controller','Display controller'):
+            graphics.append(' '.join(fields[2:4]))
+    if not graphics:
+        for card in pathlib.Path('/sys/class/drm').glob('card[0-9]*'):
+            driver=card/'device/driver'
+            if re.fullmatch(r'card\d+',card.name) and driver.exists():
+                graphics.append(driver.resolve().name+' · '+card.name)
+    audio=[]
+    for card,name in re.findall(r'^\s*(\d+)\s+\[[^\]]+\]:\s*[^\n]*? - (.+)$',read('/proc/asound/cards'),re.M):
+        codecs=[]
+        for path in sorted(pathlib.Path('/proc/asound/card'+card).glob('codec#*')):
+            try:
+                with path.open() as stream:line=stream.readline().strip()
+            except OSError:continue
+            if line.startswith('Codec: '):codecs.append(line[7:])
+        audio.append(' · '.join([name,*dict.fromkeys(codecs)]))
+    return dict(cpu=cpu,threads=os.cpu_count(),cores=len(cores) or None,
+                machine=machine,graphics=graphics,audio_cards=audio,disks=disk_inventory(),
                 ram_gib=round(int(memory[1])/1024**2,1) if memory else None,
                 root_gib=root_gib)
 
@@ -432,9 +475,11 @@ class BatteryEstimator:
 def hardware_loop():
     count=0;estimators={}
     last_battery=time.monotonic()
-    update(machine_specs=machine_specs())
     while True:
         try:
+            if count%30==0:
+                try:update(machine_specs=machine_specs())
+                except (OSError,ValueError,KeyError) as error:print('Inventario hardware:',error,flush=True)
             if count%10==0:
                 previous=mixer;audio_control()
                 if mixer and (count==0 or mixer!=previous):volume_set()
@@ -483,10 +528,10 @@ def spoken(action,app):
         except (ValueError,OSError) as exc:
             update(osd={'label':'IPTV','text':str(exc),'time':time.time()})
             return False
-    elif app=='home' and action in ('retro','games','iptv'):
+    elif app=='home' and action in ('retro','games','iptv','browser'):
         if mic_suspended:return False
         if action=='iptv' and not state.get('internet'):return False
-        ota_common.launch_marker('iptv' if action=='iptv' else 'retro').touch()
+        ota_common.launch_marker('retro' if action=='games' else action).touch()
     elif app=='iptv' and (action in ('next','previous','exit','stop') or action.startswith('tune:')):
         iptv_http.send_local('exit' if action=='stop' else action)
     elif app=='browser' and action=='exit':
