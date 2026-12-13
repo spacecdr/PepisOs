@@ -6,7 +6,7 @@ import ota_common,ota_http,language
 import energy as energy_profiles
 import touchpad
 import instruments
-import secrets,pwd
+import secrets,pwd,functools
 import shlex
 import power
 from voice import DRIFT_ACTIVE, Voice
@@ -62,13 +62,54 @@ def atomic(p,text,mode=0o600):
 def splitrow(line):
     return re.split(r'(?<!\\):',line.replace('\\\\','\x00'))
 def fields(line): return [v.replace('\\:',':').replace('\x00','\\') for v in splitrow(line)]
+network_changed=threading.Event()
+profiles_changed=threading.Event()
+network_events_ready=threading.Event()
+profile_cache=None
+profiles_due=0.
+
+def network_events():
+    from gi.repository import Gio,GLib
+    context=GLib.MainContext.new()
+    context.push_thread_default()
+    nm_name='org.freedesktop.NetworkManager'
+    def signal(bus,sender,path,iface,member,params,user_data):
+        if iface=='org.freedesktop.DBus' or path.startswith('/org/freedesktop/NetworkManager/Settings'):
+            profiles_changed.set()
+        elif iface=='org.freedesktop.DBus.Properties':
+            interface,props,invalid=params.unpack()
+            keys=set(props).union(invalid)
+            if not keys.intersection({'State','ActiveConnection','ActiveConnections','PrimaryConnection',
+                                      'ActiveAccessPoint','Devices','Ip4Config','AddressData','Gateway',
+                                      'RouteData','Interface','WirelessEnabled','Managed'}):return
+        network_changed.set()
+    try:
+        bus=Gio.bus_get_sync(Gio.BusType.SYSTEM,None)
+        for iface,member in [('org.freedesktop.DBus.Properties','PropertiesChanged'),
+                             (nm_name+'.Settings',None),(nm_name+'.Settings.Connection',None),
+                             (nm_name,'DeviceAdded'),(nm_name,'DeviceRemoved')]:
+            bus.signal_subscribe(nm_name,iface,member,None,None,Gio.DBusSignalFlags.NONE,signal,None)
+        bus.signal_subscribe('org.freedesktop.DBus','org.freedesktop.DBus','NameOwnerChanged',
+                             '/org/freedesktop/DBus',nm_name,Gio.DBusSignalFlags.NONE,signal,None)
+        network_events_ready.set();network_changed.set()
+        GLib.MainLoop.new(context,False).run()
+    finally:
+        network_events_ready.clear();context.pop_thread_default()
+
 def profiles():
+    global profile_cache,profiles_due
+    if profile_cache is not None and not profiles_changed.is_set() and time.monotonic()<profiles_due:
+        return profile_cache
+    profiles_changed.clear()
     result=[]
-    for line in nm('-t','-f','UUID,NAME,TYPE','connection','show')[1].splitlines():
+    code,rows=nm('-t','-f','UUID,NAME,TYPE','connection','show')
+    if code:return profile_cache or []
+    for line in rows.splitlines():
         r=fields(line)
         if len(r)==3 and r[2]=='802-11-wireless' and r[1]!=AP_ID:
             ssid=nm('--escape','no','-g','802-11-wireless.ssid','connection','show',r[0])[1]
             result.append({'uuid':r[0],'ssid':ssid})
+    profile_cache=result;profiles_due=time.monotonic()+(120 if network_events_ready.is_set() else 3)
     return result
 def wifi_interface():
     candidates=[]
@@ -212,7 +253,7 @@ def connect_candidate(data):
         else:nm('connection','delete','uuid',uid)
     except Exception:
         nm('connection','delete','uuid',uid);raise
-    finally:trial.unlink(missing_ok=True);update(saved=profiles())
+    finally:trial.unlink(missing_ok=True);profiles_changed.set();update(saved=profiles())
 
 def internet_reachable():
     for url,expected in [('http://network-test.debian.org/nm',b'NetworkManager is online'),('https://connectivitycheck.gstatic.com/generate_204',None)]:
@@ -225,33 +266,44 @@ def internet_reachable():
 
 def network_loop():
     started=time.monotonic(); last_good=started; last_scan=0; retry_after={}; last_internet=0
+    refresh_at=0;connected=False;iface=None;wired=False
     while True:
         try:
-            iface=wifi_interface()
-            primary=instruments.interface()
-            wired=primary and not (primary/'wireless').exists() and not (primary/'phy80211').exists()
+            now=time.monotonic()
+            refresh=(network_changed.is_set() or now>=refresh_at or not connected)
+            if refresh:
+                network_changed.clear()
+                iface=wifi_interface()
+                primary=instruments.interface()
+                wired=primary and not (primary/'wireless').exists() and not (primary/'phy80211').exists()
+                refresh_at=now+(60 if network_events_ready.is_set() else 3)
             if wired:
-                routes=json.loads(run(['ip','-j','-4','route','show','default','dev',primary.name])[1] or '[]')
-                addresses=json.loads(run(['ip','-j','-4','addr','show','dev',primary.name])[1] or '[]')
-                ip=next((a['local'] for n in addresses for a in n['addr_info'] if a['scope']=='global'),'')
-                if ip:
-                    now=time.monotonic()
-                    update(mode='connected',ssid='Ethernet',ip=ip,interface=primary.name,link_type='Ethernet',gateway=routes[0].get('gateway','') if routes else '',saved=profiles(),message='Ethernet')
+                if refresh:
+                    routes=json.loads(run(['ip','-j','-4','route','show','default','dev',primary.name])[1] or '[]')
+                    addresses=json.loads(run(['ip','-j','-4','addr','show','dev',primary.name])[1] or '[]')
+                    ip=next((a['local'] for n in addresses for a in n['addr_info'] if a['scope']=='global'),'')
+                    connected=bool(ip)
+                    if connected:
+                        update(mode='connected',ssid='Ethernet',ip=ip,interface=primary.name,link_type='Ethernet',gateway=routes[0].get('gateway','') if routes else '',saved=profiles(),message='Ethernet')
+                if connected:
+                    last_good=now
                     if now-last_internet>15:
                         update(internet=internet_reachable());last_internet=now
-                    time.sleep(3)
+                    network_changed.wait(3)
                     continue
+                wired=False
             if not iface:
                 update(mode='no_wifi',internet=False,ip='',interface='',link_type='',ssid='',gateway='',networks=[],message='Scheda Wi-Fi non rilevata')
-                time.sleep(3)
+                connected=False;network_changed.wait(3)
                 continue
             with netlock:
-                active=nm('-g','GENERAL.CONNECTION','device','show',iface)[1]
-                ip=nm('-g','IP4.ADDRESS','device','show',iface)[1].splitlines()
-                gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1]
-                ip=ip[0].split('/')[0] if ip else ''
-                saved=profiles(); is_ap=active==AP_ID; connected=bool(ip and not is_ap)
-                update(mode='ap' if is_ap else 'connected' if connected else 'searching',ssid=AP if is_ap else nm('--escape','no','-g','802-11-wireless.ssid','connection','show',active)[1] if connected else '',ip=ip,interface=iface if ip else '',link_type='Wi-Fi' if ip else '',gateway=gateway,saved=saved)
+                if refresh:
+                    active=nm('-g','GENERAL.CONNECTION','device','show',iface)[1]
+                    ip=nm('-g','IP4.ADDRESS','device','show',iface)[1].splitlines()
+                    gateway=nm('-g','IP4.GATEWAY','device','show',iface)[1]
+                    ip=ip[0].split('/')[0] if ip else ''
+                    saved=profiles(); is_ap=active==AP_ID; connected=bool(ip and not is_ap)
+                    update(mode='ap' if is_ap else 'connected' if connected else 'searching',ssid=AP if is_ap else nm('--escape','no','-g','802-11-wireless.ssid','connection','show',active)[1] if connected else '',ip=ip,interface=iface if ip else '',link_type='Wi-Fi' if ip else '',gateway=gateway,saved=saved)
                 now=time.monotonic()
                 if connected:
                     last_good=now
@@ -270,7 +322,7 @@ def network_loop():
                             retry_after[p['uuid']]=now+180;activate(p['uuid']);break
         except Exception as e:
             print('Network loop:',type(e).__name__,flush=True)
-        time.sleep(3)
+        network_changed.wait(3)
 
 def worker():
     while True:
@@ -284,7 +336,9 @@ def worker():
                 elif action=='ap':start_ap(manual=True)
                 elif action=='forget':nm('connection','delete','uuid',data)
         except Exception as e:update(message='Operazione fallita: '+type(e).__name__)
-        finally:update(busy=False);jobs.task_done()
+        finally:
+            if action!='scan':profiles_changed.set();network_changed.set()
+            update(busy=False);jobs.task_done()
 
 mic_suspended=pathlib.Path('/run/pepisos-browser.json').exists() or pathlib.Path('/run/pepisos-cast.json').exists() or pathlib.Path('/run/pepisos-retro.json').exists() or pathlib.Path('/run/pepisos-iptv.sock').exists()
 settings={'volume':45,'muted':False,'mic_enabled':True}
@@ -407,23 +461,24 @@ def audio_name(card,codecs):
     return re.sub(r'^HDA (.+?) PCH$',r'\1 HDA',card)
 
 
-def machine_specs():
+@functools.lru_cache(maxsize=1)
+def computer_specs():
     cpuinfo=read('/proc/cpuinfo')
     model=re.search(r'^model name\s*:\s*(.+)$',cpuinfo,re.M)
     cpu=model[1] if model else os.uname().machine
     cpu=re.sub(r'\((?:R|TM)\)|\s+@\s+.*$','',cpu,flags=re.I)
     cpu=' '.join(cpu.split())
     memory=re.search(r'^MemTotal:\s*(\d+) kB',read('/proc/meminfo'),re.M)
-    try:
-        disk=os.statvfs('/')
-        root_gib=round(disk.f_blocks*disk.f_frsize/1024**3,1)
-    except OSError:root_gib=None
     topology=run(['lscpu','-p=SOCKET,CORE'],3)[1].splitlines()
     cores={row for row in topology if re.fullmatch(r'\d+,\d+',row)}
     dmi=pathlib.Path('/sys/class/dmi/id')
     names=[read(dmi/k) for k in ('sys_vendor','product_name')]
     machine=' '.join(s for s in dict.fromkeys(names) if s and s.lower() not in
                      ('to be filled by o.e.m.','system product name','system manufacturer','default string','unknown'))
+    return dict(cpu=cpu,threads=os.cpu_count(),cores=len(cores) or None,machine=machine,
+                ram_gib=round(int(memory[1])/1024**2,1) if memory else None)
+
+def machine_specs():
     devices=[]
     for line in run(['lspci','-Dmm'],3)[1].splitlines():
         fields=shlex.split(line)
@@ -446,10 +501,9 @@ def machine_specs():
             except OSError:continue
             if line.startswith('Codec: '):codecs.append(line[7:])
         audio.append(audio_name(name,codecs))
-    return dict(cpu=cpu,threads=os.cpu_count(),cores=len(cores) or None,
-                machine=machine,graphics=graphics,audio_cards=audio,disks=disk_inventory(),
-                ram_gib=round(int(memory[1])/1024**2,1) if memory else None,
-                root_gib=root_gib)
+    fs=os.statvfs('/')
+    return dict(computer_specs(),graphics=graphics,audio_cards=audio,disks=disk_inventory(),
+                root_gib=round(fs.f_blocks*fs.f_frsize/1024**3,1))
 
 
 def battery_data(estimators):
@@ -507,6 +561,9 @@ def controls(action,value=None):
                 update(osd={'label':'Luminosità','text':'Controllo schermo non disponibile','time':time.time()})
                 return
         else:
+            if action in ('mute','volume_up','volume_down','voice_up','voice_down'):
+                settings['volume']=max(0,min(100,int(state.get('volume',settings['volume']))))
+                settings['muted']=bool(state.get('muted',settings['muted']))
             if action=='mute':settings['muted']=not settings['muted']
             elif action in ('volume','volume_up','volume_down','voice_up','voice_down'):
                 settings['volume']=max(0,min(100,int(value) if action=='volume' else settings['volume']+({'volume_up':5,'volume_down':-5,'voice_up':10,'voice_down':-10}[action])));settings['muted']=False
@@ -534,24 +591,57 @@ class BatteryEstimator:
         minutes=round(remaining/self.average*60)
         return {'battery_minutes':minutes,'battery_watts_average':round(self.average/1e6,2),'battery_estimate_ready':now-self.started>=60}
 
+inventory_changed=threading.Event()
+mixer_changed=threading.Event()
+
+def hardware_events():
+    def changed(line):
+        if line.startswith('UDEV'):
+            inventory_changed.set();mixer_changed.set()
+            if av:av.wake_audio()
+    command=['udevadm','monitor','--udev']
+    command+=['--subsystem-match='+s for s in ('block','sound','drm','pci','cpu')]
+    av_manager.watch_lines(command,changed,inventory_changed.set)
+
+def mixer_events():
+    av_manager.watch_lines(['alsactl','monitor'],lambda line:mixer_changed.set(),mixer_changed.set)
+
 def hardware_loop():
-    count=0;estimators={}
+    estimators={};next_inventory=next_mixer_read=0.;alsa_volume=None;alsa_muted=None;last_audio=None;renderer=None
     last_battery=time.monotonic()
     while True:
         try:
-            if count%30==0:
+            now=time.monotonic()
+            # The dashboard can report the GPU after the controller starts.
+            try:gpu=json.loads(read('/run/pepisos-render.json','{}')).get('gpu')
+            except ValueError:gpu=renderer
+            if inventory_changed.is_set() or now>=next_inventory or gpu!=renderer:
+                inventory_changed.clear()
+                next_inventory=now+300;renderer=gpu
                 try:update(machine_specs=machine_specs())
                 except (OSError,ValueError,KeyError) as error:print('Inventario hardware:',error,flush=True)
-            if count%10==0:
                 previous=mixer;audio_control()
-                if mixer and (count==0 or mixer!=previous):volume_set()
+                if mixer and mixer!=previous:volume_set()
+                mixer_changed.set()
             options=energy_profiles.choices();current=read(energy_profiles.PLATFORM) or settings.get('energy_profile');update(energy_profiles=options,energy_profile=current,energy_label=next((p['name'] for p in options if p['id']==current),'Non disponibile'))
             hw={'volume':settings['volume'],'muted':settings['muted'],'audio_available':bool(mixer),'brightness':None}
-            if mixer:
-                out=run(['amixer','-M','-c',mixer[0],'sget',mixer[1]])[1]
-                values=re.findall(r'\[(\d+)%\]',out)
-                if values and not (av and av.snapshot()['audio'].get('available')):hw['volume']=int(values[0])
-                hw['muted']=settings['muted']
+            audio=av.snapshot()['audio'] if av else {}
+            shared=bool(audio.get('available'))
+            if shared:
+                hw['audio_available']=True
+                if audio.get('volume') is not None:hw['volume']=audio['volume']
+                if audio.get('muted') is not None:hw['muted']=audio['muted']
+            elif mixer:
+                if mixer_changed.is_set() or last_audio!=shared or now>=next_mixer_read:
+                    mixer_changed.clear();next_mixer_read=now+30
+                    out=run(['amixer','-M','-c',mixer[0],'sget',mixer[1]])[1]
+                    values=re.findall(r'\[(\d+)%\]',out)
+                    switches=re.findall(r'\[(on|off)\]',out)
+                    alsa_volume=int(values[0]) if values else None
+                    alsa_muted=all(v=='off' for v in switches) if switches else None
+                if alsa_volume is not None:hw['volume']=alsa_volume
+                if alsa_muted is not None:hw['muted']=alsa_muted
+            last_audio=shared
             for p in backlights():
                 current=number(p/'actual_brightness')
                 if current is None:current=number(p/'brightness')
@@ -566,10 +656,9 @@ def hardware_loop():
                 # Keep the last reading across driver startup or a short re-probe.
                 power={}
             hw.update(power)
-            if av and av.snapshot()['audio'].get('available'):hw['audio_available']=True
             update(**hw)
         except Exception as e:print('Hardware:',type(e).__name__,flush=True)
-        count+=1;time.sleep(1)
+        time.sleep(1)
 
 def spoken(action,app):
     if app=='drift':
@@ -837,6 +926,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def main():
     global av,voice
+    # Load GObject overrides before any event thread imports Gio or GLib.
+    from gi.repository import Gio,GLib
     start_service_keys()
     try:settings['energy_profile']=energy_profiles.apply(settings.get('energy_profile','normal'))
     except (OSError,ValueError) as err:print('Profilo energia:',err,flush=True)
@@ -855,6 +946,6 @@ def main():
     voice=Voice(iptv_http.store,spoken,update)
     threading.Thread(target=idle_monitor.run,args=(lambda:state['idle'],),daemon=True).start()
     threading.Thread(target=news_reader.run,args=(lambda:settings.get('news',news_cfg),),daemon=True).start()
-    for fn in (worker,network_loop,hardware_loop,voice.run,mic_loop):threading.Thread(target=fn,daemon=True).start()
+    for fn in (worker,ota_common.schedule_process,network_events,network_loop,hardware_events,mixer_events,hardware_loop,voice.run,mic_loop):threading.Thread(target=fn,daemon=True).start()
     server=http.server.ThreadingHTTPServer(('0.0.0.0',80),Handler);server.daemon_threads=True;server.serve_forever()
 if __name__=='__main__':main()

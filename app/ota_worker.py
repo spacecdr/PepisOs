@@ -1,5 +1,5 @@
 """Verify signed Git tags; apply a complete application release on an idle appliance."""
-from ota_common import launch_marker
+from ota_common import launch_marker,NETWORK_RETRY,REPAIR_RETRY
 from ota_common import local_open
 import json
 import os
@@ -192,11 +192,14 @@ def reconcile_installed():
     pending=(DATA/'system-pending').is_file()
     unit=Path('/etc/systemd/system/pepisos-mdns-alias.service')
     if configured and not pending and unit.is_file() and (unit.parent/'multi-user.target.wants'/unit.name).is_file():
-        return
-    if version(release)<=version('3.1') and not (configured or pending):return
+        REPAIR_RETRY.unlink(missing_ok=True);return
+    if version(release)<=version('3.1') and not (configured or pending):
+        REPAIR_RETRY.unlink(missing_ok=True);return
+    atomic(REPAIR_RETRY,time.monotonic()+300)
     retry=Path('/run/pepisos-system-repair-attempt')
     if retry.exists() and time.time()-retry.stat().st_mtime<300:return
-    if not idle():return
+    if not idle():
+        atomic(REPAIR_RETRY,time.monotonic()+5);return
     with locked(GATE,wait=False):
         retry.touch()
         if not payload.is_dir():
@@ -212,7 +215,7 @@ def reconcile_installed():
         if payload:
             provision_system(Path('/'),payload,release)
             (DATA/'system-pending').unlink(missing_ok=True)
-            retry.unlink(missing_ok=True)
+            retry.unlink(missing_ok=True);REPAIR_RETRY.unlink(missing_ok=True)
             with state() as current:
                 if current.get('phase')=='error':current.update(phase='current',error='')
 
@@ -287,7 +290,7 @@ def process():
     if not s.get('available'):
         if APP.name=='corebook':
             from offline_update import migrate_installed_layout
-            migrate_installed_layout()
+            if not migrate_installed_layout():atomic(REPAIR_RETRY,time.monotonic()+30)
         return
     if version(s['available'])<=version((APP/'RELEASE').read_text().strip()):
         with state() as current:current.update(available='',phase='current',manual=False,deadline=0)
@@ -315,7 +318,6 @@ def process():
     if done:
         with state() as current:current.update(available='',phase='installed',manual=False,deadline=0,error='')
 
-NETWORK_RETRY=Path('/run/pepisos-ota-retry.json')
 
 def network_ready():
     for args in (('route','get','1.1.1.1'),('-6','route','get','2606:4700:4700::1111')):
@@ -364,7 +366,8 @@ def main(mode):
 if __name__=='__main__':
     mode=sys.argv[1]
     try:main(mode)
-    except BlockingIOError:pass
+    except BlockingIOError:
+        if mode=='process':atomic(REPAIR_RETRY,time.monotonic()+5)
     except Exception as exc:
         print(type(exc).__name__,str(exc),flush=True)
         with state() as s:

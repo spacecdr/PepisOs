@@ -101,3 +101,54 @@ def local_open(request,timeout):
     key=local_service_key()
     if key:request.add_header('X-PepisOs-Service',key)
     return urlopen(request,timeout=timeout)
+
+# Only active work has a deadline. State changes wake the scheduler through
+# Gio/inotify; the once-per-boot process timer still handles startup repair.
+NETWORK_RETRY=Path('/run/pepisos-ota-retry.json')
+REPAIR_RETRY=Path('/run/pepisos-ota-repair-due')
+
+def process_delay(info,retry,repair,wall,mono):
+    delays=[]
+    if retry:delays.append(retry.get('after',0)-mono)
+    if repair:delays.append(repair-mono)
+    if info.get('available') and info.get('phase')!='installing':
+        if info.get('manual'):delays.append(0)
+        elif info.get('auto'):
+            if info.get('deferred_until',0)>wall:delays.append(info['deferred_until']-wall)
+            else:delays.append(0)  # Recheck idle while waiting or counting down.
+    return max(0,min(delays)) if delays else None
+
+def schedule_process():
+    import math,subprocess,time
+    from gi.repository import Gio,GLib
+    context=GLib.MainContext.new()
+    context.push_thread_default()
+    timer=None;last_start=-10
+    def arm(seconds):
+        nonlocal timer
+        if timer:timer.destroy()
+        timer=GLib.timeout_source_new(max(100,math.ceil(seconds*1000)))
+        timer.set_callback(evaluate);timer.attach(context)
+    def evaluate(*unused):
+        nonlocal timer,last_start
+        timer=None
+        try:
+            now=time.monotonic()
+            delay=process_delay(snapshot(),read(NETWORK_RETRY,{}),read(REPAIR_RETRY,0),time.time(),now)
+            if delay is None:return False
+            if delay<=0 and now-last_start>=5:
+                subprocess.run(['systemctl','start','--no-block','pepisos-ota-process.service'],check=True,timeout=4)
+                last_start=now
+            arm(max(delay,5-(now-last_start)))
+        except (OSError,ValueError,subprocess.SubprocessError):arm(5)
+        return False
+    def changed(monitor,first,second,event):
+        arm(.15)
+    try:
+        watches=[]
+        for path in (DATA/'state.json',NETWORK_RETRY,REPAIR_RETRY):
+            monitor=Gio.File.new_for_path(str(path)).monitor_file(Gio.FileMonitorFlags.NONE,None)
+            monitor.connect('changed',changed);watches.append(monitor)
+        evaluate()
+        GLib.MainLoop.new(context,False).run()
+    finally:context.pop_thread_default()

@@ -7,6 +7,17 @@ def pulse(*args):
   p=subprocess.run(['pactl',*map(str,args)],capture_output=True,text=True,timeout=4,env={**os.environ,'PULSE_SERVER':SERVER,'LC_ALL':'C'})
   return p.returncode,p.stdout.strip()
  except (OSError,subprocess.TimeoutExpired):return 1,''
+def watch_lines(command,callback,reconnect,env=None):
+ # Reconnect after a daemon restart; stdbuf also flushes output when piped.
+ while True:
+  try:
+   with subprocess.Popen(['stdbuf','-oL',*command],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                         text=True,errors='replace',env={**os.environ,'LC_ALL':'C',**(env or {})}) as process:
+    reconnect()
+    for line in process.stdout:callback(line.rstrip())
+  except OSError:pass
+  time.sleep(3)
+
 def pulse_json(kind):
  code,text=pulse('-f','json','list',kind)
  try:return json.loads(text) if code==0 else []
@@ -38,6 +49,8 @@ class Manager:
  def __init__(self,settings):
   self.settings=settings;self.lock=threading.RLock();self.state={'available':False,'powered':False,'busy':False,'scanning':False,'devices':[],'message':'Avvio Bluetooth…','prompt':None,'audio':{'kind':'internal','label':'Altoparlanti PepisOs'},'displays':[]}
   self.audio_health=Monitor()
+  self.audio_changed=threading.Event();self.audio_changed.set();self.route_due=0.;self.streaming=False;self.route_key=None
+  self.event_lock=threading.Lock();self.refresh_scheduled=False
   self.card_attempts={}
   self.fallback_modules={}
   self.audio_grace=time.monotonic()+10
@@ -46,7 +59,21 @@ class Manager:
   with self.lock:return copy.deepcopy(self.state)
  def update(self,**values):
   with self.lock:self.state.update(values)
- def start(self):threading.Thread(target=self.run,name='pepisos-av',daemon=True).start()
+ def start(self):
+  def pulse_event(line):
+   if re.search(r' on (?:sink|sink-input|card|server)(?: #|$)',line):self.wake_audio()
+  threading.Thread(target=watch_lines,args=(['pactl','subscribe'],pulse_event,self.audio_changed.set,{'PULSE_SERVER':SERVER}),daemon=True).start()
+  threading.Thread(target=self.run,name='pepisos-av',daemon=True).start()
+ def wake_audio(self):
+  self.audio_changed.set()
+  with self.event_lock:
+   if not self.bus or not hasattr(self,'GLib') or self.refresh_scheduled:return
+   self.refresh_scheduled=True
+  self.GLib.timeout_add(100,self.refresh_event)
+ def refresh_event(self):
+  with self.event_lock:self.refresh_scheduled=False
+  if self.audio_changed.is_set():self.refresh()
+  return False
  def request(self,data):
   action=data.get('action');address=data.get('address','').upper()
   if action not in {'scan','pair','connect','disconnect','forget','confirm','pin','cancel'}:raise ValueError('Comando Bluetooth sconosciuto')
@@ -186,7 +213,13 @@ class Manager:
    devices.sort(key=lambda d:(not d['connected'],not d['paired'],not d['audio'],d['name'].lower()))
    self.update(available=available,powered=powered,scanning=scanning,devices=devices)
   except Exception as e:self.update(message='Bluetooth in aggiornamento.');devices=self.snapshot()['devices']
-  try:self.route_audio(devices)
+  try:
+   displays=display_inventory()
+   key=(tuple(d['address'] for d in devices if d['connected']),displays)
+   now=time.monotonic()
+   if self.audio_changed.is_set() or key!=self.route_key or now>=self.route_due or self.streaming:
+    self.audio_changed.clear();self.route_audio(devices,displays)
+    self.route_key=key;self.route_due=now+(30 if self.state['audio'].get('available') else 2)
   except Exception as e:print('Audio routing:',type(e).__name__,flush=True)
   try:self.route_display()
   except Exception as e:print('Display routing:',type(e).__name__,flush=True)
@@ -221,8 +254,8 @@ class Manager:
     status,module=pulse('load-module','module-alsa-card','device_id='+idx)
     if status==0 and module.isdigit():self.fallback_modules[idx]=module
 
- def route_audio(self,devices):
-  displays=display_inventory();hdmi=any(d['connector'].startswith(('HDMI','DP-')) for d in displays)
+ def route_audio(self,devices,displays):
+  hdmi=any(d['connector'].startswith(('HDMI','DP-')) for d in displays)
   connected={d['address'].replace(':','_').lower() for d in devices if d['connected']}
   cards=pulse_json('cards')
   for card in cards:
@@ -250,19 +283,24 @@ class Manager:
   if target:
    actual=pulse('get-default-sink')[1]
    if target!=actual:pulse('set-default-sink',target)
-   inputs=pulse_json('sink-inputs');self.audio_health.check(sinks,inputs,pulse);target_index=next(s['index'] for s in sinks if s['name']==target)
+   inputs=pulse_json('sink-inputs');self.streaming=any(not stream.get('corked') for stream in inputs);self.audio_health.check(sinks,inputs,pulse);target_index=next(s['index'] for s in sinks if s['name']==target)
    for stream in inputs:
     if stream['sink']!=target_index:pulse('move-sink-input',stream['index'],target)
    volume=(target,int(self.settings['volume']),bool(self.settings['muted']))
+   applied=False
    if volume!=self.last_volume:
     if target=='pepisos_internal':subprocess.run(['amixer','-q','-M','-c','sofessx8336','sset','DAC','100%'],timeout=2)
-    if set_volume(volume[1],volume[2]):self.last_volume=volume
+    if set_volume(volume[1],volume[2]):self.last_volume=volume;applied=True
    label=next((s.get('description',s['name']) for s in sinks if s['name']==target),target)
    if kind=='bluetooth':label=next((d['name'] for d in devices if d['connected'] and d['address'].replace(':','_').lower() in target.lower()),'Cuffie Bluetooth')
    elif kind=='hdmi':label='TV / monitor HDMI'
    else:label='Altoparlanti PepisOs'
    if target!=self.last_route:print('Audio output:',kind,flush=True);self.last_route=target
-   self.update(audio={'kind':kind,'label':label,'sink':target,'available':True})
+   selected=next(s for s in sinks if s['name']==target)
+   levels=[ch.get('value') for ch in selected.get('volume',{}).values() if isinstance(ch.get('value'),int)]
+   self.update(audio={'kind':kind,'label':label,'sink':target,'available':True,
+                      'volume':volume[1] if applied else round(max(levels)*100/65536) if levels else None,
+                      'muted':volume[2] if applied else selected.get('mute')})
   else:self.update(audio={'kind':'unavailable','label':'Audio in avvio','available':False})
   if not hdmi:
    for s in sinks:

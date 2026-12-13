@@ -197,9 +197,9 @@
    "size": 158
   },
   "etc/systemd/system/pepisos-ota-process.timer": {
-   "hash": "0cf67e08109750a1f7863d893cda807514ad60803baee8bafa1efd4fb9133d0a",
+   "hash": "038b10ad3c3f49ea64f30de223562ba3f7cf6a65dda2124ffbe44278eba7a733",
    "mode": 420,
-   "size": 132
+   "size": 111
   },
   "etc/systemd/system/pepisos-ota-recover.service": {
    "hash": "ebe3861823baa66267ef174697fda0c949c56b879e59e010754cc68a4fbc3771",
