@@ -6,7 +6,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 
 **[Scarica PepisOs 3.4 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.4/PepisOs-3.4-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.4) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
 
-![Console di bordo di PepisOs con i tre lanciatori, i quadranti e gli strumenti di rete](docs/images/console.png)
+![Console di PepisOs 3.4 con i cinque pulsanti in alto a destra, CPU e RAM sotto Rete e profilo energetico nel riquadro hardware](docs/images/console-3.4.png)
 
 ## Sullo schermo
 
@@ -67,9 +67,11 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 
 | Il Telegrafo su computer | Il telecomando su telefono |
 | --- | --- |
-| [![Il pannello IPTV mostra i bouquet di esempio con le caselle di selezione](docs/images/telegrafo.png)](docs/images/telegrafo.png) | [<img src="docs/images/telecomando.png" width="215" alt="Telecomando mobile con frecce, tasti canale, volume e uscita">](docs/images/telecomando.png) |
+| [![Scheda Stato del Telegrafo 3.4 con specifiche del computer, disco di avvio e connessione](docs/images/telegrafo-3.4.png)](docs/images/telegrafo-3.4.png) | [<img src="docs/images/telecomando-3.4.png" width="215" alt="Telecomando mobile con frecce, tasti canale, volume e uscita">](docs/images/telecomando-3.4.png) |
 
-*Schermate della ver. 2.4 avviata in macchina virtuale. I bouquet sono dimostrativi. La copertina è un’illustrazione.*
+*Schermate di PepisOs 3.4 con dati dimostrativi.*
+
+Nella scheda **Desktop remoto** del Telegrafo puoi gestire le connessioni VNC e RDP. [Apri la schermata](docs/images/desktop-3.4.png)
 
 ## Primo avvio
 

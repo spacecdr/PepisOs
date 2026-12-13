@@ -4,6 +4,10 @@
 
 PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
 
+![PepisOs 3.4 console with remote desktop, CPU and RAM meters, and power profile](docs/images/console-3.4.png)
+
+The web panel shows the computer’s specifications and network connection. These screenshots use demonstration data. [Status panel](docs/images/telegrafo-3.4.png) · [Remote desktop settings](docs/images/desktop-3.4.png) · [Phone remote](docs/images/telecomando-3.4.png)
+
 ## Download and start
 
 **[Download PepisOs 3.4 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.4/PepisOs-3.4-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.4)
