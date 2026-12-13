@@ -6,4 +6,6 @@
 - [Vosk API](https://github.com/alphacep/vosk-api) and [Italian and English offline models](https://alphacephei.com/vosk/models).
 - [Pirata One](https://fonts.google.com/specimen/Pirata+One) is distributed with the SIL Open Font License in the bootstrap font directory.
 
-The development system inventory includes compressed copies of the packaged runtime files from the clean USB distribution, including the third-party components listed above. The inventory stores each file by its SHA-256 digest.
+ArtCraft web apps are optional downloads from the [Craft Launcher catalogue](https://github.com/storytold/craft-launcher). Each app is distributed under its upstream terms.
+
+The system inventory includes compressed copies of the packaged runtime files from the clean USB distribution, including the third-party components listed above. The inventory stores each file by its SHA-256 digest.

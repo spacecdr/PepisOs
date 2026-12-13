@@ -6,9 +6,9 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 ## Download and start
 
-**[Download PepisOs 3.1 for USB · 1.47 GB ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.1/PepisOs-3.1-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.1)
+**[Download PepisOs 3.2 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.2/PepisOs-3.2-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.2)
 
-Save the ZIP and `SHA256SUMS` in the same folder. Verify with `sha256sum -c SHA256SUMS`, then extract the 3.1 ZIP with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+Save the ZIP and `SHA256SUMS` in the same folder. Verify with `sha256sum -c SHA256SUMS`, then extract the 3.2 ZIP with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
 
 Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
 
@@ -18,9 +18,17 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system partition and a suitable clean ext4, NTFS, FAT16 or FAT32 data partition. For NTFS, fully shut down Windows first and allow its disk check on the next boot. Back up your files before resizing.
 
-[PepisOs 3.1](https://github.com/spacecdr/PepisOs/releases/tag/v3.1) is available as a signed OTA update through the web panel and as a bootable USB image.
+[PepisOs 3.2](https://github.com/spacecdr/PepisOs/releases/tag/v3.2) is available as a signed OTA update through the web panel and as a bootable USB image.
 
-## What’s new in PepisOs 3.1
+## What’s new in PepisOs 3.2
+
+- **ArtCraft in the web panel.** Browse the signed web app catalogue, select one or more apps and launch them from the Chrome start page. Each card shows download size, installed size and available updates. A progress bar tracks download and extraction separately. Update manually or enable automatic updates with console notifications.
+- **Installer and OTA.** Both installers let you include or exclude installed ArtCraft apps even when ArtCraft is disabled. Upgrades restore missing distribution components, migrate legacy CoreBook paths and services, and preserve personal data. The OTA worker wakes for network retries, deferred updates and countdowns.
+- **Console performance.** The home screen updates the pointer, microphone and instruments independently and scrolls the news ticker on the GPU. Wi-Fi, volume and hardware inventory respond to device events. Steampunk notifications fade in and out with seven positions, three sizes and a preview in the web panel.
+- **Voice and Chrome.** Microphone selection uses the input signal. “Pepis Chrome” opens the browser and the voice exit command closes its session cleanly. The exit and stop commands can also dismiss Drift.
+- **Drift, boot and device status.** Choose automatic detail or four manual levels with a performance-based recommendation. The clock returns within a second of fading out. Plymouth covers the handover to the console. The web panel identifies the computer, CPU, RAM, GPU, sound devices, disks, boot disk, active network interface and panel addresses.
+
+## News and idle settings
 
 The control panel applies preferences as you change them. Separate System tabs group screensaver, news, inactivity and web access settings. An optional panel password is off by default.
 
