@@ -20,16 +20,16 @@ TRANSACTION=DATA/'transaction'
 MARKER=TRANSACTION/'ready.json'
 BOOT=Path('/proc/sys/kernel/random/boot_id')
 
-def git(*args):
+def git(*args,timeout=90):
     env=dict(os.environ,GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null',LC_ALL='C')
     return sp.check_output(['git','-c','gpg.format=ssh','-c','gpg.ssh.allowedSignersFile='+str(CONFIG/'allowed_signers'),
-                            *map(str,args)],env=env,timeout=90,stderr=sp.PIPE)
+                            *map(str,args)],env=env,timeout=timeout,stderr=sp.PIPE)
 
 class RepositoryUnavailable(Exception):
     pass
 
 def remote_git(*args):
-    try:return git(*args)
+    try:return git(*args,timeout=1800 if 'fetch' in args else 90)
     except sp.TimeoutExpired as exc:raise RepositoryUnavailable() from exc
     except sp.CalledProcessError as exc:
         # Keep repository/authentication errors and malformed tags distinguishable
@@ -188,8 +188,12 @@ def reconcile_installed():
     release=(APP/'RELEASE').read_text().strip()
     payload=system_capsule(Path('/'),release)
     ready=read(DATA/'system-ready.json',{})
-    if ready.get('release')==release and payload.is_dir() and not (DATA/'system-pending').is_file():return
-    if version(release)<=version('3.1') and not (DATA/'system-pending').is_file():return
+    configured=ready.get('release')==release
+    pending=(DATA/'system-pending').is_file()
+    unit=Path('/etc/systemd/system/pepisos-mdns-alias.service')
+    if configured and not pending and unit.is_file() and (unit.parent/'multi-user.target.wants'/unit.name).is_file():
+        return
+    if version(release)<=version('3.1') and not (configured or pending):return
     retry=Path('/run/pepisos-system-repair-attempt')
     if retry.exists() and time.time()-retry.stat().st_mtime<300:return
     if not idle():return
