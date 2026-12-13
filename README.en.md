@@ -8,7 +8,11 @@ PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local c
 
 **[Download PepisOs 3.2 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.2/PepisOs-3.2-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.2)
 
-Download the ZIP and extract the image with an archive manager. Write the resulting **whole-disk image** to a USB drive of at least 8 GB (6 GiB raw image) using a disk imaging tool. Writing the image erases the selected drive. Select the USB drive from the computer's UEFI boot menu. The fallback EFI loader supports booting from removable media with Secure Boot disabled.
+You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.2-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
+
+![balenaEtcher with the PepisOs 3.2 ZIP selected, ready to choose a USB drive](docs/images/balena-etcher-pepisos.png)
+
+Select the USB drive from the computer’s UEFI boot menu with Secure Boot disabled.
 
 Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
 

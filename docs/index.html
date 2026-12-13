@@ -42,9 +42,12 @@
   </section>
   <section id="avvio"><h2>Primo avvio da USB</h2><ol>
     <li><strong>Prepara una chiavetta.</strong> Lo ZIP contiene un’immagine da 6 GiB. Una chiavetta da 8 GB offre spazio sufficiente.</li>
-    <li><strong>Scrivi e avvia.</strong> Scrivi la <code>.img</code> sull’intera unità USB. L’operazione cancella il suo contenuto. Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
+    <li><strong>Scrivi PepisOs sulla USB.</strong> Puoi usare <a href="https://etcher.io/">balenaEtcher</a> su Windows, macOS o Linux. Premi <strong>Flash from file</strong> e apri direttamente <code>PepisOs-3.2-x86_64-UEFI.img.zip</code>. Con <strong>Select target</strong> scegli la chiavetta e controllane nome e capacità. <strong>Flash!</strong> cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica.</li>
+    <li><strong>Avvia dalla chiavetta.</strong> Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
     <li><strong>Collega la rete.</strong> Usa Ethernet o scegli il Wi-Fi dalla console. In modalità configurazione, collegati a <code>PepisOs-Setup</code> e apri <code>http://10.42.0.1/</code>.</li>
-  </ol><p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>
+  </ol>
+  <figure><a href="images/balena-etcher-pepisos.png"><img loading="lazy" src="images/balena-etcher-pepisos.png" width="1600" height="960" alt="balenaEtcher con lo ZIP di PepisOs selezionato e il pulsante per scegliere la chiavetta"></a><figcaption>Lo ZIP è già selezionato. Il passo successivo è scegliere la chiavetta USB.</figcaption></figure>
+  <p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>
   <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/latest">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
   <section id="faq"><h2>Domande frequenti</h2>
     <dl>

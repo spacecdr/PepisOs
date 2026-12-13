@@ -63,9 +63,11 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 ## Primo avvio
 
 1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/latest)
-2. **Scrivi l’immagine.** Estrai lo ZIP della 3.2 con il gestore archivi e scrivi la `.img` sull’**intera unità USB** con un programma per immagini disco. **La scrittura cancella il contenuto dell’unità scelta.**
+2. **Scrivi l’immagine.** Puoi usare [balenaEtcher](https://etcher.io/) su Windows, macOS o Linux. Premi **Flash from file** e apri `PepisOs-3.2-x86_64-UEFI.img.zip` direttamente. Con **Select target** scegli la chiavetta e controllane nome e capacità. **Flash!** cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica prima di rimuoverla.
 3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
 4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
+
+![balenaEtcher con lo ZIP di PepisOs 3.2 selezionato, prima della scelta della chiavetta](docs/images/balena-etcher-pepisos.png)
 
 Sulla stessa LAN apri **`http://pepisos.local/telegrafo`** per il pannello o **`http://telecomando.local/telecomando`** per il telecomando. Se il dispositivo non risolve i nomi locali, usa l’IP mostrato nella console. Il pannello è accessibile senza login a chi può raggiungerlo sulla rete.
 
