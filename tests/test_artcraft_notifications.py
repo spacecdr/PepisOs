@@ -47,6 +47,30 @@ class ArtCraftTests(unittest.TestCase):
         self.assertEqual((self.root/'apps'/'demo'/first['sha']/'index.html').read_text(), '1.0')
         self.assertTrue(craft.ArtCraft(self.root).links())
 
+    def test_transfer_counts_and_legacy_size_backfill(self):
+        item, data = self.archive('1.0', {'site/index.html':'hello', 'site/data.bin':'z'*700000, 'README':'skip'})
+        self.library.save(catalog={'demo':item})
+        self.library.progress = dict(name='Demo', index=1, count=1)
+        events = []
+        report = self.library.report
+        def record(phase, done, total):
+            report(phase, done, total)
+            events.append(self.library.snapshot()['progress'])
+        with patch.object(self.library, 'report', side_effect=record), patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):
+            self.library.install('demo', item, False)
+        for phase, size in [('download',len(data)), ('install',700005)]:
+            counts=[e['done'] for e in events if e['phase']==phase]
+            self.assertEqual(counts, sorted(counts))
+            self.assertEqual((counts[0],counts[-1]),(0,size))
+        self.assertIsNone(events[0]['total'])
+        for group,field in [('catalog','archive_bytes'),('installed','installed_bytes')]:
+            self.library.state[group]['demo'].pop(field)
+        with patch.object(craft,'archive_size',return_value=len(data)):
+            self.library.fill_sizes(self.library.missing_sizes())
+        row=craft.ArtCraft(self.root).snapshot()['apps'][0]
+        self.assertEqual((row['archive_bytes'],row['installed_bytes']),(len(data),700005))
+        self.assertFalse(self.library.missing_sizes())
+
     def test_bad_update_leaves_working_site(self):
         first, data = self.archive('1.0')
         with patch.object(craft, 'craft_request', return_value=io.BytesIO(data)):

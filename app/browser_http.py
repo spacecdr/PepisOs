@@ -171,7 +171,16 @@ def craft_catalog():
  return catalog
 
 
-def extract_web(archive,folder):
+def archive_size(url):
+ # HEAD redirects must remain HEAD. curl follows GitHub's signed asset redirect.
+ response=subprocess.run(['curl','--head','--location','--fail','--silent','--max-time','10',
+                          '--proto','=https','--proto-redir','=https','--output',os.devnull,
+                          '--write-out','%header{content-length}',url],capture_output=True,text=True,timeout=12)
+ value=response.stdout.strip()
+ return int(value) if response.returncode==0 and value.isdigit() and int(value)>0 else None
+
+
+def extract_web(archive,folder,progress):
  with zipfile.ZipFile(archive) as z:
   files=[f for f in z.infolist() if not f.is_dir()]
   if len(files)>24000 or sum(f.file_size for f in files)>min(1536*MIB,shutil.disk_usage(folder).free-128*MIB):
@@ -181,6 +190,8 @@ def extract_web(archive,folder):
   if not entries or (len(entries)>1 and entries[0].count('/')==entries[1].count('/')):
    raise ValueError('Pagina iniziale del pacchetto assente o ambigua')
   prefix=entries[0][:-len('index.html')]
+  total=sum(f.file_size for f in files if f.filename.startswith(prefix));written=0
+  progress(0,total)
   seen=set()
   for f in files:
    parts=f.filename.split('/')
@@ -190,7 +201,10 @@ def extract_web(archive,folder):
    name=f.filename[len(prefix):]
    if name in seen:raise ValueError('File duplicato nello ZIP')
    seen.add(name);path=folder/name;path.parent.mkdir(parents=True,exist_ok=True)
-   with z.open(f) as src,path.open('xb') as out:shutil.copyfileobj(src,out,256*1024)
+   with z.open(f) as src,path.open('xb') as out:
+    for block in iter(lambda:src.read(256*1024),b''):
+     out.write(block);written+=len(block);progress(written,total)
+  return written
 
 
 def update_available(app,installed):
@@ -205,6 +219,7 @@ class ArtCraft:
   self.root=root;self.port=port;self.lock=threading.RLock()
   self.state=ota_common.read(root/'state.json',{'enabled':False,'auto':False,'catalog':{},'installed':{},'checked':0})
   self.busy=False;self.status='';self.errors=[];self.last_try=0;self.server=None
+  self.progress=None;self.sizing=False;self.size_retries={}
 
  def save(self,**changes):
   new={**self.state,**changes};atomic(self.root/'state.json',new);self.state=new
@@ -216,9 +231,11 @@ class ArtCraft:
    for key,item in {**s['installed'],**s['catalog']}.items():
     installed=s['installed'].get(key);latest=s['catalog'].get(key)
     rows.append(dict(id=key,name=item['name'],version=latest['version'] if latest else '',
+                     archive_bytes=latest.get('archive_bytes') if latest else None,
+                     installed_bytes=installed.get('installed_bytes') if installed else None,
                      installed=installed['version'] if installed else '',update=bool(latest and update_available(latest,installed))))
    return dict(enabled=s['enabled'],auto=s['auto'],apps=sorted(rows,key=lambda a:a['name'].lower()),
-               checked=s['checked'],busy=self.busy,status=self.status,errors=list(self.errors))
+               checked=s['checked'],busy=self.busy,progress=self.progress,status=self.status,errors=list(self.errors))
 
  def links(self):
   with self.lock:
@@ -256,24 +273,32 @@ class ArtCraft:
      self.last_try=time.time()
      catalog=craft_catalog()
      with self.lock:
+      for k,entry in catalog.items():
+       old=self.state['catalog'].get(k,{})
+       if old.get('sha')==entry['sha'] and old.get('archive_bytes'):entry['archive_bytes']=old['archive_bytes']
       self.save(catalog=catalog,checked=int(time.time()))
       ids=[k for k in catalog if update_available(catalog[k],self.state['installed'].get(k))]
-    for key in ids:
+    for index,key in enumerate(ids,1):
      with self.lock:
       if not self.state['enabled'] or (action=='refresh' and not self.state['auto']):break
       item=self.state['catalog'][key]
       self.status=item['name']
+      self.progress=dict(name=item['name'],index=index,count=len(ids),phase='download',done=0,total=item.get('archive_bytes'))
      try:self.install(key,item,action=='refresh')
      except Exception as e:
       with self.lock:self.errors.append(f"{item['name']} · {e}")
   except Exception as e:
    with self.lock:self.errors.append(str(e) or type(e).__name__)
   finally:
-   with self.lock:self.busy=False;self.status=''
+   with self.lock:self.busy=False;self.status='';self.progress=None
+
+ def report(self,phase,done,total):
+  with self.lock:
+   if self.progress:self.progress={**self.progress,'phase':phase,'done':done,'total':total}
 
  def install(self,key,item,automatic):
   parent=self.root/'apps'/key;parent.mkdir(parents=True,exist_ok=True)
-  dest=parent/item['sha']
+  dest=parent/item['sha'];length=item.get('archive_bytes');installed_bytes=None
   for stale in parent.glob('.stage-*'):
    if stale.is_dir():shutil.rmtree(stale)
   if not dest.is_dir():
@@ -281,25 +306,59 @@ class ArtCraft:
     tmp=pathlib.Path(name);site=tmp/'site';site.mkdir();digest=hashlib.sha256()
     with craft_request(item['url'],40) as src,(tmp/'download').open('wb') as out:
      limit=min(512*MIB,shutil.disk_usage(tmp).free-128*MIB);length=0
+     header=getattr(src,'headers',{}).get('Content-Length','')
+     total=int(header) if header.isdigit() else item.get('archive_bytes')
+     self.report('download',0,total)
      for block in iter(lambda:src.read(256*1024),b''):
       length+=len(block)
       if length>limit:raise ValueError('Spazio insufficiente o archivio troppo grande')
-      digest.update(block);out.write(block)
+      digest.update(block);out.write(block);self.report('download',length,total)
     if digest.hexdigest()!=item['sha']:raise ValueError('Checksum dello ZIP non valido')
-    extract_web(tmp/'download',site);site.rename(dest)
+    installed_bytes=extract_web(tmp/'download',site,lambda done,total:self.report('install',done,total));site.rename(dest)
+  if installed_bytes is None:installed_bytes=sum(f.stat().st_size for f in dest.rglob('*') if f.is_file())
   with self.lock:
    if not self.state['enabled'] or (automatic and not self.state['auto']):return
    previous=self.state['installed'].get(key,{})
    old_sha=previous.get('sha') if previous.get('sha')!=item['sha'] else previous.get('previous_sha')
-   self.save(installed={**self.state['installed'],key:dict(name=item['name'],version=item['version'],sha=item['sha'],previous_sha=old_sha)})
+   catalog=dict(self.state['catalog'])
+   if length and catalog.get(key,{}).get('sha')==item['sha']:catalog[key]={**catalog[key],'archive_bytes':length}
+   self.save(catalog=catalog,installed={**self.state['installed'],key:dict(name=item['name'],version=item['version'],sha=item['sha'],previous_sha=old_sha,installed_bytes=installed_bytes)})
   keep={old_sha,item['sha']}
   for path in parent.iterdir():
    if path.is_dir() and path.name not in keep:shutil.rmtree(path)
+
+ def missing_sizes(self):
+  return [(group,key,item) for group,field in (('installed','installed_bytes'),('catalog','archive_bytes'))
+          for key,item in self.state[group].items() if item.get(field) is None
+          and time.monotonic()>=self.size_retries.get((group,item['sha']),0)]
+
+ def fill_sizes(self,entries):
+  try:
+   for group,key,item in entries:
+    with self.lock:
+     if not self.state['enabled']:break
+    field='installed_bytes' if group=='installed' else 'archive_bytes'
+    try:
+     if group=='installed':
+      folder=self.root/'apps'/key/item['sha']
+      size=sum(p.stat().st_size for p in folder.rglob('*') if p.is_file()) if folder.is_dir() else None
+     else:size=archive_size(item['url'])
+    except (OSError,subprocess.SubprocessError):size=None
+    with self.lock:
+     current=self.state[group].get(key,{})
+     if current.get('sha')!=item['sha'] or current.get(field) is not None:continue
+     if size is None:self.size_retries[group,item['sha']]=time.monotonic()+1800
+     else:self.save(**{group:{**self.state[group],key:{**current,field:size}}})
+  finally:
+   with self.lock:self.sizing=False
 
  def schedule(self):
   while True:
    with self.lock:
     if self.state['enabled'] and not self.busy:
+     if not self.sizing and (entries:=self.missing_sizes()):
+      self.sizing=True
+      threading.Thread(target=self.fill_sizes,args=(entries,),daemon=True).start()
      try:self.serve()
      except OSError as e:self.errors=[str(e)]
      if time.time()>=max(self.last_try+1800,self.state['checked']+86400):self.queue('refresh',[])
