@@ -26,7 +26,7 @@ class GPUDisplay:
         if not apply():os.environ['SDL_VIDEODRIVER']='kmsdrm'
         os.environ['SDL_RENDER_DRIVER']='opengles2'
         os.environ['SDL_KMSDRM_REQUIRE_DRM_MASTER']='1'
-        self.sdl=c.CDLL('libSDL2-2.0.so.0');self.window=None;self.renderer=None;self.scene=None;self.pointer=None;self.initialized=False;self.loaded=False;self.hand=None;self.news_tex=None;self.news_width=0;self.logical=logical;self.width=width;self.height=height
+        self.sdl=c.CDLL('libSDL2-2.0.so.0');self.window=None;self.renderer=None;self.scene=None;self.pointer=None;self.initialized=False;self.loaded=False;self.hand=None;self.news_tex=None;self.news_size=None;self.news_image=None;self.logical=logical;self.width=width;self.height=height
         def bind(name,args,result):
             fn=getattr(self.sdl,name);fn.argtypes=args;fn.restype=result;setattr(self,name,fn)
         P=c.c_void_p;I=c.c_int;U=c.c_uint32
@@ -34,7 +34,7 @@ class GPUDisplay:
             ('SDL_GetError',[],c.c_char_p),('SDL_SetHint',[c.c_char_p,c.c_char_p],I),('SDL_InitSubSystem',[U],I),('SDL_QuitSubSystem',[U],None),
             ('SDL_CreateWindow',[c.c_char_p,I,I,I,I,U],P),('SDL_DestroyWindow',[P],None),('SDL_CreateRenderer',[P,I,U],P),('SDL_DestroyRenderer',[P],None),
             ('SDL_GetRendererInfo',[P,c.POINTER(RendererInfo)],I),('SDL_RenderSetLogicalSize',[P,I,I],I),('SDL_GetRendererOutputSize',[P,c.POINTER(I),c.POINTER(I)],I),
-            ('SDL_CreateTexture',[P,U,I,I,I],P),('SDL_DestroyTexture',[P],None),('SDL_UpdateTexture',[P,P,P,I],I),('SDL_SetTextureBlendMode',[P,I],I),
+            ('SDL_CreateTexture',[P,U,I,I,I],P),('SDL_DestroyTexture',[P],None),('SDL_UpdateTexture',[P,P,P,I],I),('SDL_SetTextureBlendMode',[P,I],I),('SDL_SetTextureAlphaMod',[P,c.c_uint8],I),
             ('SDL_SetRenderDrawColor',[P,c.c_uint8,c.c_uint8,c.c_uint8,c.c_uint8],I),('SDL_RenderClear',[P],I),('SDL_RenderCopy',[P,P,P,c.POINTER(Rect)],I),('SDL_RenderPresent',[P],None),
             ('SDL_ShowCursor',[I],I),('SDL_PollEvent',[P],I),('SDL_RenderReadPixels',[P,P,U,P,I],I)]:bind(name,args,result)
         self.events=(c.c_uint64*8)()
@@ -74,24 +74,38 @@ class GPUDisplay:
     def error(self,action):return action+': '+(self.SDL_GetError() or b'').decode(errors='replace')
     def check(self,value,action):
         if value<0:raise RuntimeError(self.error(action))
+    def upload_region(self,pixels,x,y,width,height):
+        area=Rect(x,y,width,height)
+        self.check(self.SDL_UpdateTexture(self.scene,c.byref(area),c.c_char_p(pixels),width*4),'instrument pixels')
+
     def upload(self,pixels):
         self.check(self.SDL_UpdateTexture(self.scene,None,c.c_char_p(pixels),self.logical[0]*4),'scene upload');self.loaded=True
     def news(self,strip,saver=False):
         if strip is None:return
-        if strip.width!=self.news_width:
+        # Home scrolls a viewport across a larger cached texture. Deriva
+        # supplies its own, already composed strip with per-pixel transparency.
+        if isinstance(strip,tuple):
+            image,offset,width,alpha=strip
+            source=Rect(offset,0,width,image.height)
+        else:
+            image=strip;width=image.width;alpha=255;source=None
+        if image.size!=self.news_size:
             if self.news_tex:self.SDL_DestroyTexture(self.news_tex)
-            self.news_tex=self.SDL_CreateTexture(self.renderer,RGBA32,1,strip.width,strip.height)
+            self.news_tex=self.SDL_CreateTexture(self.renderer,RGBA32,1,*image.size)
             if not self.news_tex:raise RuntimeError(self.error('news texture'))
             self.SDL_SetTextureBlendMode(self.news_tex,1)
-            self.news_width=strip.width
-        self.check(self.SDL_UpdateTexture(self.news_tex,None,c.c_char_p(strip.tobytes()),strip.width*4),'news pixels')
-        dest=Rect(NewsTicker.x,NewsTicker.y,strip.width,strip.height)
+            self.news_size=image.size;self.news_image=None
+        if self.news_image is not image:
+            self.check(self.SDL_UpdateTexture(self.news_tex,None,c.c_char_p(image.tobytes()),image.width*4),'news pixels')
+            self.news_image=image
+        self.SDL_SetTextureAlphaMod(self.news_tex,alpha)
+        dest=Rect(NewsTicker.x,NewsTicker.y,width,image.height)
         if saver:
             # Logical SDL coordinates may have letterboxing on a non-16:9 panel.
             self.check(self.SDL_RenderSetLogicalSize(self.renderer,0,0),'physical output')
             height=max(1,round(strip.height*self.height/self.logical[1]))
             dest=Rect(0,self.height-height,self.width,height)
-        try:self.check(self.SDL_RenderCopy(self.renderer,self.news_tex,None,c.byref(dest)),'news strip')
+        try:self.check(self.SDL_RenderCopy(self.renderer,self.news_tex,c.byref(source) if source is not None else None,c.byref(dest)),'news strip')
         finally:
             if saver:self.check(self.SDL_RenderSetLogicalSize(self.renderer,*self.logical),'logical size')
     def present(self,cursor,screenshot=None,interactive=False,news=None):
@@ -278,7 +292,7 @@ class NewsTicker:
         self.items=[];self.ends=[];self.sprites={}
         self.next_check=0;self.revision=None;self.alpha=0.;self.offset=0.;self.last=None
 
-    def frame(self,now,enabled,saver=False,speed=42):
+    def frame(self,now,enabled,saver=False,speed=42,gpu_home=False):
         width,height=(1280,38) if saver else (self.right-self.x,self.height)
         import bisect,json
         from instruments import NEWS_FILE
@@ -286,7 +300,7 @@ class NewsTicker:
         size=20 if saver else FOOTER_SIZE
         if getattr(self,'mode',None)!=saver:
             self.mode=saver;self.revision=None;self.next_check=0
-            self.items=[];self.ends=[];self.sprites.clear()
+            self.items=[];self.ends=[];self.sprites.clear();self.page=None
         if enabled and now>=self.next_check:
             self.next_check=now+2
             try:
@@ -294,7 +308,7 @@ class NewsTicker:
                 if revision!=self.revision:
                     items=json.loads(NEWS_FILE.read_bytes())
                     if items!=self.items:
-                        self.ends=[];self.sprites.clear();end=0
+                        self.ends=[];self.sprites.clear();self.page=None;end=0
                         for title,description in items:
                             end+=int(font(size,'bold').getlength(title)+font(size).getlength(description))+30
                             self.ends.append(end)
@@ -316,10 +330,17 @@ class NewsTicker:
                 draw=ImageDraw.Draw(self.backdrop)
                 for line in range((-self.y)%5,self.height,5):
                     draw.line((0,line,width-1,line),fill='#121b1d')
-        strip=self.backdrop.copy()
-        idx=bisect.bisect_right(self.ends,int(self.offset))
-        x=int((self.ends[idx-1] if idx else 0)-self.offset)
-        while x<width:
+        start=int(self.offset)
+        if gpu_home:
+            if self.page is not None and 0<=start-self.page_start<=512:
+                return self.page,start-self.page_start,width,round(255*self.alpha)
+            self.page_start=start
+            strip=Image.new('RGBA',(width+512,height))
+            strip.paste(self.backdrop);strip.paste(self.backdrop,(width,0))
+        else:strip=self.backdrop.copy()
+        idx=bisect.bisect_right(self.ends,start)
+        x=(self.ends[idx-1] if idx else 0)-start
+        while x<strip.width:
             length=self.ends[idx]-(self.ends[idx-1] if idx else 0)
             if idx not in self.sprites:
                 if len(self.sprites)>12:self.sprites.clear()
@@ -332,5 +353,8 @@ class NewsTicker:
                 self.sprites[idx]=sprite
             strip.alpha_composite(self.sprites[idx],(x,0))
             x+=length;idx=(idx+1)%len(self.items)
+        if gpu_home:
+            self.page=strip
+            return strip,0,width,round(255*self.alpha)
         if self.alpha<1:strip.putalpha(strip.getchannel('A').point(lambda a:round(a*self.alpha)))
         return strip

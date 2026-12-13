@@ -324,14 +324,33 @@ class Dashboard:
         if self.gpu:
             self.scene_thread=threading.Thread(target=self.scene_worker,daemon=True);self.scene_thread.start()
     def scene_worker(self):
-        view=copy.copy(self);sequence=0
+        view=copy.copy(self);sequence=0;full=None;mic=None;network=None
+        home_key=network_key=None
         while self.running:
             if self.scene_paused or self.drift is not None:time.sleep(.05);continue
             started=time.perf_counter()
             try:
-                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation'):setattr(view,key,getattr(self,key))
-                frame=view.render(draw_cursor=False);pixels=frame.tobytes('raw','RGBX');sequence+=1
-                self.pending_frame=(sequence,pixels,round((time.perf_counter()-started)*1000,2))
+                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation'):
+                    setattr(view,key,getattr(self,key))
+                state=view.s
+                if view.modal or current_notice(view.osd,state)[0]:
+                    frame=view.render(draw_cursor=False)
+                    full=frame.tobytes('raw','RGBX');home_key=None;network=mic=None
+                else:
+                    key=(view.base_signature(state),view.header_help(),state.get('ota'))
+                    if key!=home_key:
+                        frame=view.render(draw_cursor=False,meters=False)
+                        full=frame.tobytes('raw','RGBX');canvas=ImageDraw.Draw(frame)
+                        home_key=key;network_key=None
+                    info=state.get('instruments',{})
+                    if info!=network_key:
+                        instruments.draw_cpu_network(canvas,state,panel,txt,C)
+                        network=frame.crop((1000,380,1241,567)).tobytes('raw','RGBX')
+                        network_key=info
+                    instruments.draw_microphone(canvas,state,view.history,panel,txt,C)
+                    mic=frame.crop((1000,576,1241,675)).tobytes('raw','RGBX')
+                sequence+=1
+                self.pending_frame=(sequence,full,round((time.perf_counter()-started)*1000,2),network,mic)
             except Exception as e:print('Scene draw:',repr(e),flush=True)
             self.scene_event.wait(max(0,.1-(time.perf_counter()-started)));self.scene_event.clear()
     def worker(self):
@@ -345,17 +364,30 @@ class Dashboard:
             if reply.get('error'):self.osd={'label':'Attenzione','text':reply['error'],'time':time.time()}
             self.work.task_done()
     def poll(self):
+        full_due=0.;last_reading=None
+        readings=pathlib.Path('/run/pepisos-console-readings.json')
         while self.running:
             try:
                 first=not self.s
-                with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+                home=self.framebuffer and not self.scene_paused and self.drift is None
+                now=time.monotonic()
+                if not self.framebuffer or now>=full_due:
+                    with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+                    full_due=now+1.
+                if home:
+                    try:
+                        stamp=readings.stat().st_mtime_ns
+                        if stamp!=last_reading:
+                            with readings.open() as stream:sample=json.load(stream)
+                            self.s={**self.s,**sample};last_reading=stamp
+                    except (OSError,ValueError):pass
                 if first and type(self) is Dashboard:self.notify('PepisOs','Console di bordo')
                 elif (self.s.get('artcraft_notice_pending') and (not self.scene_paused or not self.framebuffer) and self.drift is None
                       and not terminal_open() and not current_notice(self.osd,self.s)[0]):
                     event=post('/api/artcraft/notice',{})
                     if event.get('label'):self.notify(event['label'],event['text'])
             except Exception:pass
-            time.sleep(.10)
+            time.sleep(.10 if not self.framebuffer or home else .5)
     def notify(self,label,text):self.osd={'label':label,'text':text,'time':time.time()}
     def input_devices(self):
         paths=set(list_devices())
@@ -762,14 +794,25 @@ class Dashboard:
         txt(d,(1024,310),'http://telecomando.local',14,'ink',translate=False)
         txt(d,(1024,343),'Configura rete  →',13,'gold','bold')
         return im
-    def render(self,draw_cursor=True):
+    def base_signature(self,s):
+        fields=('volume','muted','brightness','battery_present','battery','ac_online','battery_status',
+                'battery_minutes','battery_watts','voice_enabled','ssid','ip','mode','internet','language')
+        return (tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
+                time.strftime('%Y%m%d%H%M'),s.get('machine_specs') if not s.get('battery_present',True) else None,
+                s.get('energy_label'))
+
+    def header_help(self):
+        if self.keyboard_navigation:return self.actions[self.focus][0]
+        cx,cy=self.cursor
+        return next((key for key,(l,t,r,b) in self.actions if key in HEADER_HELP and l<=cx<=r and t<=cy<=b),None)
+
+    def render(self,draw_cursor=True,meters=True):
         s=self.s
-        stable={k:v for k,v in s.items() if not k.startswith('mic_') and k not in ('instruments','osd','scan_time','scan_error','message','busy')}
-        key=(json.dumps(stable,sort_keys=True),self.focus,self.modal,time.strftime('%Y%m%d%H%M'))
+        key=self.base_signature(s)
         if getattr(self,'base_key',None)!=key:
             self.base_image=self.render_base(s);self.base_key=key
         im=self.base_image.copy();d=ImageDraw.Draw(im)
-        instruments.draw(d,s,self.history,panel,txt,C)
+        if meters:instruments.draw(d,s,self.history,panel,txt,C)
         txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',FOOTER_SIZE,'dim')
         ota=s.get('ota') or {}
         if ota.get('available'):
@@ -778,11 +821,7 @@ class Dashboard:
             txt(d,(595,687),label,12,'gold','bold',280)
         d.text((W-40,688),FOOTER,font=font(10,'mono'),fill=C['brass'],anchor='rt')
         if not self.modal:
-            cx,cy=self.cursor
-            if self.keyboard_navigation:
-                name=self.actions[self.focus][0]
-            else:
-                name=next((key for key,(l,t,r,b) in self.actions if key in HEADER_HELP and l<=cx<=r and t<=cy<=b),None)
+            name=self.header_help()
             if name in HEADER_HELP:
                 title,description=HEADER_HELP[name]
                 d.rounded_rectangle((803,89,1240,134),5,fill=C['dark'],outline=C['brass'])
@@ -876,7 +915,9 @@ class Dashboard:
             d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=3 if self.modal_focus==n else 1)
             txt(d,(box[0]+16,box[1]+16),label,14,'gold','bold')
     def loop(self):
-        sequence=0;last_report=0;last_present=None;frames=0;window=time.perf_counter()
+        layers=(None,None,None);last_visual=None
+        markers=[(app,ota_common.launch_marker(app)) for app in ('retro','cast','iptv','browser')]
+        last_report=0;last_present=None;frames=0;window=time.perf_counter()
         try:
             while self.running:
                 now=time.monotonic()
@@ -885,8 +926,7 @@ class Dashboard:
                 if countdown and self.modal is None:
                     self.modal='ota';self.modal_focus=0
                 elif self.modal=='ota' and not countdown:self.modal=None
-                for app in ('retro','cast','iptv','browser'):
-                    launch=ota_common.launch_marker(app)
+                for app,launch in markers:
                     if launch.exists():
                         launch.unlink(missing_ok=True)
                         self.activate(app)
@@ -895,7 +935,9 @@ class Dashboard:
                     if self.framebuffer and not self.gpu and os.stat('/dev/fb0').st_ino!=os.fstat(self.fd).st_ino:
                         raise RuntimeError('Framebuffer replaced; restarting on current device')
                     self.input_devices();self.last_device=now
-                ready=select.select(list(self.devices.values()),[],[],0)[0] if self.devices else []
+                # evdev wakes select immediately when the pointer or keyboard moves.
+                wait=.032 if self.gpu and self.drift is None else 0
+                ready=select.select(list(self.devices.values()),[],[],wait)[0]
                 for dev in ready:
                     try:
                         for ev in dev.read():
@@ -924,7 +966,8 @@ class Dashboard:
                 display=self.s.get('news_display',{})
                 enabled=display.get('saver' if saver else 'home',False)
                 visible=enabled and not self.modal and (saver or now-self.last_activity>=10)
-                strip=self.ticker.frame(now,visible,saver,display.get('saver_speed' if saver else 'home_speed',42))
+                strip=self.ticker.frame(now,visible,saver,display.get('saver_speed' if saver else 'home_speed',42),gpu_home=bool(self.gpu and not saver))
+                presented=True
                 if self.drift_renderer:
                     request=pathlib.Path('/run/pepisos-screenshot.request')
                     shot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
@@ -932,12 +975,24 @@ class Dashboard:
                     if shot:request.unlink(missing_ok=True)
 
                 elif self.gpu:
+                    presented=False
                     frame=self.pending_frame
                     if frame:
-                        if frame[0]!=sequence or not self.gpu.loaded:self.gpu.upload(frame[1]);sequence=frame[0]
-                        screenshot='/var/lib/pepisos/gpu-screen.png' if pathlib.Path('/run/pepisos-screenshot.request').exists() else None
-                        self.gpu.present(self.cursor,screenshot,interactive=self.clickable(),news=strip)
-                        if screenshot:pathlib.Path('/run/pepisos-screenshot.request').unlink(missing_ok=True)
+                        _,full,_,network,mic=frame
+                        changed=not self.gpu.loaded or full is not layers[0]
+                        if changed:self.gpu.upload(full)
+                        if network is not None and (changed or network is not layers[1]):
+                            self.gpu.upload_region(network,1000,380,241,187)
+                        if mic is not None and (changed or mic is not layers[2]):
+                            self.gpu.upload_region(mic,1000,576,241,99)
+                        layers=(full,network,mic)
+                        request=pathlib.Path('/run/pepisos-screenshot.request')
+                        screenshot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
+                        visual=(frame[0],tuple(self.cursor),self.clickable(),id(strip[0]) if strip else None,strip[1:] if strip else None)
+                        if changed or visual!=last_visual or screenshot:
+                            self.gpu.present(self.cursor,screenshot,interactive=visual[2],news=strip)
+                            last_visual=visual;presented=True
+                            if screenshot:request.unlink(missing_ok=True)
                     else:time.sleep(.005)
                 else:
                     im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
@@ -959,9 +1014,11 @@ class Dashboard:
                     budget=self.drift.frame_budget(bool(self.gpu))
                     self.drift.observe(cost,bool(self.gpu))
                     time.sleep(max(0,budget-cost))
-                stamp=time.perf_counter();frames+=1
-                if last_present:self.frame_times.append((stamp-last_present)*1000)
-                last_present=stamp
+                stamp=time.perf_counter()
+                if presented:
+                    frames+=1
+                    if last_present:self.frame_times.append((stamp-last_present)*1000)
+                    last_present=stamp
                 if now-last_report>=1:
                     def percentile(values,p):
                         rows=sorted(values)

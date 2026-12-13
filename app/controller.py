@@ -26,7 +26,14 @@ def run(args, timeout=15):
         return p.returncode,p.stdout.rstrip('\n')
     except (OSError,subprocess.TimeoutExpired): return 1,''
 def nm(*args,timeout=15): return run(['nmcli','-w','12',*args],timeout)
+# Latest display readings in tmpfs. Atomic replacement gives the console a
+# coherent sample without an HTTP request for every microphone reading.
+CONSOLE_READINGS=pathlib.Path('/run/pepisos-console-readings.json')
+FAST_FIELDS=('mic_available','mic_state','mic_status','mic_signal','mic_db','mic_level',
+             'brightness','volume','muted','osd')
+next_meter_write=0.
 def update(**kw):
+    global next_meter_write
     changes=[]
     with lock:
         for key in ('mode','internet'):
@@ -34,6 +41,15 @@ def update(**kw):
                 message=('Internet disponibile' if kw[key] else 'Internet assente') if key=='internet' else 'Rete · '+str(kw[key])
                 changes.append(message)
         state.update(kw)
+        now=time.monotonic()
+        if 'osd' in kw or ('mic_level' in kw and now>=next_meter_write):
+            next_meter_write=now+.085
+            try:
+                tmp=CONSOLE_READINGS.with_suffix('.tmp')
+                tmp.write_text(json.dumps({k:state[k] for k in FAST_FIELDS if k in state}))
+                tmp.replace(CONSOLE_READINGS)
+            except OSError:pass  # Full status remains available on the next poll.
+
     for message in changes:instruments.record_event('Rete',message)
 def read(p,default=''):
     try:return pathlib.Path(p).read_text().strip()

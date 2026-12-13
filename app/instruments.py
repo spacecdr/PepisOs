@@ -85,6 +85,11 @@ def heading(draw,top,title,txt):
 
 
 def draw(draw, status, mic_history, panel, txt, colors):
+    draw_cpu_network(draw,status,panel,txt,colors)
+    draw_microphone(draw,status,mic_history,panel,txt,colors)
+
+
+def draw_cpu_network(draw,status,panel,txt,colors):
     info = status.get('instruments', {})
     # Right column, directly below network settings.
     left,right=1000,1240
@@ -114,7 +119,8 @@ def draw(draw, status, mic_history, panel, txt, colors):
                 for i,pair in enumerate(history)]
         if len(points)>1:draw.line(points,fill=colors[color],width=2)
 
-    panel(draw,(left,576,right,674))
+def draw_microphone(draw,status,mic_history,panel,txt,colors):
+    panel(draw,(1000,576,1240,674))
     heading(draw,576,'MICROFONO',txt)
     available=status.get('mic_available')
     if available:
