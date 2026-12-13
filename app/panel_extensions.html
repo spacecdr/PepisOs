@@ -334,10 +334,10 @@ window.addEventListener('DOMContentLoaded',()=>{
 </script>
 <section class="plate wide" data-panel="voce"><h2>Comandi vocali</h2>
 <p>Inizia ogni comando con «Pepis», anche per i canali. Esempi: «Pepis Chrome», «Pepis giochiamo», «Pepis esci», «Pepis canale avanti».</p>
-<p>Quando Deriva è attivo, «Pepis esci» e «Pepis stop» riportano alla console.</p>
+<p>Le parole separate da / sono alternative. Puoi usare una delle due dopo «Pepis».</p>
 <label class="touchpad-option"><input id="voice-master" type="checkbox"> Riconoscimento vocale</label>
 <p id="voice-state" aria-live="polite"></p><div id="voice-commands" class="voice-grid"></div><p id="voice-message" role="status"></p></section>
-<style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
+<style>.channel-result,.shortcut-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.channel-result{width:100%;margin:4px 0;text-align:left}.channel-result span,.shortcut-head small{color:var(--dim);overflow-wrap:anywhere}.channel-result strong,.shortcut-head strong{overflow-wrap:anywhere}.channel-shortcut{padding:14px 0;border-top:1px solid #987b4c66}.shortcut-head small{display:block;margin:3px 0}.alias-chip{display:inline-flex;align-items:center;gap:5px;margin:6px 6px 0 0}.alias-chip button{padding:4px 10px}.voice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:4px 16px}.voice-grid label{margin:0}.voice-grid small{display:block;color:var(--dim);font-size:.85em;line-height:1.35;margin-top:.25em}.voice-alias-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0}</style>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
  const el=id=>document.getElementById('voice-'+id);
@@ -382,7 +382,9 @@ window.addEventListener('DOMContentLoaded',()=>{
     const label=document.createElement('label'),check=document.createElement('input');
     label.className='touchpad-option';check.type='checkbox';check.dataset.command=key;
     check.onchange=()=>save({action:'set',key,value:check.checked});
-    label.append(check,document.createTextNode(title));el('commands').append(label);
+    const copy=text('span',title);
+    if(s.descriptions?.[key])copy.append(text('small',s.descriptions[key]));
+    label.append(check,copy);el('commands').append(label);
    }
   }
   for(const c of el('commands').querySelectorAll('input'))c.checked=s.options[c.dataset.command];

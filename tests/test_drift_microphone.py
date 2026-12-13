@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from gpu_display import DriftField
 from microphone import probe_reading, signal_score
-from voice import COMMANDS, Voice
+from voice import COMMANDS, Voice, command_options
 
 
 class DriftMicrophoneTests(unittest.TestCase):
@@ -15,12 +15,26 @@ class DriftMicrophoneTests(unittest.TestCase):
         voice.options = dict.fromkeys(COMMANDS, True)
         voice.aliases = {}
         with patch('language.selected', return_value='it'):
-            for phrase, action in [('esci', 'exit'), ('stop', 'stop')]:
-                self.assertEqual(voice.grammar('drift')['pepis '+phrase], action)
-                self.assertNotIn(phrase, voice.grammar('drift'))
-                self.assertNotIn('pepis '+phrase, voice.grammar('home'))
-                voice.options[action] = False
-                self.assertNotIn('pepis '+phrase, voice.grammar('drift'))
+            for app in ('iptv','retro','browser','drift'):
+                for phrase in ('esci','stop'):
+                    self.assertEqual(voice.grammar(app)['pepis '+phrase], 'exit')
+                    self.assertNotIn(phrase, voice.grammar(app))
+                    self.assertNotIn('pepis '+phrase, voice.grammar('home'))
+            for phrases,action in [(('spegni','arresta'),'poweroff'),(('sospendi',),'suspend'),
+                                   (('retrogaming','giochiamo'),'retro'),(('esci','stop'),'exit')]:
+                app='browser' if action=='exit' else 'home'
+                for phrase in phrases:self.assertEqual(voice.grammar(app)['pepis '+phrase],action)
+                voice.options[action]=False
+                for phrase in phrases:self.assertNotIn('pepis '+phrase,voice.grammar(app))
+
+    def test_old_voice_switches_preserve_opt_out(self):
+        for key,old in [('retro','games'),('exit','stop')]:
+            for first in (False,True):
+                for second in (False,True):
+                    opts=command_options({key:first,old:second})
+                    self.assertEqual(opts[key],first and second)
+                    self.assertNotIn(old,opts)
+            self.assertTrue(command_options({})[key])
 
     def test_clock_returns_within_one_second_in_each_position(self):
         field = DriftField()

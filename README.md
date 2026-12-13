@@ -20,6 +20,8 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 
 La [ver. **3.3**](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) corregge l’avvio di PhotoCraft Web 0.24.6. Se l’app restava su «Loading PhotoCraft…», apri **Telegrafo → Sistema → Aggiornamenti**, installa la 3.3 e riaprila. La 3.3 è solo OTA. Per una nuova chiavetta parti dallo ZIP 3.2 e aggiorna dal Telegrafo.
 
+In **Telegrafo → Voce** puoi attivare «Pepis sospendi» per mettere il computer in sospensione. **Spegni / Arresta**, **Esci / Stop** e **Retrogaming / Giochiamo** hanno ciascuno un solo interruttore. Pronuncia «Pepis» seguito da una delle due alternative.
+
 ## Novità di PepisOs 3.2
 
 - **ArtCraft nel Telegrafo.** Sfoglia il catalogo firmato delle app web, scegli una o più app e aprile dalla pagina iniziale di Chrome. Ogni scheda mostra la dimensione del download, lo spazio della versione installata e gli aggiornamenti disponibili. La barra distingue download ed estrazione. Puoi aggiornare a mano o attivare gli aggiornamenti automatici con notifica sulla console.
@@ -84,6 +86,33 @@ L’installatore grafico e il comando `pepisos-installa` permettono di copiare i
 DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e SDL la grafica, PulseAudio le uscite audio. [Codice delle applicazioni](app/) · [Configurazione del sistema](bootstrap/) · [Componenti e licenze](THIRD-PARTY.md)
 
 ## FAQ
+
+### Ho già la 3.3. Come ricevo i nuovi comandi vocali?
+
+Se in **Voce** compare **Sospendi**, hai già la revisione aggiornata. Se hai installato la prima edizione della 3.3, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
+
+<details>
+<summary>Riapplica la 3.3 già installata</summary>
+
+```sh
+(
+set -eu
+cd /opt/pepisos
+python3 - <<'PY'
+import subprocess
+import ota_worker as ota
+with ota.locked(ota.DATA/'worker.lock'):
+    ota.check()
+    oid=ota.snapshot()['oid']
+    if ota.git('-C',ota.CACHE,'show',oid+':app/RELEASE').strip()!=b'3.3':
+        raise SystemExit('Usa il Telegrafo per installare la versione più recente.')
+    script=ota.git('-C',ota.CACHE,'show',oid+':tools/reapply_3_3.py')
+subprocess.run(['/usr/bin/python3','-'],input=script,check=True)
+PY
+)
+```
+
+</details>
 
 ### L’aggiornamento dalla 3.1 si interrompe. Come riprovo?
 

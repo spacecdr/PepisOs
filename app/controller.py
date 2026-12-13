@@ -662,7 +662,7 @@ def hardware_loop():
 
 def spoken(action,app):
     if app=='drift':
-        if action in ('exit','stop'):
+        if action=='exit':
             try:DRIFT_ACTIVE.unlink()
             except FileNotFoundError:return False
             idle_monitor.reset()
@@ -671,20 +671,20 @@ def spoken(action,app):
     idle_monitor.reset()
     if action in ('up','down','mute'):
         controls('mute' if action=='mute' else 'voice_'+action)
-    elif action in ('poweroff','reboot'):
-        update(osd={'label':'Alimentazione','text':'Spegnimento' if action=='poweroff' else 'Riavvio','time':time.time()})
+    elif action in power.COMMANDS:
+        update(osd={'label':'Alimentazione','text':{'poweroff':'Spegnimento','reboot':'Riavvio','suspend':'Sospensione'}[action],'time':time.time()})
         power.request(action,'Voce')
     elif app=='home' and action.startswith('tune:'):
         try:iptv_http.play_shortcut(action[5:],state.get('internet'),mic_suspended)
         except (ValueError,OSError) as exc:
             update(osd={'label':'IPTV','text':str(exc),'time':time.time()})
             return False
-    elif app=='home' and action in ('retro','games','iptv','browser'):
+    elif app=='home' and action in ('retro','iptv','browser'):
         if mic_suspended:return False
         if action=='iptv' and not state.get('internet'):return False
-        ota_common.launch_marker('retro' if action=='games' else action).touch()
-    elif app=='iptv' and (action in ('next','previous','exit','stop') or action.startswith('tune:')):
-        iptv_http.send_local('exit' if action=='stop' else action)
+        ota_common.launch_marker(action).touch()
+    elif app=='iptv' and (action in ('next','previous','exit') or action.startswith('tune:')):
+        iptv_http.send_local(action)
     elif app=='browser' and action=='exit':
         import browser_control
         browser_control.command('exit')

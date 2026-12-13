@@ -16,25 +16,35 @@ import language
 RUNTIME=Path('/opt/pepisos/voice-runtime')
 DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
 COMMANDS={
-    'retro':('Retrogaming',('retrogaming','retro gaming','retrò gaming'),{'home'}),
+    'retro':('Retrogaming / Giochiamo',('retrogaming','retro gaming','retrò gaming','giochiamo'),{'home'}),
     'browser':('Chrome',('chrome',),{'home'}),
-    'games':('Giochiamo',('giochiamo',),{'home'}),
     'iptv':('IPTV',('iptv','i pi ti vu'),{'home'}),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
     'previous':('Canale indietro',('canale indietro',),{'iptv'}),
     'up':('Alza volume',('alza volume',),None),
     'down':('Abbassa volume',('abbassa volume',),None),
     'mute':('Muto',('muto',),None),
-    'poweroff':('Spegni',('spegni',),None),
+    'poweroff':('Spegni / Arresta',('spegni','arresta'),None),
+    'suspend':('Sospendi',('sospendi',),None),
     'reboot':('Riavvia',('riavvia',),None),
-    'exit':('Esci',('esci',),{'iptv','retro','browser','drift'}),
-    'stop':('Stop',('stop',),{'iptv','drift'}),
+    'exit':('Esci / Stop',('esci','stop'),{'iptv','retro','browser','drift'}),
     'aliases':('Parole dei canali IPTV',(),{'home','iptv'}),
 }
+DESCRIPTIONS={
+    "retro": "Apre la sala giochi dalla console.",
+    "browser": "Apre il browser dalla console.",
+    "iptv": "Apre la TV dalla console quando Internet è disponibile.",
+    "mute": "Ripeti il comando per riattivare l’audio.",
+    "poweroff": "Spegne completamente il computer.",
+    "suspend": "Mette in pausa il computer. Al risveglio ritrovi la sessione.",
+    "reboot": "Riavvia il computer e ricarica PepisOs.",
+    "exit": "Torna alla console da un gioco, IPTV, Chrome o Deriva.",
+    "aliases": "Apre il canale associato alla frase dalla console o da IPTV."
+}
 ENGLISH={
-    'browser':('chrome',),'retro':('retro gaming',),'games':("let's play",'play games'),'iptv':('i p t v','watch tv'),
+    'browser':('chrome',),'retro':('retro gaming',"let's play",'play games'),'iptv':('i p t v','watch tv'),
     'next':('next channel',),'previous':('previous channel',),'up':('volume up',),'down':('volume down',),
-    'mute':('mute',),'poweroff':('shut down',),'reboot':('restart',),'exit':('exit',),'stop':('stop',),'aliases':(),
+    'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop'),'aliases':(),
 }
 MODELS={'it':'vosk-model-small-it-0.22','en':'vosk-model-small-en-us-0.15'}
 RESERVED={'i pi tivù','ip tv'} | {p for phrases in ENGLISH.values() for p in phrases} | {p for _,phrases,_ in COMMANDS.values() for p in phrases}
@@ -152,6 +162,13 @@ class Decoder:
     def close(self):
         if self.rec:self.lib.vosk_recognizer_free(self.rec);self.rec=None
 
+def command_options(config):
+    options={key:bool(config.get(key,True)) for key in COMMANDS}
+    # A previous opt-out takes precedence when two independent switches become one.
+    for key,old in (('retro','games'),('exit','stop')):
+        if old in config:options[key]=options[key] and bool(config[old])
+    return options
+
 class Voice:
     def __init__(self,store,dispatch,publish):
         self.store=store;self.dispatch=dispatch;self.publish=publish
@@ -159,7 +176,7 @@ class Voice:
         self.log=RecognitionLog(self.path.with_name('voice-events.log'))
         try:config=json.loads(self.path.read_text())
         except (ValueError,OSError):config={}
-        self.options={k:bool(config.get(k,True)) for k in COMMANDS}
+        self.options=command_options(config)
         self.enabled=bool(config.get('enabled',True))
         store.prune_voice_aliases()
         self.aliases={}
@@ -182,8 +199,8 @@ class Voice:
             for row in self.sync_aliases():
                 entry=channels.setdefault(row['id'],{k:row[k] for k in ('id','name','bouquet','enabled')})
                 entry.setdefault('phrases',[]).append(row['phrase'])
-            return dict(enabled=self.enabled,options=dict(self.options),labels={k:v[0] for k,v in COMMANDS.items()},
-                        aliases=sorted(self.aliases),channels=list(channels.values()),status=self.status,last=self.last)
+            return dict(enabled=self.enabled,options=dict(self.options),labels={k:('Sleep' if k=='suspend' and language.selected()=='en' else v[0]) for k,v in COMMANDS.items()},
+                        descriptions=DESCRIPTIONS,aliases=sorted(self.aliases),channels=list(channels.values()),status=self.status,last=self.last)
     def configure(self,data):
         action=data.get('action')
         with self.lock:
@@ -289,7 +306,7 @@ class Voice:
                     elif not self.enabled or self.version!=key[1] or speech_context()!=app or now-self.last_pcm>2:
                         self.log.write(event,'scartato: contesto cambiato o audio scaduto')
                     else:
-                        power=action in ('poweroff','reboot')
+                        power=action in ('poweroff','reboot','suspend')
                         if power:self.log.write(event,'richiesta vocale confermata',durable=True)
                         try:accepted=self.dispatch(action,app)
                         except Exception:
