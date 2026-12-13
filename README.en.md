@@ -24,7 +24,7 @@ The system checks the public release repository when the network connects. Manua
 
 [PepisOs 3.3](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) fixes PhotoCraft Web 0.24.6 getting stuck on “Loading PhotoCraft…”. Install the update from **System → Updates**, then reopen the app. Version 3.3 is OTA-only. For a new USB drive, start with the 3.2 image and update from the panel.
 
-Under **Voice**, “Pepis sleep” suspends the computer. Each pair shares one switch: **Shut down / Power off**, **Exit / Stop** and **Retro gaming / Play games**. If your device already has the first edition of 3.3, follow the [same-version update instructions](README.md#ho-già-la-33-come-ricevo-i-nuovi-comandi-vocali).
+Under **Voice**, “Pepis sleep” suspends the computer. Each pair shares one switch: **Shut down / Power off**, **Exit / Stop**, **Retro gaming / Play games** and **IPTV / TV**. If your device already runs 3.3 and the switch still reads **IPTV**, follow the [same-version update instructions](README.md#ho-già-la-33-come-ricevo-i-nuovi-comandi-vocali).
 
 ## What’s new in PepisOs 3.2
 

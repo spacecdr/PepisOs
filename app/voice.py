@@ -18,7 +18,7 @@ DRIFT_ACTIVE=Path('/run/pepisos-drift-active')
 COMMANDS={
     'retro':('Retrogaming / Giochiamo',('retrogaming','retro gaming','retrò gaming','giochiamo'),{'home'}),
     'browser':('Chrome',('chrome',),{'home'}),
-    'iptv':('IPTV',('iptv','i pi ti vu'),{'home'}),
+    'iptv':('IPTV / TV',('iptv','i pi ti vu','tv','tivù','tivvù','ti vu'),{'home'}),
     'next':('Canale avanti',('canale avanti',),{'iptv'}),
     'previous':('Canale indietro',('canale indietro',),{'iptv'}),
     'up':('Alza volume',('alza volume',),None),
@@ -42,7 +42,7 @@ DESCRIPTIONS={
     "aliases": "Apre il canale associato alla frase dalla console o da IPTV."
 }
 ENGLISH={
-    'browser':('chrome',),'retro':('retro gaming',"let's play",'play games'),'iptv':('i p t v','watch tv'),
+    'browser':('chrome',),'retro':('retro gaming',"let's play",'play games'),'iptv':('i p t v','watch tv','tv','t v'),
     'next':('next channel',),'previous':('previous channel',),'up':('volume up',),'down':('volume down',),
     'mute':('mute',),'poweroff':('shut down','power off'),'suspend':('sleep',),'reboot':('restart',),'exit':('exit','stop'),'aliases':(),
 }

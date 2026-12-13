@@ -20,7 +20,7 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 
 La [ver. **3.3**](https://github.com/spacecdr/PepisOs/releases/tag/v3.3) corregge l’avvio di PhotoCraft Web 0.24.6. Se l’app restava su «Loading PhotoCraft…», apri **Telegrafo → Sistema → Aggiornamenti**, installa la 3.3 e riaprila. La 3.3 è solo OTA. Per una nuova chiavetta parti dallo ZIP 3.2 e aggiorna dal Telegrafo.
 
-In **Telegrafo → Voce** puoi attivare «Pepis sospendi» per mettere il computer in sospensione. **Spegni / Arresta**, **Esci / Stop** e **Retrogaming / Giochiamo** hanno ciascuno un solo interruttore. Pronuncia «Pepis» seguito da una delle due alternative.
+In **Telegrafo → Voce** puoi attivare «Pepis sospendi» per mettere il computer in sospensione. **Spegni / Arresta**, **Esci / Stop**, **Retrogaming / Giochiamo** e **IPTV / TV** hanno ciascuno un solo interruttore. Pronuncia «Pepis» seguito da una delle due alternative.
 
 ## Novità di PepisOs 3.2
 
@@ -89,7 +89,7 @@ DietPi e Debian forniscono la base. GRUB e Plymouth gestiscono l’avvio, Sway e
 
 ### Ho già la 3.3. Come ricevo i nuovi comandi vocali?
 
-Se in **Voce** compare **Sospendi**, hai già la revisione aggiornata. Se hai installato la prima edizione della 3.3, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
+Se in **Voce** compare **IPTV / TV**, hai già la revisione aggiornata. Se hai già la 3.3 e vedi ancora solo **IPTV**, torna alla schermata principale e apri una sessione SSH come root. Puoi riapplicare la stessa release con il programma verificato dal client OTA.
 
 <details>
 <summary>Riapplica la 3.3 già installata</summary>
