@@ -7,6 +7,13 @@ def wake(unit):
 
 def post(handler,data):
     action=data.get('action')
+    if action=='repair':
+        from ota_common import DATA,locked
+        try:
+            with locked(DATA/'worker.lock',wait=False):wake('repair')
+        except BlockingIOError:
+            return handler.send(409,{'error':'Aggiornamento ancora attivo. Attendi il completamento.'})
+        return handler.send(202,public_snapshot())
     command=None
     with state() as s:
         if action=='mode' and type(data.get('auto')) is bool:

@@ -72,6 +72,7 @@ class PlaybackIdleTests(unittest.TestCase):
         board.s = {'screensaver':{'enabled':True, 'minutes':5}}
         board.saver_options = (True, 5)
         board.modal = None
+        board.fade_target = None
         board.drift = object()
         board.scene_event = threading.Event()
         board.drift_renderer = None
@@ -81,6 +82,8 @@ class PlaybackIdleTests(unittest.TestCase):
         marker.touch()
         with patch('voice.context', return_value='home'), patch('time.monotonic', return_value=1000):
             board.update_drift(1000)
+            self.assertIs(board.fade_target, False)
+            board.update_drift(1000.25)
         self.assertIsNone(board.drift)
         self.assertIsNone(board.corner_since)
         marker.unlink()

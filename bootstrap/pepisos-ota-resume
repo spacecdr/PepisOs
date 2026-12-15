@@ -1,0 +1,4 @@
+#!/bin/sh
+if [ "$1" = post ]; then
+    systemctl start --no-block pepisos-ota-check.service
+fi

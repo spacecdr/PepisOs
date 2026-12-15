@@ -793,6 +793,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.remote_connections({'action':'preview','id':path.rsplit('/',1)[1]})
         if path=='/api/artcraft':return self.send(200,browser_http.craft.snapshot())
         if path=='/api/artcraft/links':return self.send(200,browser_http.craft.links())
+        if path=='/api/ssh':
+            import ssh_access
+            return self.send(200,ssh_access.status(self))
         if path=='/api/access':return self.send(200,{'enabled':access.verifier is not None})
         if path=='/language.js':return self.send(200,(ROOT/'language.js').read_bytes(),'application/javascript; charset=utf-8')
         if path=='/api/language':
@@ -874,6 +877,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not isinstance(data,dict) or data.get('action') not in ('create','update','delete'):
                     return self.send(400,{'error':'Operazione non valida'})
                 return self.remote_connections(data)
+            if path=='/api/ssh':
+                import ssh_access
+                if not isinstance(data,dict):return self.send(400,{'error':'Dati non validi'})
+                return ssh_access.post(self,data)
             if path in ('/api/login','/api/logout','/api/access'):
                 if not isinstance(data,dict):return self.send(400,{'error':'Dati non validi'})
                 return access.endpoint(self,path,data)

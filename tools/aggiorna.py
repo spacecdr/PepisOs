@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-RELEASE = '3.4'
+RELEASE = '3.5'
 REPO = 'https://github.com/spacecdr/PepisOs.git'
 TIMER = 'pepisos-ota-process.timer'
 

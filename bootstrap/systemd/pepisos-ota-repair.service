@@ -1,0 +1,7 @@
+[Unit]
+Description=PepisOs recovery of an interrupted update
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=45min
+ExecStart=/usr/bin/python3 /opt/pepisos/ota_worker.py repair

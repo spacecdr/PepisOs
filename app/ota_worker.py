@@ -80,7 +80,7 @@ def idle():
     try:
         # The launcher pauses dashboard reporting in sub-apps. Treat stale frames as busy.
         ui=read(Path('/run/pepisos-ui.json'),{})
-        if abs(time.time()-Path('/run/pepisos-ui.json').stat().st_mtime)>6 or ui.get('modal') not in (None,'ota'):return False
+        if abs(time.time()-Path('/run/pepisos-ui.json').stat().st_mtime)>6 or ui.get('modal') not in (None,'ota','updating'):return False
         return not get_json('/api/ota/active')['busy']
     except (OSError,ValueError,KeyError):return False
 
@@ -149,7 +149,13 @@ def healthy(release):
     for _ in range(25):
         try:
             frame=Path('/run/pepisos-render.json').stat().st_mtime_ns
-            if get_json('/api/version')['release']==release and previous is not None and frame!=previous:return
+            if get_json('/api/version')['release']==release and previous is not None and frame!=previous:
+                if (APP/'remote_desktop.py').is_file() and version(release)>=(3,5):
+                    sp.run(['systemd-run','--quiet','--wait','--collect','-p','User=dietpi',
+                            '-p','SupplementaryGroups=video','-p','RuntimeDirectory=pepisos-remote-check',
+                            '-E','XDG_RUNTIME_DIR=/run/pepisos-remote-check','-E','GDK_BACKEND=wayland',
+                            '/usr/bin/python3',str(APP/'remote_desktop.py'),'--check-display'],check=True,timeout=25)
+                return
             previous=frame
         except (OSError,ValueError,KeyError):pass
         time.sleep(1)
@@ -232,12 +238,16 @@ def reconcile_installed():
             with tempfile.TemporaryDirectory(dir=DATA) as stage:
                 payload=capsule_from_tag(oid,release,Path(stage))
         if payload:
+            progress(55,'Completamento dei componenti di sistema')
             provision_system(Path('/'),payload,release)
             (DATA/'system-pending').unlink(missing_ok=True)
             retry.unlink(missing_ok=True);REPAIR_RETRY.unlink(missing_ok=True)
             with state() as current:
-                if current.get('phase')=='error':current.update(phase='current',error='')
+                if current.get('phase') in ('error','installing'):current.update(phase='current',error='',progress=100,stage='')
 
+
+def progress(percent,stage):
+    with state() as s:s.update(phase='installing',progress=percent,stage=stage)
 
 def install(s,folder):
     # Readers that launch applications or start uploads share this lock.
@@ -245,18 +255,26 @@ def install(s,folder):
         if not idle():return False
         with state() as current:
             if current.get('available')!=s['available'] or not due(current):return False
-            current.update(phase='installing',deadline=0)
+            current.update(phase='installing',deadline=0,progress=8,stage='Verifica e download del sistema')
         payload=capsule_from_tag(s['oid'],s['available'],folder)
         files=[n for n in FILES if n!='RELEASE']+['RELEASE']
+        progress(32,'Preparazione del ripristino')
         backup(APP,TRANSACTION,files)
         try:
             if payload and APP.name=='pepisos':
                 from offline_update import provision_system
+                progress(45,'Installazione dei componenti di sistema')
                 provision_system(Path('/'),payload,s['available'],TRANSACTION)
-            sp.run(['systemctl','stop',*UNITS],check=True)
+            progress(75,'Aggiornamento della console')
+            # Keep the existing console visible while replacing the files it loaded.
             for name in files:copy_atomic(folder/name,APP/name)
             sync_dir(APP)
-            sp.run(['systemctl','start',*reversed(UNITS)],check=True)
+            progress(88,'Riavvio della console e del Telegrafo')
+            if (APP/'ota_display.py').exists():
+                sp.run(['systemd-run','--quiet','--collect','--unit=pepisos-update-display',
+                        '/usr/bin/python3',str(APP/'ota_display.py')],check=False)
+            sp.run(['systemctl','restart',*reversed(UNITS)],check=True)
+            progress(94,'Verifica della console e del desktop remoto')
             healthy(s['available'])
             finish(TRANSACTION)
         except Exception:
@@ -335,7 +353,7 @@ def process():
         try:done=install(s,Path(d))
         except BlockingIOError:return
     if done:
-        with state() as current:current.update(available='',phase='installed',manual=False,deadline=0,error='')
+        with state() as current:current.update(available='',phase='installed',progress=100,stage='',manual=False,deadline=0,error='')
 
 
 def network_ready():
@@ -350,13 +368,33 @@ def defer_network_check():
     with state() as s:s.update(checking=False,network_pending=True,error='')
     print('Controllo OTA in attesa della rete',flush=True)
 
+def repair():
+    with locked(GATE,wait=False):
+        if MARKER.exists():
+            sp.run(['systemctl','stop',*UNITS],check=True)
+            try:restore(APP,TRANSACTION)
+            finally:sp.run(['systemctl','start',*reversed(UNITS)],check=True)
+        elif TRANSACTION.exists():
+            shutil.rmtree(TRANSACTION)
+        # Discard only the downloadable cache; the worker lock covers all git writers.
+        if CACHE.exists():shutil.rmtree(CACHE)
+        for marker in (NETWORK_RETRY,REPAIR_RETRY,Path('/run/pepisos-system-repair-attempt')):
+            marker.unlink(missing_ok=True)
+        with state() as s:
+            s.update(available='',oid='',manual=False,deadline=0,phase='current',
+                     error='',checking=False,deferred_until=0,progress=0,stage='')
+    sp.run(['systemctl','start','--no-block','pepisos-ota-check.service'],check=True)
+
 def main(mode):
     DATA.mkdir(mode=0o700,parents=True,exist_ok=True)
     with locked(DATA/'worker.lock',wait=mode in ('check','recover')):
+        if mode=='repair':return repair()
         if mode=='recover':
             if MARKER.exists():
                 restore(APP,TRANSACTION)
                 with state() as s:s.update(phase='error',error='Aggiornamento interrotto: versione precedente ripristinata.',manual=False,deadline=0,deferred_until=time.time()+86400)
+            elif snapshot().get('phase')=='installing':
+                with state() as s:s.update(phase='error',manual=False,deadline=0,error='Aggiornamento interrotto. Apri Sistema → Aggiornamenti.')
             return
         if mode=='process' and NETWORK_RETRY.exists():
             if time.monotonic()>=read(NETWORK_RETRY,{}).get('after',0):

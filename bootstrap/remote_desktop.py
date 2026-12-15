@@ -18,7 +18,8 @@ import uuid
 from display_session import SESSION
 
 if __name__ == "__main__":
-    session = json.loads(SESSION.read_text())
+    from display_session import wait_for_session
+    session = wait_for_session()
     os.environ["WAYLAND_DISPLAY"] = str(
         Path(session["XDG_RUNTIME_DIR"]) / session["WAYLAND_DISPLAY"]
     )
@@ -687,6 +688,8 @@ class Desktop:
 def main():
     os.umask(0o077)
     Gtk.init([])
+    if '--check-display' in sys.argv:
+        return
     install()
     Desktop()
     Gtk.main()

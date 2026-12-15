@@ -1,5 +1,6 @@
 [Unit]
 Description=PepisOs Desktop remoto
+Requires=pepisos-display.service
 After=pepisos-display.service
 
 [Service]

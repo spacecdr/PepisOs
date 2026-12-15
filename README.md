@@ -4,7 +4,7 @@
 
 PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare con te su USB. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
 
-**[Scarica PepisOs 3.4 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.4/PepisOs-3.4-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.4) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
+**[Scarica PepisOs 3.5 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.5/PepisOs-3.5-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.5) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
 
 ![Console di PepisOs 3.4 con i cinque pulsanti in alto a destra, CPU e RAM sotto Rete e profilo energetico nel riquadro hardware](docs/images/console-3.4.png)
 
@@ -18,14 +18,14 @@ PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare c
 | **Audio, video e voce** | Collega le cuffie Bluetooth o uno schermo HDMI. Puoi ricevere contenuti via AirPlay o DLNA. I comandi vocali vengono riconosciuti in locale da Vosk, in italiano o in inglese. Il misuratore del microfono funziona anche a riconoscimento spento. |
 | **Strumenti di bordo** | Regola volume e luminosità, controlla batteria e autonomia stimata. Sotto Rete trovi carico CPU, traffico in entrata e uscita e livello del microfono. Ethernet ha priorità sul Wi-Fi. Le letture disponibili dipendono dall’hardware. |
 
-## Novità di PepisOs 3.4
+## Novità di PepisOs 3.5
 
-- **Desktop remoto.** Apri un PC a schermo intero con VNC o RDP. Puoi collegarti al volo, scegliere un computer rilevato sulla rete o salvare una connessione con la sua anteprima. I profili si gestiscono anche dal Telegrafo.
-- **Installatore guidato.** La mappa dei dischi mostra cosa cambierà prima della conferma. Scegli quali dati portare con te, compresi i profili di desktop remoto. Dopo la copia puoi continuare a usare la console oppure riavviare.
-- **Console e voce.** Il riquadro CPU indica anche la memoria occupata e quella totale. Nella scheda del computer trovi core, thread e profilo energetico. «Pepis chiudi» si aggiunge a «Pepis esci» e «Pepis stop».
-- **App web.** PhotoCraft si apre dalla pagina iniziale di Chromium dopo l’installazione dal catalogo ArtCraft.
+- **Aggiornamenti dalla console.** All’avvio e dopo la sospensione PepisOs cerca una nuova versione quando Internet è disponibile. Il pulsante accanto al microfono permette di installarla. Un riquadro centrale mostra la fase in corso fino al ritorno della console.
+- **Recupero dal Telegrafo.** In Sistema → Aggiornamenti puoi ripristinare un aggiornamento interrotto e ripetere la ricerca.
+- **Accesso SSH.** In Sistema → Accesso puoi attivare il terminale remoto e cambiare la password di sistema. Dal browser aperto sulla console puoi impostarla direttamente. Da un altro dispositivo occorre la password attuale. Puoi cambiarla anche con SSH spento e viene conservata negli aggiornamenti.
+- **Deriva e Desktop remoto.** Il salvaschermo entra ed esce in dissolvenza. Desktop remoto attende che la sessione grafica sia pronta anche al primo avvio dopo un aggiornamento.
 
-Hai già PepisOs? Apri **Telegrafo → Sistema → Aggiornamenti**, cerca la 3.4 e scegli **Installa**. Puoi passare direttamente alla nuova versione conservando i tuoi dati. Per i sistemi senza la sezione Aggiornamenti, vedi la FAQ in fondo.
+Hai già PepisOs? Apri **Telegrafo → Sistema → Aggiornamenti**, cerca la 3.5 e scegli **Installa**. Puoi passare direttamente alla nuova versione conservando i tuoi dati. Per i sistemi senza la sezione Aggiornamenti, vedi la FAQ in fondo.
 
 In **Telegrafo → Voce** puoi attivare «Pepis sospendi» per mettere il computer in sospensione. **Spegni / Arresta**, **Esci / Stop**, **Retrogaming / Giochiamo** e **IPTV / TV** hanno ciascuno un solo interruttore. Pronuncia «Pepis» seguito da una delle due alternative. Per TV e per la parte finale di IPTV puoi dire sia «tivù» sia «tivì».
 
@@ -75,8 +75,8 @@ Nella scheda **Desktop remoto** del Telegrafo puoi gestire le connessioni VNC e 
 
 ## Primo avvio
 
-1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.4)
-2. **Scrivi l’immagine.** Puoi usare [balenaEtcher](https://etcher.io/) su Windows, macOS o Linux. Premi **Flash from file** e apri `PepisOs-3.4-x86_64-UEFI.img.zip` direttamente. Con **Select target** scegli la chiavetta e controllane nome e capacità. **Flash!** cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica prima di rimuoverla.
+1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.5)
+2. **Scrivi l’immagine.** Puoi usare [balenaEtcher](https://etcher.io/) su Windows, macOS o Linux. Premi **Flash from file** e apri `PepisOs-3.5-x86_64-UEFI.img.zip` direttamente. Con **Select target** scegli la chiavetta e controllane nome e capacità. **Flash!** cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica prima di rimuoverla.
 3. **Avvia dalla USB.** Scegli l’unità nel menu UEFI del PC, con Secure Boot disattivato. L’immagine parte con librerie vuote e un profilo browser nuovo. Per impostare la password locale di `dietpi` premi **Ctrl+Alt+F2**. **Ctrl+Alt+F1** riapre la console grafica.
 4. **Collega la rete.** Puoi inserire il cavo Ethernet o scegliere una rete dalla console. Se manca una rete Wi-Fi conosciuta e la scheda supporta la modalità access point, collegati dal telefono a **PepisOs-Setup** e apri **`http://10.42.0.1/`**. Una rete Wi-Fi viene salvata dopo la connessione riuscita.
 
@@ -96,7 +96,7 @@ L’installatore grafico e il comando `pepisos-installa` permettono di copiare i
 
 ### Come aggiorno una vecchia installazione?
 
-Se hai la voce **Sistema → Aggiornamenti**, cerca la 3.4 nel Telegrafo. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.4, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
+Se hai la voce **Sistema → Aggiornamenti**, cerca la 3.5 nel Telegrafo. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.5, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
 
 ### Il pannello non trova la versione o il download si interrompe. Come riprovo?
 
@@ -118,7 +118,7 @@ L’opzione richiede un disco GPT diverso da quello di avvio, completamente smon
 
 ### Come si prepara il contenuto di sistema per una release?
 
-Per preparare una release, genera `system-release` dalla radice Linux pulita usata per lo ZIP con `python3 tools/system_payload.py RADICE_PULITA DIRECTORY_NUOVA`. Il tag numerico contiene le applicazioni e un piccolo inventario iniziale. Il tag firmato `system-v3.4` contiene quello completo, presente anche nello ZIP. Il primo inventario fissa l’impronta del secondo. Il pannello, i servizi, i core, i modelli vocali, i temi e le dipendenze hanno così la stessa sorgente. I pacchetti Debian mancanti richiedono l’accesso ai repository. L’installatore su disco rimovibile prepara i file sul disco di destinazione e completa i pacchetti al suo primo avvio. ROM, salvataggi, catalogo IPTV, reti, profili e preferenze personali restano sul dispositivo aggiornato.
+Per preparare una release, genera `system-release` dalla radice Linux pulita usata per lo ZIP con `python3 tools/system_payload.py RADICE_PULITA DIRECTORY_NUOVA`. Il tag numerico contiene le applicazioni e un piccolo inventario iniziale. Il tag firmato `system-v3.5` contiene quello completo, presente anche nello ZIP. Il primo inventario fissa l’impronta del secondo. Il pannello, i servizi, i core, i modelli vocali, i temi e le dipendenze hanno così la stessa sorgente. I pacchetti Debian mancanti richiedono l’accesso ai repository. L’installatore su disco rimovibile prepara i file sul disco di destinazione e completa i pacchetti al suo primo avvio. ROM, salvataggi, catalogo IPTV, reti, profili e preferenze personali restano sul dispositivo aggiornato.
 
 ### Quali componenti usa il sistema?
 

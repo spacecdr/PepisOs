@@ -79,6 +79,7 @@ main button:not(:disabled):active{transform:translateY(1px)}
 #panel-choice button{min-height:44px}
 #panel-choice .primary{background:#e8c788;color:#15201f;font-weight:700}
 </style>
+<dialog id="update-progress" aria-labelledby="update-heading" style="color:var(--ink);background:var(--panel);border:2px solid var(--brass);border-radius:16px;padding:clamp(20px,5vw,46px);max-width:min(85vw,540px)"><h2 id="update-heading">Aggiornamento PepisOs</h2><p id="update-stage" role="status"></p><progress id="update-bar" max="100" style="width:100%;accent-color:var(--brass)"></progress><p>Attendi il completamento. Non spegnere il computer.</p></dialog>
 <dialog id="panel-choice" aria-labelledby="choice-title" aria-describedby="choice-detail">
 <form method="dialog">
 <h2 id="choice-title"></h2><p id="choice-detail"></p><strong id="choice-subject" translate="no" hidden></strong>
@@ -197,6 +198,15 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <p class="note">Scegli un tempo superiore a quello di Deriva quando il salvaschermo è attivo. La riproduzione IPTV e i tentativi di riconnessione sospendono il timer.</p>
 </fieldset><p role="status" id="idle-status"></p></form></section>
 
+<section class="plate wide" data-panel="sistema" data-system="accesso"><h2>Password di sistema e SSH</h2>
+<p>La password di sistema si conserva dopo gli aggiornamenti. Puoi cambiarla anche con SSH disattivato.</p>
+<fieldset id="ssh-box" disabled><label id="ssh-old-row">Password di sistema attuale
+<input id="ssh-old" type="password" autocomplete="current-password"></label>
+<label class="switch-label"><input id="ssh-on" type="checkbox" role="switch"> Abilita SSH</label>
+<form id="ssh-password-form"><label>Nuova password di sistema
+<input id="ssh-new" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+<label>Ripeti la password<input id="ssh-repeat" type="password" autocomplete="new-password" required></label>
+<button>Cambia password</button></form></fieldset><p role="status" id="ssh-info"></p></section>
 <section class="plate wide" data-panel="sistema" data-system="accesso"><h2>Accesso web</h2>
 <form id="access-form"><fieldset disabled>
 <label class="touchpad-option"><input id="access-enabled" type="checkbox" role="switch"> Richiedi una password per il pannello e il telecomando</label>
@@ -223,6 +233,7 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <p id="ota-info" role="status">Lettura aggiornamenti…</p>
 <label class="switch-label"><input type="checkbox" role="switch" id="ota-auto"> Installa automaticamente a console libera</label>
 <div class="actions"><button type="button" id="ota-check">Controlla adesso</button>
+<button type="button" id="ota-repair">Ripristina aggiornamenti</button>
 <button type="button" id="ota-install" hidden>Aggiorna ora</button>
 <button type="button" id="ota-defer" hidden>Rimanda di 24 ore</button></div></section>
 <section class="plate wide" data-panel="sistema"><h2>Profilo Chrome</h2>
@@ -554,7 +565,7 @@ for(const section of document.querySelectorAll('main section')){const title=sect
 const host=by('settings-tabs');document.querySelector('main header').after(host);
 for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===active);selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+active).focus()}};host.append(b)}
 
-const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notifiche','Notifiche'],['notizie','Notizie RSS'],['accesso','Accesso web'],['aggiornamenti','Aggiornamenti']];
+const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notifiche','Notifiche'],['notizie','Notizie RSS'],['accesso','Accesso'],['aggiornamenti','Aggiornamenti']];
 let systemSection='generale';
 const sectionsByControl={'pepis-language':'generale','touchpad-tap':'generale','browser-reset':'generale','drift-form':'energia','suspend':'energia','ota-check':'aggiornamenti'};
 for(const [control,key] of Object.entries(sectionsByControl)){
@@ -732,9 +743,34 @@ function editAccess(){
  accessField.value='';accessRepeat.value='';
  by('access-logout').hidden=!accessActive;
 }
+function paintSSH(s){
+ by('ssh-box').disabled=false;
+ by('ssh-on').disabled=!s.available;
+ by('ssh-old-row').hidden=s.local;
+ by('ssh-on').checked=s.enabled;
+}
+async function sshChange(data){
+ const box=by('ssh-box');
+ box.disabled=true;
+ try{
+  const result=await command('ssh',{...data,previous:by('ssh-old').value});
+  by('ssh-old').value='';by('ssh-password-form').reset();
+  paintSSH(result);by('ssh-info').textContent='Modifica applicata';
+ }catch(e){
+  try{paintSSH(await read('/api/ssh'))}catch{}
+  by('ssh-info').textContent=e.message;
+ }
+}
+by('ssh-on').onchange=()=>sshChange({action:'enable',enabled:by('ssh-on').checked});
+by('ssh-password-form').onsubmit=e=>{
+ e.preventDefault();
+ if(by('ssh-repeat').value!==by('ssh-new').value){by('ssh-info').textContent='Le password non coincidono';return}
+ sshChange({action:'password',password:by('ssh-new').value});
+};
 async function loadAccess(){
  if(active!=='sistema'||systemSection!=='accesso')return;
  try{
+  paintSSH(await read('/api/ssh'));
   const state=await read('/api/access');accessActive=state.enabled;
   accessOn.checked=accessActive;editAccess();accessForm.querySelector('fieldset').disabled=false;
  }catch{accessStatus.textContent='Impostazioni non disponibili'}
@@ -933,6 +969,8 @@ let touchpadSaving=false;
 async function loadTouchpad(){if(touchpadSaving)return;try{const t=await read('/api/touchpad');by('touchpad-tap').checked=t.tap;by('touchpad-natural').checked=t.natural_scroll}catch(e){by('touchpad-status').textContent='Impostazioni touchpad non disponibili'}}
 async function saveTouchpad(){touchpadSaving=true;by('touchpad-tap').disabled=true;by('touchpad-natural').disabled=true;try{await command('touchpad',{tap:by('touchpad-tap').checked,natural_scroll:by('touchpad-natural').checked});by('touchpad-status').textContent='Impostazioni salvate e applicate'}catch(e){by('touchpad-status').textContent=e.message}finally{touchpadSaving=false;by('touchpad-tap').disabled=false;by('touchpad-natural').disabled=false;loadTouchpad()}}
 let otaState={};
+const upgradeDialog=by('update-progress');
+upgradeDialog.addEventListener('cancel',e=>e.preventDefault());
 function paintOta(){
  const s=otaState,ver=s.available;
  const checking=s.checking;
@@ -943,11 +981,21 @@ function paintOta(){
  if(ver && s.deferred_until>Date.now()/1000)line+=' · rimandato fino al '+new Date(s.deferred_until*1000).toLocaleString();
  if(s.checked)line+=' · ultimo controllo '+new Date(s.checked*1000).toLocaleString();
  by('ota-info').textContent=checking?'Verifica GitHub in corso…':line+(s.network_pending?' · In attesa della rete':'')+(s.error?' · '+s.error:'');
+ if(s.phase==='installing')by('ota-info').textContent=(s.stage||'Installazione in corso')+' · '+(s.progress||0)+'%';
+ if(s.phase==='installing'){
+  by('update-stage').textContent=s.stage||'Installazione in corso';
+  if(s.progress)by('update-bar').value=s.progress;else by('update-bar').removeAttribute('value');
+  if(!upgradeDialog.open)upgradeDialog.showModal();
+ }else if(upgradeDialog.open)upgradeDialog.close();
  by('ota-auto').checked=!!s.auto;
  by('ota-install').hidden=!ver||s.phase==='installing';
  by('ota-defer').hidden=!ver||(!s.auto&&!s.manual)||s.phase==='installing';
 }
 async function requestOta(data){otaState=await command('ota',data);paintOta()}
+by('ota-repair').onclick=caught(async()=>{
+ if(!await panelChoice('Ripristina aggiornamenti','Recupera un’installazione interrotta e cerca nuovamente la versione disponibile.','Ripristina'))return;
+ await requestOta({action:'repair'});notice('Ripristino richiesto');
+});
 by('ota-check').onclick=caught(()=>requestOta({action:'check'}));
 by('ota-install').onclick=caught(()=>requestOta({action:'install'}));
 by('ota-defer').onclick=caught(()=>requestOta({action:'defer'}));

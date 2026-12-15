@@ -63,6 +63,9 @@ class EventUpdateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)
             import subprocess
+            # This fixture represents a fully provisioned system, with no pending boot repair.
+            release=(ota.APP/'RELEASE').read_text().strip()
+            ota.atomic(folder/'system-ready.json',{'release':release})
             # Run Gio in an isolated child so the permanent event loop exits with the test.
             pid=os.fork()
             if pid==0:

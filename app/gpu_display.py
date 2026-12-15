@@ -35,7 +35,7 @@ class GPUDisplay:
             ('SDL_CreateWindow',[c.c_char_p,I,I,I,I,U],P),('SDL_DestroyWindow',[P],None),('SDL_CreateRenderer',[P,I,U],P),('SDL_DestroyRenderer',[P],None),
             ('SDL_GetRendererInfo',[P,c.POINTER(RendererInfo)],I),('SDL_RenderSetLogicalSize',[P,I,I],I),('SDL_GetRendererOutputSize',[P,c.POINTER(I),c.POINTER(I)],I),
             ('SDL_CreateTexture',[P,U,I,I,I],P),('SDL_DestroyTexture',[P],None),('SDL_UpdateTexture',[P,P,P,I],I),('SDL_SetTextureBlendMode',[P,I],I),('SDL_SetTextureAlphaMod',[P,c.c_uint8],I),
-            ('SDL_SetRenderDrawColor',[P,c.c_uint8,c.c_uint8,c.c_uint8,c.c_uint8],I),('SDL_RenderClear',[P],I),('SDL_RenderCopy',[P,P,P,c.POINTER(Rect)],I),('SDL_RenderPresent',[P],None),
+            ('SDL_SetRenderDrawColor',[P,c.c_uint8,c.c_uint8,c.c_uint8,c.c_uint8],I),('SDL_SetRenderDrawBlendMode',[P,I],I),('SDL_RenderFillRect',[P,P],I),('SDL_RenderClear',[P],I),('SDL_RenderCopy',[P,P,P,c.POINTER(Rect)],I),('SDL_RenderPresent',[P],None),
             ('SDL_ShowCursor',[I],I),('SDL_PollEvent',[P],I),('SDL_RenderReadPixels',[P,P,U,P,I],I)]:bind(name,args,result)
         self.events=(c.c_uint64*8)()
         try:
@@ -117,6 +117,12 @@ class GPUDisplay:
         self.check(self.SDL_RenderCopy(self.renderer,self.hand if interactive else self.pointer,None,c.byref(rect)),'pointer copy')
         self.finish(screenshot)
     def finish(self,screenshot=None):
+        alpha=getattr(self,'fade',0)
+        if alpha:
+            self.SDL_SetRenderDrawBlendMode(self.renderer,1)
+            self.SDL_SetRenderDrawColor(self.renderer,0,0,0,alpha)
+            self.SDL_RenderFillRect(self.renderer,None)
+            self.SDL_SetRenderDrawColor(self.renderer,16,23,25,255)
         if screenshot:
             buffer=c.create_string_buffer(self.width*self.height*4)
             self.check(self.SDL_RenderReadPixels(self.renderer,None,RGBA32,buffer,self.width*4),'screenshot')

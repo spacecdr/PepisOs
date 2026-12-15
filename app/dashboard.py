@@ -16,6 +16,7 @@ FOOTER_SIZE=10
 FOOTER=f'DIETPI  /  OFFICINA PepisOs  ·  ver. {RELEASE}'
 C={'bg':'#101719','panel':'#192326','dark':'#0b1113','brass':'#ba9456','gold':'#e8c788','copper':'#9b613d','ink':'#f3e7ce','dim':'#9fa599','green':'#7dcea8','red':'#ec8a69'}
 HEADER_HELP={
+    'update':('Aggiornamento disponibile','Mostra la versione e le opzioni di installazione.'),
     'remote':('Desktop remoto','Apri una connessione VNC o RDP.'),
     'voice':('Comandi vocali','Attiva o disattiva il riconoscimento vocale italiano.'),
     'installer':('Installatore','Copia PepisOs e il bootloader su un disco o una partizione.'),
@@ -377,6 +378,9 @@ class Dashboard:
         self.drift=None
         self.drift_renderer=None
         self.drift_started=0
+        self.fade_target=None
+        self.fade_mid=0.
+        self.fade_end=0.
         self.wake_keys=set()
         self.wake_contacts=set()
         from gpu_display import NewsTicker
@@ -419,7 +423,7 @@ class Dashboard:
             if self.scene_paused or self.drift is not None:time.sleep(.05);continue
             started=time.perf_counter()
             try:
-                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation'):
+                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation','actions'):
                     setattr(view,key,getattr(self,key))
                 state=view.s
                 if view.modal or current_notice(view.osd,state)[0]:
@@ -517,6 +521,18 @@ class Dashboard:
         self.corner_since=None
         self.last_activity=time.monotonic()
         if self.drift is not None:
+            self.transition(False,time.monotonic())
+        elif self.fade_target is True:
+            self.transition(False,time.monotonic())
+
+    def transition(self,saver,now):
+        if self.fade_target==saver:return
+        self.fade_target=saver
+        self.fade_mid=now+.22
+        self.fade_end=now+.47
+
+    def leave_drift(self):
+        if self.drift is not None:
             DRIFT_ACTIVE.unlink(missing_ok=True)
             if self.drift_renderer:self.drift_renderer.close()
             self.drift_renderer=None
@@ -540,7 +556,7 @@ class Dashboard:
         touch_start=ev.type==E.EV_ABS and ev.code==E.ABS_MT_TRACKING_ID and ev.value>=0
         motion=ev.type==E.EV_REL and ev.value!=0
         activity=motion or touch_start or (ev.type==E.EV_KEY and ev.value in (1,2))
-        if self.drift is not None:
+        if self.drift is not None or self.fade_target is not None:
             if activity:
                 if touch_start or (ev.type==E.EV_KEY and ev.code in (E.BTN_TOUCH,E.BTN_TOOL_FINGER)):
                     self.wake_contacts.add(dev.path)
@@ -561,6 +577,16 @@ class Dashboard:
             self.corner_since=None
 
     def update_drift(self,now):
+        if self.fade_target is not None and now>=self.fade_mid:
+            entering=self.fade_target
+            self.fade_target=None
+            if entering:
+                from gpu_display import DriftField,DriftRenderer
+                self.drift=DriftField(W,H)
+                self.drift_started=now
+                if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
+                DRIFT_ACTIVE.touch()
+            else:self.leave_drift()
         if self.drift is not None and not DRIFT_ACTIVE.exists():
             self.wake_console()
             return
@@ -590,12 +616,8 @@ class Dashboard:
                 return
         if self.saver_blocked or (self.drift is None and not in_corner and now-self.last_activity < cfg['minutes']*60):return
         if self.drift is None:
-            from gpu_display import DriftField,DriftRenderer
-            self.corner_since=None
-            self.drift=DriftField(W,H)
-            self.drift_started=now
-            if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
-            DRIFT_ACTIVE.touch()
+            self.transition(True,now)
+            return
         self.drift.configure(cfg.get('quality','auto'),cfg.get('detail',2))
         self.drift.clock_enabled=cfg.get('clock',True)
         self.drift.clock_level=cfg.get('clock_level',1)
@@ -607,6 +629,7 @@ class Dashboard:
                 return self.activate_ready(name)
         except BlockingIOError:self.notify('Aggiornamento','Attendi il ritorno alla console')
     def activate_ready(self,name):
+        if name=='update':self.modal='ota';self.modal_focus=0;return
         if name=='voice':self.work.put(('/api/voice',{'action':'toggle','key':'enabled'}));return
         if name=='energy':
             self.modal='energy'
@@ -673,6 +696,7 @@ class Dashboard:
     def clickable(self):
         x,y=self.cursor
         inside=lambda b:b[0]<=x<=b[2] and b[1]<=y<=b[3]
+        if self.modal=='updating':return False
         if self.modal=='ota':return any(inside(b) for b in [(230,530,600,580),(650,530,1050,580)])
         if self.modal=='energy':return self.energy_target() is not None
         if self.modal=='network':return self.wifi.target(self) is not None
@@ -680,10 +704,12 @@ class Dashboard:
         if self.modal:return inside((230,530,1050,580))
         return any(inside(box) for _,box in self.actions)
     def ota_choice(self,action):
-        self.work.put(('/api/ota',{'action':action}))
+        if action!='defer' or (self.s.get('ota') or {}).get('phase')=='countdown':
+            self.work.put(('/api/ota',{'action':action}))
         self.modal=None
     def click(self):
         x,y=self.cursor
+        if self.modal=='updating':return
         if self.modal:
             if self.modal=='ota':
                 if 530<=y<=580:
@@ -709,6 +735,7 @@ class Dashboard:
             from types import SimpleNamespace
             self.wifi.event(self,SimpleNamespace(type=E.EV_KEY,code=E.KEY_UP if value>0 else E.KEY_DOWN,value=1))
     def event(self,dev,e):
+        if self.modal=='updating':return
         if dev.path in self.screens and (e.type!=E.EV_KEY or e.code>=E.BTN_MISC):
             self.screens[dev.path].event(self,e,W,H)
             return
@@ -795,10 +822,11 @@ class Dashboard:
         txt(d,(42,14),'PepisOs',55,'gold','serif')
         txt(d,(43,71),'CONSOLE DI BORDO',27,'brass','serif')
         # Fixed digit centers keep the proportional clock steady as minutes change.
+        clock_shift=58 if any(k=='update' for k,_ in self.actions) else 0
         for center,digit in zip((797,816,832,848,867),time.strftime('%H:%M')):
-            left=round(center-font(50,'serif').getlength(digit)/2)
+            left=round(center-clock_shift-font(50,'serif').getlength(digit)/2)
             txt(d,(left,14),digit,50,'gold','serif')
-        txt(d,(787,72),time.strftime('%d . %m . %Y'),13,'dim')
+        txt(d,(787-clock_shift,72),time.strftime('%d . %m . %Y'),13,'dim')
         d.line((40,116,1240,116),fill=C['brass'],width=2)
         # Three destinations, all reachable with mouse and keyboard.
         for name,box in self.actions:
@@ -809,7 +837,11 @@ class Dashboard:
             x,y=(box[0]+box[2])//2,(box[1]+box[3])//2
             selected=self.actions[self.focus][0]==name and not self.modal
             bezel(d,box,selected)
-            if name=='voice':
+            if name=='update':
+                d.line((x,y-15,x,y+5),fill=C['green'],width=4)
+                d.line([(x-8,y-2),(x,y+6),(x+8,y-2)],fill=C['green'],width=3)
+                d.line([(x-14,y+7),(x-14,y+13),(x+14,y+13),(x+14,y+7)],fill=C['gold'],width=2)
+            elif name=='voice':
                 ink=C['green'] if s.get('voice_enabled') else C['dim']
                 d.rounded_rectangle((x-5,y-16,x+5,y+4),5,outline=ink,width=3)
                 d.arc((x-11,y-8,x+11,y+10),0,180,fill=ink,width=3)
@@ -890,7 +922,7 @@ class Dashboard:
     def base_signature(self,s):
         fields=('volume','muted','brightness','battery_present','battery','ac_online','battery_status',
                 'battery_minutes','battery_watts','voice_enabled','ssid','ip','mode','internet','language')
-        return (tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
+        return (len(self.actions),tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
                 time.strftime('%Y%m%d%H%M'),s.get('machine_specs'),
                 s.get('energy_label'))
 
@@ -907,11 +939,6 @@ class Dashboard:
         im=self.base_image.copy();d=ImageDraw.Draw(im)
         if meters:instruments.draw(d,s,self.history,panel,txt,C)
         txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',FOOTER_SIZE,'dim')
-        ota=s.get('ota') or {}
-        if ota.get('available'):
-            label='Aggiornamento '+ota['available']
-            if ota.get('phase')=='installing':label='Installazione in corso'
-            txt(d,(595,687),label,12,'gold','bold',280)
         d.text((W-40,688),FOOTER,font=font(10,'mono'),fill=C['brass'],anchor='rt')
         if not self.modal:
             name=self.header_help()
@@ -921,7 +948,7 @@ class Dashboard:
                 txt(d,(815,92),title,14,'gold','bold')
                 txt(d,(815,113),description,12,'dim')
         if self.modal:self.draw_modal(d,im)
-        draw_notice(im,self.osd,s)
+        if self.modal!='updating':draw_notice(im,self.osd,s)
         if draw_cursor:
             from gpu_display import pointer_image
             icon=pointer_image(self.clickable());im.paste(icon,(round(self.cursor[0])-(8 if self.clickable() else 1),round(self.cursor[1])-1),icon)
@@ -971,14 +998,26 @@ class Dashboard:
         if self.modal=='network':self.wifi.draw(self,im);return
         overlay=Image.new('RGBA',(W,H),(0,0,0,175));im.paste(Image.alpha_composite(im.convert('RGBA'),overlay).convert('RGB'));d=ImageDraw.Draw(im)
         panel(d,(190,160,1090,605),True)
+        if self.modal=='updating':
+            ota=self.s.get('ota') or {}
+            percent=min(100,max(0,int(ota.get('progress',3))))
+            txt(d,(238,218),'AGGIORNAMENTO PEPISOS',33,'gold','serif')
+            txt(d,(240,303),ota.get('stage') or 'Preparazione in corso',24,'ink','bold',800)
+            txt(d,(240,365),'Attendi il completamento. Non spegnere il computer.',21,'dim',800)
+            d.rounded_rectangle((240,449,1040,476),9,fill=C['dark'],outline=C['brass'],width=2)
+            if percent:d.rounded_rectangle((244,453,244+round(792*percent/100),472),6,fill=C['brass'])
+            txt(d,(240,495),f'{percent}%',19,'gold','bold')
+            return
         if self.modal=='energy':self.draw_energy(d);return
         title={'network':'CENTRALE DI COMUNICAZIONE','retro':'RETROGAMING','iptv':'IPTV','offline':'IPTV · SERVE INTERNET','power':'ALIMENTAZIONE','ota':'AGGIORNAMENTO PEPISOS'}[self.modal]
         txt(d,(230,190),title,27,'gold','serif')
         if self.modal=='ota':
             ota=self.s.get('ota',{})
             seconds=max(0,math.ceil(ota.get('deadline',0)-time.time()))
-            txt(d,(230,285),f"Installazione della ver. {ota.get('available','')} tra {seconds} s",23,'ink','bold')
-            for n,(box,label) in enumerate([((230,530,600,580),'Rimanda di 24 ore'),((650,530,1050,580),'Aggiorna ora')]):
+            label=f"PepisOs {ota.get('available','')}"
+            if ota.get('phase')=='countdown':label+=f" · {seconds} s"
+            txt(d,(230,285),label,29,'ink','bold')
+            for n,(box,label) in enumerate([((230,530,600,580),'Rimanda di 24 ore' if ota.get('phase')=='countdown' else 'Annulla'),((650,530,1050,580),'Aggiorna ora')]):
                 d.rounded_rectangle(box,7,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=2)
                 txt(d,(box[0]+22,box[1]+15),label,17,'gold','bold')
             return
@@ -1016,11 +1055,22 @@ class Dashboard:
                 now=time.monotonic()
                 ota=self.s.get('ota') or {}
                 countdown=ota.get('phase')=='countdown' and ota.get('deadline',0)>0
+                added=any(key=='update' for key,_ in self.actions)
+                if bool(ota.get('available'))!=added:
+                    focused=self.actions[self.focus][0]
+                    self.actions=[row for row in self.actions if row[0]!='update']
+                    if not added:
+                        index=next(i for i,row in enumerate(self.actions) if row[0]=='voice')
+                        self.actions.insert(index,('update',(870,32,924,83)))
+                    self.focus=next((i for i,row in enumerate(self.actions) if row[0]==focused),0)
+                busy=ota.get('phase')=='installing' or (ota.get('phase')=='waiting' and ota.get('manual'))
+                if busy:self.modal='updating'
+                elif self.modal=='updating':self.modal=None
                 if countdown and self.modal is None:
                     self.modal='ota';self.modal_focus=0
-                elif self.modal=='ota' and not countdown:self.modal=None
+                elif self.modal=='ota' and not ota.get('available'):self.modal=None
                 for app,launch in markers:
-                    if launch.exists():
+                    if launch.exists() and not busy:
                         launch.unlink(missing_ok=True)
                         self.activate(app)
                         break
@@ -1046,7 +1096,7 @@ class Dashboard:
                         except OSError:pass
                 now=time.monotonic()
                 prompt=self.s.get('idle_prompt',False)
-                if prompt and not self.idle_shown and not countdown:
+                if prompt and not self.idle_shown and not countdown and not busy:
                     self.wake_console()
                     self.modal='power';self.modal_focus=0;self.idle_shown=True
                 if self.idle_shown is True and (not prompt or self.modal!='power'):
@@ -1055,6 +1105,8 @@ class Dashboard:
                     self.idle_shown='dismissed' if prompt else False
                 if not prompt:self.idle_shown=False
                 self.update_drift(now)
+                alpha=round(255*max(0,min(1,1-(self.fade_mid-now)/.22 if now<self.fade_mid else (self.fade_end-now)/.25)))
+                if self.gpu:self.gpu.fade=alpha
                 saver=self.drift is not None
                 display=self.s.get('news_display',{})
                 enabled=display.get('saver' if saver else 'home',False)
@@ -1081,7 +1133,7 @@ class Dashboard:
                         layers=(full,network,mic)
                         request=pathlib.Path('/run/pepisos-screenshot.request')
                         screenshot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
-                        visual=(frame[0],tuple(self.cursor),self.clickable(),id(strip[0]) if strip else None,strip[1:] if strip else None)
+                        visual=(frame[0],tuple(self.cursor),self.clickable(),id(strip[0]) if strip else None,strip[1:] if strip else None,alpha)
                         if changed or visual!=last_visual or screenshot:
                             self.gpu.present(self.cursor,screenshot,interactive=visual[2],news=strip)
                             last_visual=visual;presented=True
@@ -1090,6 +1142,7 @@ class Dashboard:
                 else:
                     im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
                     if strip:im.paste(strip,(0,H-strip.height) if saver else (self.ticker.x,self.ticker.y),strip)
+                    if alpha:im=Image.blend(im,Image.new('RGB',im.size),alpha/255)
                     if self.framebuffer:
                         if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
                         raw=im.tobytes('raw','BGRX')

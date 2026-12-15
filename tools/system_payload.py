@@ -10,7 +10,7 @@ import stat
 # Each glob is a distribution-owned path. User collections, accounts, host keys,
 # NetworkManager profiles and appliance preferences must never enter the payload.
 FILES = """
-opt/pepisos/console_theme.py opt/pepisos/remote_desktop.py opt/pepisos/remote_store.py opt/pepisos/remote_proxy.py opt/pepisos/switches.css opt/pepisos/web-mute.js opt/pepisos/remote_thumbnail.so opt/pepisos/*.sh opt/pepisos/retro_keymap.c opt/pepisos/setup_retro.py
+usr/lib/systemd/system-sleep/pepisos-ota-resume opt/pepisos/ota_display.py opt/pepisos/ssh_access.py opt/pepisos/console_theme.py opt/pepisos/remote_desktop.py opt/pepisos/remote_store.py opt/pepisos/remote_proxy.py opt/pepisos/switches.css opt/pepisos/web-mute.js opt/pepisos/remote_thumbnail.so opt/pepisos/*.sh opt/pepisos/retro_keymap.c opt/pepisos/setup_retro.py
 opt/pepisos/bin/**/* opt/pepisos/fonts/**/* opt/pepisos/libretro/* opt/pepisos/retro-theme/**/*
 opt/pepisos/retro-metadata/* opt/pepisos/voice-runtime/**/*
 etc/systemd/system/pepisos-*.service etc/systemd/system/pepisos-*.timer

@@ -206,10 +206,15 @@
    "mode": 420,
    "size": 255
   },
-  "etc/systemd/system/pepisos-remote.service": {
-   "hash": "60db540cf934ed5378d51cc796365ababb651ffca937e8973268b85ce103a070",
+  "etc/systemd/system/pepisos-ota-repair.service": {
+   "hash": "cd86895daf3b6a23b9c736757a874f7e1b6c3a8159dd9f6d98c070d02a4d0d3a",
    "mode": 420,
-   "size": 441
+   "size": 178
+  },
+  "etc/systemd/system/pepisos-remote.service": {
+   "hash": "dacee27b4e3e919cf5d4d32c3ae29fb68c335822fd3b6c6c1cfcf631b1e76ddb",
+   "mode": 420,
+   "size": 474
   },
   "etc/systemd/system/pepisos-terminal.service": {
    "hash": "f44ad7f86d2a99a53ef00e320364c87a63043c3f47eb09ac889e67f33f86d532",
@@ -672,15 +677,20 @@
    "mode": 493,
    "size": 7500960
   },
+  "opt/pepisos/ota_display.py": {
+   "hash": "4d09f6ee09c99271d0f9cb2b8754e964e8f5e89568b5382857e130b2de15ec0a",
+   "mode": 420,
+   "size": 1588
+  },
   "opt/pepisos/portable-hardware-log.sh": {
    "hash": "d32c6b6e194ee9f269910dd6ff1b938f8ff66c9eeaf6eb1eebc5c2d67248e0c9",
    "mode": 493,
    "size": 962
   },
   "opt/pepisos/remote_desktop.py": {
-   "hash": "385fc19b57d303f60d6d5ef76707ec1d108607b5e46667fce518d117018527e7",
+   "hash": "84efc6a69133a5a5fd771f297bed5f4c0652e910fee1845f60f368eea7e23df0",
    "mode": 420,
-   "size": 27195
+   "size": 27284
   },
   "opt/pepisos/remote_proxy.py": {
    "hash": "72b64f843300792fb4c2ea77d09718b44c08093d82dfe62c726f0e0b77503c5f",
@@ -731,6 +741,11 @@
    "hash": "034725b3d76e2c2d46f5c6c74c3289e9554f32092c1aa663a6e85623a727a15a",
    "mode": 420,
    "size": 5119
+  },
+  "opt/pepisos/ssh_access.py": {
+   "hash": "c9eb13d761dc8c5632cfbf4f995304d18957f54db86e40391906edf52d92f648",
+   "mode": 420,
+   "size": 5597
   },
   "opt/pepisos/switches.css": {
    "hash": "8fc6f0b6a872db4399349cfd949379758e2f9cd5abb9255d79665fe034003519",
@@ -896,6 +911,11 @@
    "hash": "e45031c5f9d5d03fe54cf0ebbf9b406b143f7129b75b99859a6356e5d6770077",
    "mode": 420,
    "size": 1390
+  },
+  "usr/lib/systemd/system-sleep/pepisos-ota-resume": {
+   "hash": "c1411ae2e0ef2bc27d5d1f7f3096416fb56477eccb07c9ecb7677e90b5515b5c",
+   "mode": 493,
+   "size": 95
   },
   "usr/lib/x86_64-linux-gnu/libretro/snes9x_libretro.so": {
    "hash": "e43a2af9e6b92b205938712d12ad9a6f44902f1ccbb88752a84b69efa73272e8",
@@ -4741,5 +4761,5 @@
   "zlib1g",
   "zstd"
  ],
- "release": "3.4"
+ "release": "3.5"
 }
