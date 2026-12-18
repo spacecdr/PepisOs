@@ -4,7 +4,7 @@
 
 PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare con te su USB. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
 
-**[Scarica PepisOs 3.6 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.6) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
+**[Scarica PepisOs 3.6 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.6) · [Storia delle versioni](CHANGELOG.md) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
 
 ![Console di PepisOs 3.6 con i cinque pulsanti in alto a destra, CPU e RAM sotto Rete e profilo energetico nel riquadro hardware](docs/images/console-3.6.png)
 
