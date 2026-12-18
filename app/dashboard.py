@@ -1,13 +1,16 @@
 #!/usr/bin/python3
 from ota_common import local_open
-from display_session import tty_mode, terminal_open
+from display_session import tty_mode, terminal_open, CONSOLE_REMOTE
 from voice import DRIFT_ACTIVE
 import instruments
 import ota_common
 import language
 """Steampunk console, drawn directly to Linux /dev/fb0. No display server."""
 import collections, copy, fcntl, glob, json, math, mmap, os, pathlib, queue, select, signal, struct, subprocess, threading, time, urllib.request
+from gpu_display import logical_draw, render_size, scene_size, scaled_points
 from functools import lru_cache
+from types import SimpleNamespace
+import socket
 from PIL import Image, ImageDraw, ImageFont
 from evdev import InputDevice, ecodes as E, list_devices
 BASE=pathlib.Path('/opt/pepisos'); W,H=1280,720
@@ -144,15 +147,16 @@ def current_notice(local,state,viewport=(W,H)):
     return None,0
 
 
-def draw_notice(im,local,state):
-    event,alpha=current_notice(local,state,im.size)
+def draw_notice(im,local,state,density=1):
+    viewport=tuple(round(n/density) for n in im.size)
+    event,alpha=current_notice(local,state,viewport)
     if not event or not alpha:return
     pos=state.get('notification',{}).get('position','top-right')
-    width,m,scale,pages=notice_content(event,state,im.size)
+    width,m,scale,pages=notice_content(event,state,viewport)
     lines,h=pages[event.get('notice_page',0)]
     unit=lambda v:round(v*scale)
-    plaque=Image.new('RGBA',(width+3,h+4))
-    d=ImageDraw.Draw(plaque)
+    plaque=Image.new('RGBA',scaled_points((width+3,h+4),density))
+    d=logical_draw(plaque,density)
     d.rounded_rectangle((2,3,width+2,h+3),unit(10),fill=(0,0,0,85))
     d.rounded_rectangle((0,0,width-1,h-1),unit(10),fill=(20,29,30,246),outline=C['brass'],width=unit(2))
     d.line((unit(45),unit(12),unit(45),h-unit(12)),fill=C['copper'])
@@ -162,8 +166,9 @@ def draw_notice(im,local,state):
             d.ellipse((x-1,y-1,x+1,y+1),fill=C['brass'])
     for line,face,x,y,index in lines:
         d.text((x,y),line,font=face,fill=C['ink'] if index else C['brass'])
-    x=m if pos.endswith('left') else im.width-width-m if pos.endswith('right') else (im.width-width)//2
-    y=m if pos.startswith('top') else im.height-h-m if pos.startswith('bottom') else (im.height-h)//2
+    x=m if pos.endswith('left') else viewport[0]-width-m if pos.endswith('right') else (viewport[0]-width)//2
+    y=m if pos.startswith('top') else viewport[1]-h-m if pos.startswith('bottom') else (viewport[1]-h)//2
+    x,y=scaled_points((x,y),density)
     plaque.putalpha(plaque.getchannel('A').point(lambda a:a*alpha//255))
     if im.mode=='RGBA':im.alpha_composite(plaque,(x,y))
     else:im.paste(plaque,(x,y),plaque)
@@ -348,6 +353,7 @@ def energy_profile_line(d,s,y):
 
 
 ENERGY_BOXES={
+    'resolution':(804,233,1050,272),
     'previous':(230,393,292,485), 'next':(988,393,1050,485),
     'apply':(622,517,1050,567), 'back':(230,517,448,567),
 }
@@ -371,7 +377,7 @@ def post(path,data):
 
 class Dashboard:
     def __init__(self,framebuffer=True):
-        self.s={};self.cursor=[640,360];self.focus=0;self.modal=None;self.modal_focus=0;self.energy_choice=None;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
+        self.scene_size=(W,H);self.s={};self.cursor=[640,360];self.cursor_moved=time.monotonic();self.focus=0;self.modal=None;self.modal_focus=0;self.energy_choice=None;self.devices={};self.touch={};self.down={};self.last_device=0;self.osd=None;self.history=collections.deque([0]*90,maxlen=90);self.running=True;self.framebuffer=framebuffer;self.work=queue.Queue();self.last_touch_move=0;self.gpu=None;self.pending_frame=None;self.scene_event=threading.Event();self.scene_paused=False;self.input_clocks={};self.input_delays=collections.deque(maxlen=500);self.frame_times=collections.deque(maxlen=600)
         self.actions=[('retro',(40,145,344,408)),('iptv',(356,145,660,408)),('network',(1000,145,1240,370)),('volume_down',(57,605,119,649)),('mute',(130,605,252,649)),('volume_up',(263,605,326,649)),('brightness_down',(376,605,441,649)),('brightness_up',(574,605,639,649)),('browser',(672,145,976,408)),('energy',(672,432,976,674)),('voice',(930,32,984,83)),('remote',(994,32,1048,83)),('cast',(1058,32,1112,83)),('installer',(1122,32,1176,83)),('power',(1186,32,1240,83))]
         self.last_activity=time.monotonic()
         DRIFT_ACTIVE.unlink(missing_ok=True)
@@ -396,7 +402,7 @@ class Dashboard:
         if framebuffer:
             from display_session import apply
             apply()
-            self.fd=os.open('/dev/fb0',os.O_RDWR);self.width,self.height=map(int,pathlib.Path('/sys/class/graphics/fb0/virtual_size').read_text().split(','));self.stride=int(pathlib.Path('/sys/class/graphics/fb0/stride').read_text())
+            self.fd=os.open('/dev/fb0',os.O_RDWR);self.width,self.height=map(int,pathlib.Path('/sys/class/graphics/fb0/virtual_size').read_text().split(','));self.scene_size=scene_size(self.width,self.height);self.stride=int(pathlib.Path('/sys/class/graphics/fb0/stride').read_text())
             if int(pathlib.Path('/sys/class/graphics/fb0/bits_per_pixel').read_text())!=32:raise RuntimeError('32-bit framebuffer required')
             self.fb=mmap.mmap(self.fd,self.stride*self.height,mmap.MAP_SHARED,mmap.PROT_READ|mmap.PROT_WRITE)
             self.fbinfo=bytearray(160);fcntl.ioctl(self.fd,0x4600,self.fbinfo,True)
@@ -406,6 +412,7 @@ class Dashboard:
                 try:
                     from gpu_display import GPUDisplay
                     self.gpu=GPUDisplay(self.width,self.height)
+                    self.scene_size=self.gpu.scene_size
                 except Exception as e:
                     print('GPU unavailable; framebuffer fallback:',e,flush=True)
                     tty_mode(self.tty,1)
@@ -413,7 +420,6 @@ class Dashboard:
         from wifi_screen import WifiPanel
         self.wifi=WifiPanel()
         self.scene_thread=None
-        if framebuffer:post('/api/controls',{'action':'mic_suspend','value':False})
         if self.gpu:
             self.scene_thread=threading.Thread(target=self.scene_worker,daemon=True);self.scene_thread.start()
     def scene_worker(self):
@@ -423,25 +429,31 @@ class Dashboard:
             if self.scene_paused or self.drift is not None:time.sleep(.05);continue
             started=time.perf_counter()
             try:
-                for key in ('s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation','actions'):
+                for key in ('scene_size','s','focus','modal','modal_focus','energy_choice','osd','keyboard_navigation','actions'):
                     setattr(view,key,getattr(self,key))
                 state=view.s
                 if view.modal or current_notice(view.osd,state)[0]:
+                    if view.modal=='graphics-check':
+                        trial=state.get('graphics_trial') or {}
+                        popup_key=(view.scene_size,trial.get('id'),trial.get('until'),int(time.monotonic()))
+                        if popup_key==home_key:
+                            self.scene_event.wait(.1);self.scene_event.clear();continue
+                    else:popup_key=None
                     frame=view.render(draw_cursor=False)
-                    full=frame.tobytes('raw','RGBX');home_key=None;network=mic=None
+                    full=frame.tobytes('raw','RGBX');home_key=popup_key;network=mic=None
                 else:
                     key=(view.base_signature(state),view.header_help(),state.get('ota'))
                     if key!=home_key:
                         frame=view.render(draw_cursor=False,meters=False)
-                        full=frame.tobytes('raw','RGBX');canvas=ImageDraw.Draw(frame)
+                        full=frame.tobytes('raw','RGBX');canvas=logical_draw(frame)
                         home_key=key;network_key=None
                     info=state.get('instruments',{})
                     if info!=network_key:
                         instruments.draw_cpu_network(canvas,state,panel,txt,C)
-                        network=frame.crop((1000,380,1241,567)).tobytes('raw','RGBX')
+                        network=frame.crop(scaled_points((1000,380,1241,567),frame.width/W)).tobytes('raw','RGBX')
                         network_key=info
                     instruments.draw_microphone(canvas,state,view.history,panel,txt,C)
-                    mic=frame.crop((1000,576,1241,675)).tobytes('raw','RGBX')
+                    mic=frame.crop(scaled_points((1000,576,1241,675),frame.width/W)).tobytes('raw','RGBX')
                 sequence+=1
                 self.pending_frame=(sequence,full,round((time.perf_counter()-started)*1000,2),network,mic)
             except Exception as e:print('Scene draw:',repr(e),flush=True)
@@ -457,7 +469,8 @@ class Dashboard:
             if reply.get('error'):self.osd={'label':'Attenzione','text':reply['error'],'time':time.time()}
             self.work.task_done()
     def poll(self):
-        full_due=0.;last_reading=None
+        resume_mic=self.framebuffer
+        full_due=0.;last_reading=None;current_zone=None
         readings=pathlib.Path('/run/pepisos-console-readings.json')
         while self.running:
             try:
@@ -465,6 +478,11 @@ class Dashboard:
                 now=time.monotonic()
                 if not self.framebuffer or now>=full_due:
                     with local_open('http://127.0.0.1/api/status',timeout=2) as r:self.s=json.load(r)
+                    if self.s.get('timezone')!=current_zone:
+                        current_zone=self.s.get('timezone');time.tzset()
+                    if resume_mic:
+                        self.work.put(('/api/controls',{'action':'mic_suspend','value':False}))
+                        resume_mic=False
                     full_due=now+1.
                 if home:
                     try:
@@ -539,6 +557,10 @@ class Dashboard:
             self.drift=None
             self.scene_event.set()
 
+    def visible_cursor(self,now=None):
+        if now is None:now=time.monotonic()
+        return tuple(self.cursor) if now-self.cursor_moved<10 else None
+
     def console_input(self,dev,ev):
         # Consume the wake gesture through release, including a touch device's
         # multi-event tap. A held Enter must not launch the focused application.
@@ -561,6 +583,7 @@ class Dashboard:
                 if touch_start or (ev.type==E.EV_KEY and ev.code in (E.BTN_TOUCH,E.BTN_TOOL_FINGER)):
                     self.wake_contacts.add(dev.path)
                 elif ev.type==E.EV_KEY:self.wake_keys.add(key)
+                if motion or touch_start:self.cursor_moved=time.monotonic()
                 self.wake_console()
             return
         if activity or (ev.type==E.EV_ABS and (self.touch.get(dev.path,{}).get('touch') or
@@ -576,13 +599,18 @@ class Dashboard:
         elif ev.type==E.EV_KEY and ev.value and ev.code not in (E.BTN_TOUCH,E.BTN_TOOL_FINGER):
             self.corner_since=None
 
+    def drift_size(self):
+        width,height=(self.gpu.width,self.gpu.height) if self.gpu else (self.width,self.height)
+        return render_size(width,height,self.s.get('graphics',{}).get('scale','auto'))
+
     def update_drift(self,now):
         if self.fade_target is not None and now>=self.fade_mid:
             entering=self.fade_target
             self.fade_target=None
             if entering:
                 from gpu_display import DriftField,DriftRenderer
-                self.drift=DriftField(W,H)
+                self.drift=DriftField(*self.drift_size())
+                self.drift_output=(self.gpu.width,self.gpu.height) if self.gpu else (self.width,self.height)
                 self.drift_started=now
                 if self.gpu:self.drift_renderer=DriftRenderer(self.gpu,self.drift)
                 DRIFT_ACTIVE.touch()
@@ -665,6 +693,7 @@ class Dashboard:
                 if self.scene_thread:
                     from gpu_display import GPUDisplay
                     self.gpu=GPUDisplay(self.width,self.height)
+                    self.scene_size=self.gpu.scene_size
             self.wake_console();self.wake_keys.clear();self.wake_contacts.clear()
             self.scene_paused=False;self.scene_event.set()
             self.input_devices()
@@ -673,6 +702,58 @@ class Dashboard:
             try:dev.ungrab();dev.close()
             except OSError:pass
         self.devices={}
+    def resolution_buttons(self):
+        if self.modal=='render-scale':
+            return [(k,(290,248+52*i,990,292+52*i)) for i,k in enumerate(('auto','75%','50%','back'))]
+        choices=self.s.get('graphics',{}).get('choices',['auto'])
+        page=max(0,min(getattr(self,'resolution_page',0),(len(choices)-1)//5))
+        visible=choices[page*5:page*5+5]
+        top,step,height=235,46,39
+        items=[(mode,(290,top+step*i,990,top+step*i+height)) for i,mode in enumerate(visible)]
+        y=top+len(visible)*step
+        has_next=(page+1)*5<len(choices)
+        if page or has_next:
+            if page:items.append(('prev-page',(290,y,585,y+height)))
+            if has_next:items.append(('next-page',(695,y,990,y+height)))
+            y+=step
+        items.append(('scale',(290,y,990,y+height)))
+        items.append(('back',(290,y+step,990,y+step+height)))
+        return items
+
+    def choose_resolution(self,mode):
+        if self.modal=='render-scale':
+            if mode!='back':self.work.put(('/api/graphics',{'scale':mode}))
+            self.modal='resolution';self.modal_focus=0
+        elif mode in ('prev-page','next-page'):
+            self.resolution_page=max(0,self.resolution_page+(1 if mode=='next-page' else -1))
+            self.modal_focus=0
+        elif mode=='scale':
+            self.modal='render-scale';self.modal_focus=0
+        else:
+            self.modal='energy'
+            if mode!='back':self.work.put(('/api/graphics',{'resolution':mode}))
+
+    def graphics_confirmation(self):
+        trial=self.s.get('graphics_trial')
+        if not trial:
+            if self.modal=='graphics-check':self.modal=getattr(self,'graphics_return',None)
+            self.graphics_begun=None
+            return
+        if self.modal=='updating' or terminal_open():return
+        if self.drift or self.fade_target is True:
+            self.wake_console()
+            return
+        if self.modal!='graphics-check':
+            self.graphics_return=self.modal
+            self.modal='graphics-check'
+        if trial['until'] is None and getattr(self,'graphics_begun',None)!=trial['id']:
+            reply=post('/api/graphics/begin',{'id':trial['id']})
+            if reply.get('trial'):
+                self.graphics_begun=trial['id']
+                self.s={**self.s,'graphics':reply,'graphics_trial':reply['trial']}
+                self.last_device=0
+
+
     def energy_selection(self):
         options=self.s.get('energy_profiles') or []
         index=next((i for i,p in enumerate(options) if p['id']==self.energy_choice),0)
@@ -686,6 +767,7 @@ class Dashboard:
             if left<=x<=right and top<=y<=bottom:return name
     def energy_action(self,action):
         options,index=self.energy_selection()
+        if action=='resolution':self.modal='resolution';self.modal_focus=0;self.resolution_page=0;return
         if action=='back':self.modal=None
         elif action in ('previous','next') and options:
             index=(index+(1 if action=='next' else -1))%len(options)
@@ -698,6 +780,8 @@ class Dashboard:
         inside=lambda b:b[0]<=x<=b[2] and b[1]<=y<=b[3]
         if self.modal=='updating':return False
         if self.modal=='ota':return any(inside(b) for b in [(230,530,600,580),(650,530,1050,580)])
+        if self.modal=='graphics-check':return inside((455,397,825,464))
+        if self.modal in ('resolution','render-scale'):return any(inside(b) for _,b in self.resolution_buttons())
         if self.modal=='energy':return self.energy_target() is not None
         if self.modal=='network':return self.wifi.target(self) is not None
         if self.modal=='power':return any(inside(b) for b in [(230,530,420,580),(440,530,630,580),(650,530,840,580),(860,530,1050,580)])
@@ -715,6 +799,15 @@ class Dashboard:
                 if 530<=y<=580:
                     if 230<=x<=600:self.ota_choice('defer')
                     elif 650<=x<=1050:self.ota_choice('install')
+                return
+            if self.modal=='graphics-check':
+                trial=self.s.get('graphics_trial') or {}
+                if trial.get('until') and 455<=x<=825 and 397<=y<=464:
+                    self.work.put(('/api/graphics/confirm',{'id':trial['id']}))
+                return
+            if self.modal in ('resolution','render-scale'):
+                for mode,(l,t,r,b) in self.resolution_buttons():
+                    if l<=x<=r and t<=y<=b:self.choose_resolution(mode);break
                 return
             if self.modal=='energy':self.energy_action(self.energy_target());return
             if self.modal=='network':self.wifi.click(self);return
@@ -735,7 +828,9 @@ class Dashboard:
             from types import SimpleNamespace
             self.wifi.event(self,SimpleNamespace(type=E.EV_KEY,code=E.KEY_UP if value>0 else E.KEY_DOWN,value=1))
     def event(self,dev,e):
-        if self.modal=='updating':return
+        pointer_motion=e.type==E.EV_REL and e.code in (E.REL_X,E.REL_Y) and e.value!=0
+        if pointer_motion:self.cursor_moved=time.monotonic()
+        if self.modal=='updating' and not pointer_motion and e.type!=E.EV_ABS:return
         if dev.path in self.screens and (e.type!=E.EV_KEY or e.code>=E.BTN_MISC):
             self.screens[dev.path].event(self,e,W,H)
             return
@@ -765,6 +860,7 @@ class Dashboard:
                 if old is not None and t['touch']:
                     self.keyboard_navigation=False
                     a=dev.absinfo(e.code);delta=(e.value-old)/max(1,a.max-a.min)*(W if axis=='x' else H)*1.6
+                    if delta:self.cursor_moved=time.monotonic()
                     t['distance']+=abs(delta);idx=0 if axis=='x' else 1;self.cursor[idx]=max(0,min((W if idx==0 else H)-1,self.cursor[idx]+delta))
         elif e.type==E.EV_KEY:
             if e.code==E.BTN_TOUCH:
@@ -789,6 +885,13 @@ class Dashboard:
                 pass # Routed by pepisos-hotkeys
                 return
             if e.code in media:self.notify(media[e.code],'Nessun lettore attivo' if e.code!=E.KEY_MICMUTE else self.s.get('mic_status',''));return
+            if self.modal=='graphics-check':return
+            if self.modal in ('resolution','render-scale'):
+                if e.code==E.KEY_ESC:self.modal='resolution' if self.modal=='render-scale' else 'energy';self.modal_focus=0
+                elif e.code in (E.KEY_UP,E.KEY_DOWN,E.KEY_LEFT,E.KEY_RIGHT,E.KEY_TAB):
+                    self.modal_focus=(self.modal_focus+(-1 if e.code in (E.KEY_UP,E.KEY_LEFT) else 1))%len(self.resolution_buttons())
+                elif e.code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_SPACE) and e.value==1:self.choose_resolution(self.resolution_buttons()[min(self.modal_focus,len(self.resolution_buttons())-1)][0])
+                return
             if e.code==E.KEY_ESC:
                 if self.modal=='ota':self.ota_choice('defer')
                 else:self.modal=None
@@ -797,7 +900,8 @@ class Dashboard:
                 if e.code in (E.KEY_LEFT,E.KEY_RIGHT):
                     self.energy_action('previous' if e.code==E.KEY_LEFT else 'next')
                 elif e.code in (E.KEY_TAB,E.KEY_UP,E.KEY_DOWN):
-                    self.modal_focus='apply' if self.modal_focus=='back' and self.s.get('energy_profiles') else 'back'
+                    choices=('back','resolution','apply') if self.s.get('energy_profiles') else ('back','resolution')
+                    self.modal_focus=choices[(choices.index(self.modal_focus)+1)%len(choices)] if self.modal_focus in choices else 'resolution'
                 elif e.code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_SPACE) and e.value==1:self.energy_action(self.modal_focus)
                 return
             if self.modal:
@@ -815,7 +919,7 @@ class Dashboard:
             elif e.code in (E.KEY_KPPLUS,E.KEY_EQUAL):self.activate('volume_up')
             elif e.code in (E.KEY_KPMINUS,E.KEY_MINUS):self.activate('volume_down')
     def render_base(self,s):
-        im=Image.new('RGB',(W,H),C['bg']);d=ImageDraw.Draw(im)
+        im=Image.new('RGB',self.scene_size,C['bg']);d=logical_draw(im)
         for y in range(0,H,5):d.line((0,y,W,y),fill='#121b1d')
         gear(d,1188,55,76,.15);gear(d,1260,129,49,-.1)
         d.rounded_rectangle((15,14,1265,707),18,outline=C['copper'],width=3)
@@ -922,7 +1026,7 @@ class Dashboard:
     def base_signature(self,s):
         fields=('volume','muted','brightness','battery_present','battery','ac_online','battery_status',
                 'battery_minutes','battery_watts','voice_enabled','ssid','ip','mode','internet','language')
-        return (len(self.actions),tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
+        return (self.scene_size,len(self.actions),tuple(s.get(k) for k in fields),len(s.get('saved',[])),self.focus,bool(self.modal),
                 time.strftime('%Y%m%d%H%M'),s.get('machine_specs'),
                 s.get('energy_label'))
 
@@ -936,7 +1040,7 @@ class Dashboard:
         key=self.base_signature(s)
         if getattr(self,'base_key',None)!=key:
             self.base_image=self.render_base(s);self.base_key=key
-        im=self.base_image.copy();d=ImageDraw.Draw(im)
+        im=self.base_image.copy();d=logical_draw(im)
         if meters:instruments.draw(d,s,self.history,panel,txt,C)
         txt(d,(43,688),'FRECCE  seleziona     INVIO  apri     MOUSE  punta e clicca     ESC  indietro',FOOTER_SIZE,'dim')
         d.text((W-40,688),FOOTER,font=font(10,'mono'),fill=C['brass'],anchor='rt')
@@ -948,15 +1052,25 @@ class Dashboard:
                 txt(d,(815,92),title,14,'gold','bold')
                 txt(d,(815,113),description,12,'dim')
         if self.modal:self.draw_modal(d,im)
-        if self.modal!='updating':draw_notice(im,self.osd,s)
-        if draw_cursor:
+        if self.modal!='updating':draw_notice(im,self.osd,s,im.width/W)
+        if draw_cursor and self.visible_cursor() is not None:
             from gpu_display import pointer_image
-            icon=pointer_image(self.clickable());im.paste(icon,(round(self.cursor[0])-(8 if self.clickable() else 1),round(self.cursor[1])-1),icon)
+            icon=pointer_image(self.clickable());scale=im.width/W
+            icon=icon.resize(scaled_points(icon.size,scale))
+            im.paste(icon,scaled_points((self.cursor[0]-(8 if self.clickable() else 1),self.cursor[1]-1),scale),icon)
         return im
     def draw_energy(self,d):
         specs=self.s.get('machine_specs') or {}
         txt(d,(230,179),'Specifiche hardware',34,'gold','serif')
-        txt(d,(230,232),specs.get('cpu') or '—',23,'ink','bold',820,translate=False)
+        txt(d,(230,232),specs.get('cpu') or '—',23,'ink','bold',550,translate=False)
+        display=self.s.get('display_info') or {}
+        if display.get('width') and display.get('height'):
+            hz=display.get('refresh_hz')
+            mode=f"{display['width']} × {display['height']}" + (f" · {hz:g} Hz" if hz else "")
+            dimensions=" × ".join(str(n) for n in self.scene_size)
+            txt(d,(230,263),language.tr('Schermo')+'  '+mode+'     '+language.tr('Disegno')+'  '+dimensions,14,'brass','sans',810,False)
+        bezel(d,ENERGY_BOXES['resolution'],self.modal_focus=='resolution')
+        txt(d,(823,244),'Cambia risoluzione',16,'gold','bold')
         for x,label,value in [(230,'PROCESSORI LOGICI',specs.get('threads')),
                               (514,'RAM',specs.get('ram_gib')),(794,'VOLUME SISTEMA',specs.get('root_gib'))]:
             d.line((x,282,x,325),fill=C['copper'],width=3)
@@ -996,17 +1110,43 @@ class Dashboard:
 
     def draw_modal(self,d,im):
         if self.modal=='network':self.wifi.draw(self,im);return
-        overlay=Image.new('RGBA',(W,H),(0,0,0,175));im.paste(Image.alpha_composite(im.convert('RGBA'),overlay).convert('RGB'));d=ImageDraw.Draw(im)
+        overlay=Image.new('RGBA',im.size,(0,0,0,175));im.paste(Image.alpha_composite(im.convert('RGBA'),overlay).convert('RGB'));d=logical_draw(im)
         panel(d,(190,160,1090,605),True)
         if self.modal=='updating':
             ota=self.s.get('ota') or {}
             percent=min(100,max(0,int(ota.get('progress',3))))
             txt(d,(238,218),'AGGIORNAMENTO PEPISOS',33,'gold','serif')
             txt(d,(240,303),ota.get('stage') or 'Preparazione in corso',24,'ink','bold',800)
-            txt(d,(240,365),'Attendi il completamento. Non spegnere il computer.',21,'dim',800)
+            txt(d,(240,365),'Attendi il completamento. Non spegnere il computer.',21,'dim',maxw=800)
             d.rounded_rectangle((240,449,1040,476),9,fill=C['dark'],outline=C['brass'],width=2)
             if percent:d.rounded_rectangle((244,453,244+round(792*percent/100),472),6,fill=C['brass'])
             txt(d,(240,495),f'{percent}%',19,'gold','bold')
+            return
+        if self.modal=='graphics-check':
+            trial=self.s.get('graphics_trial') or {}
+            remaining=max(0,min(10,math.ceil((trial.get('until') or time.monotonic()+10)-time.monotonic())))
+            d.rounded_rectangle((245,215,1035,500),16,fill=C['panel'],outline=C['brass'],width=3)
+            txt(d,(295,246),'Mantieni questa risoluzione?',32,'gold','serif')
+            mode=trial.get('resolution','auto')
+            txt(d,(295,304),language.tr('Automatica') if mode=='auto' else mode,22,'ink','bold')
+            txt(d,(295,350),language.tr('Ripristino automatico tra')+f' {remaining} s',19,'brass')
+            bezel(d,(455,397,825,464),True);txt(d,(518,417),'Conferma sul dispositivo',18,'gold','bold')
+            return
+        if self.modal in ('resolution','render-scale'):
+            scaling=self.modal=='render-scale'
+            txt(d,(290,174),'Scala di rendering' if scaling else 'Risoluzione dello schermo',32,'gold','serif')
+            for n,(mode,box) in enumerate(self.resolution_buttons()):
+                bezel(d,box,n==self.modal_focus)
+                label=language.tr({'auto':'Automatica','back':'Indietro','prev-page':'←','next-page':'→'}.get(mode,mode.replace('x',' × ')))
+                if mode=='scale':
+                    scale=self.s.get('graphics',{}).get('scale','auto')
+                    label=language.tr('Scala di rendering')+'   '+(language.tr('Automatica')+' (100%)' if scale=='auto' else scale)+'   ›'
+                if scaling and mode!='back':
+                    size=self.s.get('graphics',{}).get('scale_sizes',{}).get(mode)
+                    if mode=='auto':label+=' (100%)'
+                    if size:label+='   ·   '+' × '.join(map(str,size))
+                if mode==self.s.get('graphics',{}).get('scale' if scaling else 'resolution','auto'):label='✓  '+label
+                txt(d,(box[0]+22,box[1]+8),label,17,'gold','bold',translate=False)
             return
         if self.modal=='energy':self.draw_energy(d);return
         title={'network':'CENTRALE DI COMUNICAZIONE','retro':'RETROGAMING','iptv':'IPTV','offline':'IPTV · SERVE INTERNET','power':'ALIMENTAZIONE','ota':'AGGIORNAMENTO PEPISOS'}[self.modal]
@@ -1036,7 +1176,7 @@ class Dashboard:
                     import qrcode
                     if getattr(self,'qr_ip',None)!=ip:
                         self.qr_image=qrcode.make('http://'+ip).convert('RGB').resize((160,160),Image.Resampling.NEAREST);self.qr_ip=ip
-                    im.paste(self.qr_image,(885,255))
+                    im.paste(self.qr_image.resize(scaled_points((160,160),im.width/W),Image.Resampling.NEAREST),scaled_points((885,255),im.width/W))
                     txt(d,(895,427),'PANNELLO WEB',11,'brass')
                 except ImportError:pass
         else:
@@ -1046,10 +1186,37 @@ class Dashboard:
             if n and self.modal!='network':continue
             d.rounded_rectangle(box,6,fill=C['dark'],outline=C['gold' if self.modal_focus==n else 'copper'],width=3 if self.modal_focus==n else 1)
             txt(d,(box[0]+16,box[1]+16),label,14,'gold','bold')
+    def receive_remote(self,listener):
+        packet,address=listener.recvfrom(128)
+        try:
+            stamp,action=packet.decode('ascii').split()
+            fresh=0<=time.monotonic()-float(stamp)<.85
+        except (UnicodeError,ValueError):
+            return
+        keys={'up':E.KEY_UP,'down':E.KEY_DOWN,'left':E.KEY_LEFT,'right':E.KEY_RIGHT,
+              'ok':E.KEY_ENTER,'back':E.KEY_ESC}
+        volume=action in ('volume_up','volume_down','mute')
+        allowed=(fresh and (action in keys or volume) and not terminal_open()
+                 and self.modal not in ('updating','graphics-check'))
+        try:listener.sendto(b'OK' if allowed else b'BUSY',address)
+        except OSError:return  # The sender has already stopped waiting.
+        if not allowed:return
+        if volume:self.activate(action)
+        else:
+            device=SimpleNamespace(path='web-remote')
+            for value in (1,0):
+                self.console_input(device,SimpleNamespace(type=E.EV_KEY,code=keys[action],value=value))
+        self.scene_event.set()
+
     def loop(self):
         layers=(None,None,None);last_visual=None
         markers=[(app,ota_common.launch_marker(app)) for app in ('retro','cast','iptv','browser')]
-        last_report=0;last_present=None;frames=0;window=time.perf_counter()
+        last_report=0;last_present=None;frames=0;presented_frames=0;window=time.perf_counter()
+        listener=socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM)
+        path=pathlib.Path(CONSOLE_REMOTE)
+        path.unlink(missing_ok=True)
+        listener.bind(CONSOLE_REMOTE)
+        path.chmod(0o600)
         try:
             while self.running:
                 now=time.monotonic()
@@ -1063,25 +1230,47 @@ class Dashboard:
                         index=next(i for i,row in enumerate(self.actions) if row[0]=='voice')
                         self.actions.insert(index,('update',(870,32,924,83)))
                     self.focus=next((i for i,row in enumerate(self.actions) if row[0]==focused),0)
-                busy=ota.get('phase')=='installing' or (ota.get('phase')=='waiting' and ota.get('manual'))
-                if busy:self.modal='updating'
+                busy=ota.get('phase')=='installing'
+                if busy:
+                    if self.modal!='updating':
+                        self.leave_drift()
+                        self.fade_target=None
+                        self.fade_mid=self.fade_end=0
+                    self.modal='updating'
+                    self.last_activity=now
                 elif self.modal=='updating':self.modal=None
                 if countdown and self.modal is None:
                     self.modal='ota';self.modal_focus=0
                 elif self.modal=='ota' and not ota.get('available'):self.modal=None
+                self.graphics_confirmation()
                 for app,launch in markers:
-                    if launch.exists() and not busy:
+                    if launch.exists() and not busy and self.modal!='graphics-check':
                         launch.unlink(missing_ok=True)
                         self.activate(app)
                         break
                 if now-self.last_device>2:
+                    quality=self.s.get("graphics",{}).get("scale","auto")
+                    if self.gpu and self.gpu.refresh_output(quality):
+                        self.scene_size=self.gpu.scene_size
+                        self.scene_event.set()
+                    elif self.framebuffer and not self.gpu:self.scene_size=scene_size(self.width,self.height,quality)
+                    output=(self.gpu.width,self.gpu.height) if self.gpu else (self.width,self.height)
+                    if self.drift and (self.drift_size()!=(self.drift.width,self.drift.height) or output!=self.drift_output):
+                        self.drift_output=output
+                        from gpu_display import DriftField,DriftRenderer
+                        if self.drift_renderer:self.drift_renderer.close()
+                        self.drift=DriftField(*self.drift_size())
+                        self.drift_renderer=DriftRenderer(self.gpu,self.drift) if self.gpu else None
                     if self.framebuffer and not self.gpu and os.stat('/dev/fb0').st_ino!=os.fstat(self.fd).st_ino:
                         raise RuntimeError('Framebuffer replaced; restarting on current device')
                     self.input_devices();self.last_device=now
                 # evdev wakes select immediately when the pointer or keyboard moves.
                 wait=.032 if self.gpu and self.drift is None else 0
-                ready=select.select(list(self.devices.values()),[],[],wait)[0]
+                ready=select.select([listener,*self.devices.values()],[],[],wait)[0]
                 for dev in ready:
+                    if dev is listener:
+                        self.receive_remote(listener)
+                        continue
                     try:
                         for ev in dev.read():
                             if ev.type in (E.EV_REL,E.EV_ABS,E.EV_KEY):
@@ -1111,7 +1300,7 @@ class Dashboard:
                 display=self.s.get('news_display',{})
                 enabled=display.get('saver' if saver else 'home',False)
                 visible=enabled and not self.modal and (saver or now-self.last_activity>=10)
-                strip=self.ticker.frame(now,visible,saver,display.get('saver_speed' if saver else 'home_speed',42),gpu_home=bool(self.gpu and not saver))
+                strip=self.ticker.frame(now,visible,saver,display.get('saver_speed' if saver else 'home_speed',42),gpu_home=bool(self.gpu and not saver),density=self.drift.density if saver else self.scene_size[0]/W,surface_width=self.drift.width if saver else None)
                 presented=True
                 if self.drift_renderer:
                     request=pathlib.Path('/run/pepisos-screenshot.request')
@@ -1122,7 +1311,7 @@ class Dashboard:
                 elif self.gpu:
                     presented=False
                     frame=self.pending_frame
-                    if frame:
+                    if frame and len(frame[1])==self.gpu.scene_size[0]*self.gpu.scene_size[1]*4:
                         _,full,_,network,mic=frame
                         changed=not self.gpu.loaded or full is not layers[0]
                         if changed:self.gpu.upload(full)
@@ -1133,18 +1322,23 @@ class Dashboard:
                         layers=(full,network,mic)
                         request=pathlib.Path('/run/pepisos-screenshot.request')
                         screenshot='/var/lib/pepisos/gpu-screen.png' if request.exists() else None
-                        visual=(frame[0],tuple(self.cursor),self.clickable(),id(strip[0]) if strip else None,strip[1:] if strip else None,alpha)
+                        visual=(frame[0],self.visible_cursor(),self.clickable(),id(strip[0]) if strip else None,strip[1:] if strip else None,alpha)
                         if changed or visual!=last_visual or screenshot:
-                            self.gpu.present(self.cursor,screenshot,interactive=visual[2],news=strip)
+                            self.gpu.present(visual[1],screenshot,interactive=visual[2],news=strip)
                             last_visual=visual;presented=True
                             if screenshot:request.unlink(missing_ok=True)
                     else:time.sleep(.005)
                 else:
                     im=self.drift.framebuffer(now-self.drift_started) if self.drift else self.render()
-                    if strip:im.paste(strip,(0,H-strip.height) if saver else (self.ticker.x,self.ticker.y),strip)
+                    if strip:im.paste(strip,(0,im.height-strip.height) if saver else scaled_points((self.ticker.x,self.ticker.y),im.width/W),strip)
                     if alpha:im=Image.blend(im,Image.new('RGB',im.size),alpha/255)
                     if self.framebuffer:
-                        if (self.width,self.height)!=(W,H):im=im.resize((self.width,self.height),Image.Resampling.BILINEAR)
+                        if (self.width,self.height)!=im.size:
+                            ratio=min(self.width/im.width,self.height/im.height)
+                            im=im.resize(scaled_points(im.size,ratio),Image.Resampling.BILINEAR)
+                            if im.size!=(self.width,self.height):
+                                canvas=Image.new('RGB',(self.width,self.height))
+                                canvas.paste(im,((self.width-im.width)//2,(self.height-im.height)//2));im=canvas
                         raw=im.tobytes('raw','BGRX')
                         if self.stride==self.width*4:os.pwrite(self.fd,raw,0)
                         else:
@@ -1162,18 +1356,21 @@ class Dashboard:
                     time.sleep(max(0,budget-cost))
                 stamp=time.perf_counter()
                 if presented:
-                    frames+=1
+                    frames+=1;presented_frames+=1
                     if last_present:self.frame_times.append((stamp-last_present)*1000)
                     last_present=stamp
                 if now-last_report>=1:
                     def percentile(values,p):
                         rows=sorted(values)
                         return round(rows[min(len(rows)-1,int((len(rows)-1)*p))],2) if rows else None
-                    report={'screensaver':self.drift is not None,'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor}
+                    report={'screensaver':self.drift is not None,'focus':self.actions[self.focus][0],'modal':self.modal,'cursor':self.cursor,'cursor_visible':not saver and self.visible_cursor() is not None}
                     pathlib.Path('/run/pepisos-ui.json').write_text(json.dumps(report))
-                    stats={'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
+                    stats={'pid':os.getpid(),'presented_frames':presented_frames,'scene_size':self.scene_size,'output_size':(self.gpu.width,self.gpu.height) if self.gpu else (self.width,self.height),'backend':'kmsdrm-gles' if self.gpu else 'framebuffer','gpu':self.gpu.device if self.gpu else None,'fps':round(frames/max(.001,stamp-window),1),'frame_p95_ms':percentile(self.frame_times,.95),'input_p95_ms':percentile(self.input_delays,.95),'scene_draw_ms':self.pending_frame[2] if self.pending_frame else None}
+                    if self.gpu and self.gpu.timer:
+                        batch=self.gpu.timer.sample(now-last_report)
+                        if not self.scene_paused:stats['console_gpu_percent']=batch
                     if saver:
-                        stats.update(drift_quality=self.drift.quality,drift_sites=len(self.drift.sites))
+                        stats.update(drift_size=(self.drift.width,self.drift.height),drift_quality=self.drift.quality,drift_sites=len(self.drift.sites))
                         recommended=getattr(self.drift,'recommendation',None)
                         if recommended and recommended!=getattr(self,'last_recommendation',None):
                             pathlib.Path('/run/pepisos-drift-advice').write_text(str(recommended))
@@ -1181,6 +1378,7 @@ class Dashboard:
                     pathlib.Path('/run/pepisos-render.json').write_text(json.dumps(stats));last_report=now
                     if stamp-window>10:frames=0;window=stamp
         finally:
+            listener.close();path.unlink(missing_ok=True)
             self.running=False;self.scene_event.set()
             if self.scene_thread:self.scene_thread.join(timeout=1)
             self.release_inputs()

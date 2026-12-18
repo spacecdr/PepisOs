@@ -9,7 +9,6 @@ def main():
  user=pwd.getpwnam('pepisos-browser');runtime=pathlib.Path('/run/pepisos-browser');runtime.mkdir(mode=0o700,exist_ok=True);os.chown(runtime,user.pw_uid,user.pw_gid)
  original=os.environ['XDG_RUNTIME_DIR'];env=dict(os.environ,HOME=user.pw_dir,USER=user.pw_name,LOGNAME=user.pw_name,XDG_RUNTIME_DIR=str(runtime),WAYLAND_DISPLAY=str(pathlib.Path(original)/os.environ['WAYLAND_DISPLAY']),PULSE_SERVER='unix:/run/pepisos-audio/native',GDK_BACKEND='wayland',GTK_THEME='Adwaita:dark')
  session=json.loads(pathlib.Path('/run/pepisos-wayland/session.json').read_text())
- def cursor(hidden):subprocess.run(['swaymsg','-s',session['SWAYSOCK'],f'seat * hide_cursor {1 if hidden else 0}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
  child=None;stopping=False
  def stop(*args):
   nonlocal stopping
@@ -37,7 +36,7 @@ def main():
  command=['dbus-run-session','--','/usr/bin/google-chrome-stable','--ozone-platform=wayland','--class=pepisos-browser','--start-maximized','--force-dark-mode','--no-first-run','--no-default-browser-check','--disable-session-crashed-bubble','--password-store=basic','--autoplay-policy=no-user-gesture-required','--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0','--user-data-dir='+str(browser_control.PROFILE),'--disable-logging','--log-level=3']
  command[2]=command[2] if pathlib.Path(command[2]).exists() else '/usr/bin/chromium'
  command+=['--lang='+selected(),'http://127.0.0.1/browser']
- pathlib.Path('/run/pepisos-browser-layout.json').unlink(missing_ok=True);cursor(False)
+ pathlib.Path('/run/pepisos-browser-layout.json').unlink(missing_ok=True)
  try:
   crashes=0
   while not stopping:
@@ -77,7 +76,7 @@ def main():
     if stopping or browser_control.EXIT.exists():stopping=True;break
     time.sleep(.2)
  finally:
-  close(child);browser_control.STATE.unlink(missing_ok=True);browser_control.EXIT.unlink(missing_ok=True);cursor(True)
+  close(child);browser_control.STATE.unlink(missing_ok=True);browser_control.EXIT.unlink(missing_ok=True)
 if __name__=='__main__':
  try:
   with browser_control.browser_session():main()

@@ -1,11 +1,12 @@
 #!/usr/bin/python3
 """PepisOs appliance controller: network, local controls and unauthenticated LAN portal."""
-import base64, configparser, glob, http.server, json, math, os, pathlib, queue, re, socket, subprocess, threading, time, urllib.request, urllib.parse, uuid
+import base64, configparser, glob, http.server, json, math, os, pathlib, queue, re, socket, socketserver, subprocess, threading, time, urllib.request, urllib.parse, uuid
 import av_manager,rom_http,browser_http,cast_http
 import ota_common,ota_http,language
 import energy as energy_profiles
 import touchpad
 import instruments
+network_clock=None
 import secrets,pwd,functools
 import shlex
 import power
@@ -41,6 +42,8 @@ def update(**kw):
                 message=('Internet disponibile' if kw[key] else 'Internet assente') if key=='internet' else 'Rete · '+str(kw[key])
                 changes.append(message)
         state.update(kw)
+        if 'internet' in kw and network_clock is not None:
+            network_clock.observe((state.get('interface'),state.get('ssid'),state.get('gateway')) if kw['internet'] else None)
         now=time.monotonic()
         if 'osd' in kw or ('mic_level' in kw and now>=next_meter_write):
             next_meter_write=now+.085
@@ -388,8 +391,98 @@ def notice_options(values):
 
 try:notice_cfg=notice_options(settings.get('notification',{}))
 except ValueError:notice_cfg=notice_options({})
-update(notification=notice_cfg,screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','home_speed','saver_speed')})
+from iptv_store import migrate_video_options,video_options
+from gpu_display import RENDER_SCALES, render_size, scene_size
+
+# Earlier development builds stored a rendering height under "resolution".
+# Only explicit, confirmed physical modes belong in the per-output map.
+def saved_graphics():
+    cfg=settings.get('graphics',{})
+    if not isinstance(cfg,dict):cfg={}
+    return {'scale':cfg.get('scale','auto') if cfg.get('scale') in RENDER_SCALES else 'auto',
+            'outputs':dict(cfg['outputs']) if isinstance(cfg.get('outputs'),dict) else {}}
+
+update(video=video_options(settings),notification=notice_cfg,screensaver=saver,idle=idle_cfg,news_display={k:news_cfg[k] for k in ('home','saver','home_speed','saver_speed')})
 control_lock=threading.Lock(); mixer=None
+graphics_trial=None
+
+def current_display():
+    return (av.snapshot().get('display') or {}) if av else {}
+
+def graphics_state(display):
+    cfg=saved_graphics()
+    choices=['auto',*display.get('modes',[])]
+    selection=cfg['outputs'].get(display.get('connector'),'auto')
+    result={'scale':cfg['scale'],'resolution':selection if selection in choices else 'auto','choices':choices}
+    width,height=display.get('width'),display.get('height')
+    result['scale_sizes']={k:render_size(width,height,k) for k in RENDER_SCALES} if width and height else {}
+    if graphics_trial:result['trial']=dict(graphics_trial)
+    return result
+
+def restore_graphics():
+    global graphics_trial
+    graphics_trial=None
+    update(graphics_trial=None)
+    if av:
+        try:av.configure_display(None,None)
+        except (RuntimeError,OSError,subprocess.TimeoutExpired) as e:
+            print('Ripristino video:',e,flush=True)  # The display worker retries its saved mode.
+
+def expire_graphics(ticket):
+    with control_lock:
+        if graphics_trial and graphics_trial['id']==ticket:restore_graphics()
+
+def save_graphics(cfg):
+    atomic(DATA/'settings.json',json.dumps({**settings,'graphics':cfg}))
+    settings['graphics']=cfg
+
+def graphics_request(handler,data,action):
+    global graphics_trial
+    if not isinstance(data,dict):return handler.send(400,{'error':'Dati non validi'})
+    if action!='request' and not handler.service_client():
+        return handler.send(403,{'error':'Conferma dalla console del dispositivo'})
+    with control_lock:
+        display=current_display()
+        current=graphics_state(display)
+        if action=='request':
+            if graphics_trial:return handler.send(409,{'error':'Una prova è già in attesa sulla console'})
+            if set(data)=={'scale'} and isinstance(data['scale'],str) and data['scale'] in RENDER_SCALES:
+                save_graphics({**saved_graphics(),'scale':data['scale']})
+            elif set(data)=={'resolution'} and data['resolution'] in current['choices']:
+                if data['resolution']!=current['resolution']:
+                    graphics_trial={'id':uuid.uuid4().hex,'connector':display['connector'],'resolution':data['resolution'],'until':None}
+                    update(graphics_trial=dict(graphics_trial))
+            else:return handler.send(400,{'error':'Impostazione non supportata dallo schermo attivo'})
+        elif not graphics_trial or data.get('id')!=graphics_trial['id']:
+            return handler.send(409,{'error':'Prova terminata'})
+        elif graphics_trial['connector']!=display.get('connector') or graphics_trial['resolution'] not in current['choices']:
+            restore_graphics()
+            return handler.send(409,{'error':'Lo schermo attivo è cambiato'})
+        elif action=='begin' and graphics_trial['until'] is None:
+            connector,mode=graphics_trial['connector'],graphics_trial['resolution']
+            expected=display.get('preferred') if mode=='auto' else mode
+            try:observed=av.configure_display(connector,mode)
+            except (RuntimeError,OSError,subprocess.TimeoutExpired):observed=None
+            if observed!=(connector,expected):
+                restore_graphics()
+                return handler.send(409,{'error':'Il monitor non ha applicato la risoluzione'})
+            graphics_trial['until']=time.monotonic()+10
+            update(graphics_trial=dict(graphics_trial))
+            timer=threading.Timer(10,expire_graphics,args=(graphics_trial['id'],))
+            timer.daemon=True;timer.start()
+        elif action=='confirm':
+            mode=graphics_trial['resolution']
+            expected=display.get('preferred') if mode=='auto' else mode
+            if (not graphics_trial['until'] or time.monotonic()>=graphics_trial['until']
+                or expected!=f"{display.get('width')}x{display.get('height')}"):
+                restore_graphics()
+                return handler.send(409,{'error':'Prova terminata'})
+            cfg=saved_graphics()
+            cfg['outputs'][graphics_trial['connector']]=mode
+            save_graphics(cfg)
+            restore_graphics()
+        return handler.send(200,graphics_state(current_display()))
+
 
 def audio_control():
     global mixer
@@ -735,9 +828,20 @@ def start_service_keys():
         keys.append(key)
     service_keys=tuple(keys)
 
+class PortalServer(http.server.ThreadingHTTPServer):
+    def server_bind(self):
+        # The portal only needs a local name. HTTPServer's FQDN lookup can wait for
+        # an unreachable LAN DNS server before the first local request is served.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name=socket.gethostname()
+        self.server_port=self.server_address[1]
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def authorized(self):
-        if access.authorized(self):return True
+        return access.authorized(self) or self.service_client()
+
+    def service_client(self):
         token=self.headers.get('X-PepisOs-Service','')
         return (self.client_address[0]=='127.0.0.1' and token.isascii() and
                 any(secrets.compare_digest(token,key) for key in service_keys))
@@ -781,6 +885,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return self.send(200,result)
 
     def do_GET(self):
+        try:return self.serve_get()
+        except (BrokenPipeError,ConnectionResetError):return
+        except OSError as exc:
+            self.log_error("Lettura del pannello fallita: %s",exc)
+            self.close_connection=True
+            return self.send(503,{'error':'Risorse di sistema temporaneamente non disponibili'})
+
+    def serve_get(self):
         path=urllib.parse.urlsplit(self.path).path
         if not self.authorized() and not (self.local_browser() and path in ('/browser','/fonts/steamwreck.css','/language.js','/api/language','/api/artcraft/links')):
             return access.challenge(self,path)
@@ -840,6 +952,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             try:advice=int(pathlib.Path('/run/pepisos-drift-advice').read_text())
             except (OSError,ValueError):advice=None
             return self.send(200,{**state['screensaver'],'recommended':advice})
+        if path=='/api/graphics':
+            with control_lock:return self.send(200,graphics_state(current_display()))
+        if path=='/api/clock/zones':return self.send(200,instruments.zones())
+        if path=='/api/clock':return self.send(200,network_clock.status())
+        if path=='/api/video':return self.send(200,state['video'])
         if path=='/api/touchpad':return self.send(200,touchpad.options(settings))
         if path=='/api/av':return self.send(200,av.snapshot() if av else {})
         if path=='/api/ota':return self.send(200,ota_common.public_snapshot())
@@ -848,7 +965,21 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path=='/api/status':
             with browser_http.craft.lock:
                 craft_pending=bool(browser_http.craft.state['enabled'] and browser_http.craft.state.get('notices'))
-            with lock:return self.send(200,dict(state,artcraft_notice_pending=craft_pending,idle_prompt=idle_monitor.prompt,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected()))
+            display=current_display()
+            with control_lock:
+                if graphics_trial and graphics_trial['connector']!=display.get('connector'):restore_graphics()
+                graphics=graphics_state(display)
+                with lock:status=dict(state)
+                status['graphics']=graphics
+            width,height=display.get('width'),display.get('height')
+            # Direct framebuffer operation has no compositor output inventory.
+            if not (width and height):
+                try:width,height=map(int,pathlib.Path('/sys/class/graphics/fb0/virtual_size').read_text().split(','))
+                except (ValueError,OSError):width=height=0
+            status['display_info']={**display,'width':width,'height':height,
+                                    'scene':scene_size(width,height,status['graphics']['scale']) if width and height else None}
+            status.update(artcraft_notice_pending=craft_pending,idle_prompt=idle_monitor.prompt,version=RELEASE,release=OTA_BUILD,ota=ota_common.public_snapshot(),language=language.selected())
+            return self.send(200,status)
         if path=='/api/captive':return self.send(200,{'captive':not state['internet'],'user-portal-url':'http://'+AP_IP+'/'})
         if state['internet'] and path in ('/generate_204','/gen_204'):return self.send(204,b'')
         if state['internet'] and path=='/hotspot-detect.html':return self.send(200,'<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>','text/html')
@@ -885,6 +1016,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if not isinstance(data,dict):return self.send(400,{'error':'Dati non validi'})
                 return access.endpoint(self,path,data)
             if browser_action and not self.authorized() and data.get('action')!='navigate':return access.challenge(self,path)
+            if path=='/api/clock':
+                try:
+                    network_clock.configure(data)
+                    if 'zone' in data:update(timezone=data['zone'])
+                    return self.send(200,network_clock.status())
+                except ValueError as err:return self.send(400,{'error':str(err)})
+                except (OSError,subprocess.SubprocessError):return self.send(503,{'error':'Impossibile applicare le impostazioni orarie'})
             if path=='/api/language':return self.send(200,{'language':language.set_language(data.get('language'))})
             if path=='/api/artcraft/notice':
                 event=browser_http.craft.take_notice()
@@ -915,7 +1053,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if path=='/api/notification/preview':
                 update(osd=dict(label='Volume',text='65%',time=time.time()))
                 return self.send(200,{'ok':True})
-            if path in ('/api/news','/api/idle','/api/screensaver','/api/notification'):
+            if path in ('/api/graphics','/api/graphics/begin','/api/graphics/confirm'):
+                return graphics_request(self,data,'request' if path=='/api/graphics' else path.rsplit('/',1)[1])
+            if path in ('/api/news','/api/idle','/api/screensaver','/api/notification','/api/video'):
                 key=path.rsplit('/',1)[1]
                 with control_lock:
                     try:
@@ -926,6 +1066,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             if 'speed' in patch:
                                 for field in ('home_speed','saver_speed'):patch.setdefault(field,patch['speed'])
                             options=instruments.news_options({**previous,**patch})
+                        elif key=='video':
+                            if not data or data.keys()-{'deinterlace','buffer'} or any(type(v) is not bool for v in data.values()):raise ValueError('Opzione video non valida')
+                            options={**state['video'],**data}
                         elif key=='notification':options=notice_options({**state[key],**data})
                         elif key=='idle':options=power.idle_options({**state['idle'],**data},state['screensaver'])
                         else:
@@ -940,7 +1083,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             news_reader.changed.set()
                     else:
                         update(**{key:options})
-                        idle_monitor.reset()
+                        if key not in ('video','graphics'):idle_monitor.reset()
                 return self.send(200,options)
             if path=='/api/touchpad':
                 with control_lock:
@@ -986,9 +1129,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception:self.send(500,{'error':'Operazione non riuscita'})
 
 def main():
-    global av,voice
+    global av,voice,network_clock
     # Load GObject overrides before any event thread imports Gio or GLib.
     from gi.repository import Gio,GLib
+    if instruments.migrate_preferences(settings) | migrate_video_options(settings):
+        DATA.mkdir(parents=True,exist_ok=True)
+        atomic(DATA/'settings.json',json.dumps(settings))
+    network_clock=instruments.NetworkClock(instruments.record_event)
+    update(timezone=instruments.zone())
+    threading.Thread(target=network_clock.worker,daemon=True).start()
     start_service_keys()
     try:settings['energy_profile']=energy_profiles.apply(settings.get('energy_profile','normal'))
     except (OSError,ValueError) as err:print('Profilo energia:',err,flush=True)
@@ -1008,5 +1157,5 @@ def main():
     threading.Thread(target=idle_monitor.run,args=(lambda:state['idle'],),daemon=True).start()
     threading.Thread(target=news_reader.run,args=(lambda:settings.get('news',news_cfg),),daemon=True).start()
     for fn in (worker,ota_common.schedule_process,network_events,network_loop,hardware_events,mixer_events,hardware_loop,voice.run,mic_loop):threading.Thread(target=fn,daemon=True).start()
-    server=http.server.ThreadingHTTPServer(('0.0.0.0',80),Handler);server.daemon_threads=True;server.serve_forever()
+    server=PortalServer(('0.0.0.0',80),Handler);server.daemon_threads=True;server.serve_forever()
 if __name__=='__main__':main()

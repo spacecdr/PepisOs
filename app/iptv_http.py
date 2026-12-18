@@ -1,5 +1,6 @@
 """Bouquets, local playback controls and channel names for voice shortcuts."""
 from ota_common import launch_marker
+from display_session import CONSOLE_NAVIGATION, CONSOLE_REMOTE
 import json, pathlib, re, socket, threading, time, urllib.parse
 from iptv_store import Store
 store=Store()
@@ -29,7 +30,16 @@ def remote(action):
  if action=='launch':
   if pathlib.Path('/run/pepisos-iptv.sock').exists():return
   launch_marker('iptv').touch();return
- send_local(action)
+ try:send_local(action)
+ except (FileNotFoundError,ConnectionRefusedError):
+  if action not in (*CONSOLE_NAVIGATION,'volume_up','volume_down','mute'):raise
+  # The console acknowledges only current input on its own foreground screen.
+  with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as client:
+   client.settimeout(1)
+   client.bind('')  # Linux assigns a private abstract reply address.
+   client.connect(CONSOLE_REMOTE)
+   client.send(f'{time.monotonic()} {action}'.encode('ascii'))
+   if client.recv(16)!=b'OK':raise ConnectionRefusedError
 def send_local(action):
  with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
   client.settimeout(.5);client.connect('/run/pepisos-iptv.sock');client.sendall((action+'\n').encode())
@@ -71,7 +81,9 @@ def post(handler,path,data):
   store.set_group(gid,data.get('enabled'));handler.send(200,{'ok':True});return True
  if path=='/api/iptv/remote':
   try:remote(data.get('action'))
-  except (OSError,TimeoutError):handler.send(409,{'error':'Apri prima IPTV sul PepisOs, oppure premi Avvia IPTV.'});return True
+  except OSError:
+   message='Torna alla console per usare questo comando.' if data.get('action') in (*CONSOLE_NAVIGATION,'volume_up','volume_down','mute') else 'Apri prima IPTV sul PepisOs, oppure premi Avvia IPTV.'
+   handler.send(409,{'error':message});return True
   handler.send(200,{'ok':True});return True
  return False
 def upload(handler):

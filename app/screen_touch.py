@@ -1,5 +1,6 @@
 """Absolute evdev touchscreen input for the console and IPTV surfaces."""
 import subprocess
+import time
 from evdev import ecodes as E
 
 class ScreenTouch:
@@ -42,12 +43,15 @@ class ScreenTouch:
                 x,y=self.position
                 a,b,c,d,e,f=self.matrix
                 x,y=a*x+b*y+c,d*x+e*y+f
-                if ui.gpu:
-                    w,h=ui.gpu.width,ui.gpu.height
+                display=ui.gpu or getattr(ui,'video',None) or ui
+                if hasattr(display,'width') and hasattr(display,'height'):
+                    w,h=display.width,display.height
                     scale=min(w/width,h/height)
                     x=(x*w-(w-width*scale)/2)/(width*scale)
                     y=(y*h-(h-height*scale)/2)/(height*scale)
                 if 0<=x<=1 and 0<=y<=1:
-                    ui.cursor[:]=[round(x*(width-1)),round(y*(height-1))]
+                    point=[round(x*(width-1)),round(y*(height-1))]
+                    if ui.cursor!=point:ui.cursor_moved=time.monotonic()
+                    ui.cursor[:]=point
                     ui.keyboard_navigation=False
                     if click:ui.click()

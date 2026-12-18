@@ -189,10 +189,25 @@ def validate_content(content):
     return content
 
 
+PRIVATE_PATHS = (
+    '/etc/machine-id','/var/lib/dbus/machine-id','/var/lib/systemd/random-seed',
+    '/etc/ssh/ssh_host_*','/etc/dropbear/*host_key','/etc/dropbear/authorized_keys',
+    '.ssh','.bash_history','/var/lib/NetworkManager/secret_key','/var/lib/bluetooth/*',
+    '/root/pepisos-backup','/root/pepisos-before','/root/pepisos-stage',
+    '/root/corebook-*','/var/backups/pepisos-layout-*','/opt/.pepisos-offline-recovery',
+    '/var/lib/corebook','/var/lib/pepisos/installer-backups','/var/lib/pepisos/ota/*',
+    '/var/lib/pepisos/*-events.log*','/var/lib/pepisos/*-screen.png',
+    '/var/lib/pepisos/*-test.json','/var/lib/pepisos/scan-probe.txt',
+    '/var/lib/dietpi/logs/*','/opt/pepisos/*.md','/opt/pepisos/verify*.py',
+    '/opt/pepisos/network-rollback.sh','/opt/pepisos/migrate-network.sh',
+    '/opt/pepisos/fix-emmc-device-path.py','/opt/pepisos/install_retro_cores.py',
+)
+
+
 def content_excludes(content):
     validate_content(content)
     apps=str(ARTCRAFT_ROOT/'apps')
-    paths=[apps+'/*/.stage-*' if content['artcraft'] else apps]
+    paths=[*PRIVATE_PATHS,apps+'/*/.stage-*' if content['artcraft'] else apps]
     if not content['remote']:
         paths.append(str(REMOTE_ROOT))
     if not content['roms']:
@@ -212,15 +227,21 @@ def content_excludes(content):
                       '/var/lib/NetworkManager/timestamps','/var/lib/pepisos/network-test.json',
                       '/var/lib/pepisos/wifi-transaction-test.json','/var/lib/pepisos/scan-probe.txt',
                       '/var/lib/pepisos/fallback-test.json','/var/lib/pepisos/fallback-screen.png'])
-    if not all(content[k] for k in ('wifi','chrome','iptv','remote')):
-        # Old maintenance snapshots and diagnostics can contain copies of private data.
-        paths.extend(['/root/pepisos-backup/*','/root/.bash_history','/home/dietpi/.bash_history',
-                      '/var/lib/dietpi/logs/*','/var/lib/pepisos/system-screen.png','/var/lib/pepisos/gpu-screen.png'])
     return paths
 
 
 def sync_filters(content):
     filters=[]
+    from ota_common import APP
+    version_file=APP/'RELEASE'
+    if version_file.is_file():
+        release=version_file.read_text().strip()
+        from ota_common import version
+        version(release)
+        prefix='/usr/share/pepisos/system-release/'
+        for suffix in ('','-full','-dev'):
+            filters.extend(['--include',prefix+release+suffix+'/'])
+        filters.extend(['--exclude',prefix+'*'])
     from instruments import confirmed_wifi_profiles
     verified=confirmed_wifi_profiles(NM_PROFILES) if content['wifi'] else {}
     for path in NM_PROFILES.glob('*'):
@@ -305,7 +326,7 @@ def upgrade_esp(root,parts):
 
 
 def update_choices(content):
-    from offline_update import identify
+    from offline_update import identify,can_update
     disks,roots,_=source(dict.fromkeys(OPTION_LABELS,True))
     found=[]
     for disk in inventory():
@@ -318,6 +339,7 @@ def update_choices(content):
                 try:
                     with mounted(part['path'],Path(tmp),'-o','ro,noload,nosuid,nodev,noexec'):
                         known=identify(Path(tmp))
+                        if known and not can_update(Path(tmp),*known):continue
                         esp=upgrade_esp(Path(tmp),parts) if known else {}
                 except (OSError,ValueError,sp.CalledProcessError):continue
             if known:
@@ -1140,7 +1162,34 @@ def sync_files(dest,live,content):
         raise RuntimeError(f'Copia rsync interrotta (codice {code})')
 
 
+def new_identity(dest):
+    """Only for a freshly formatted target. Never rotate keys during an upgrade."""
+    import uuid
+    from offline_update import inside
+    from ota_common import APP,DATA,atomic,read
+    if dest.resolve()==Path('/'):raise ValueError('Destinazione non valida')
+    machine=inside(dest,'etc/machine-id')
+    with machine.open('x') as out:out.write(uuid.uuid4().hex+'\n')
+    machine.chmod(0o444)
+    bus=inside(dest,'var/lib/dbus/machine-id')
+    bus.parent.mkdir(exist_ok=True,parents=True)
+    bus.symlink_to('../../../etc/machine-id')
+    if inside(dest,'usr/sbin/sshd').is_file():
+        keys=inside(dest,'etc/ssh')
+        if any(keys.glob('ssh_host_*')):raise ValueError('Chiavi SSH già presenti sulla copia')
+        run('ssh-keygen','-q','-A','-f',str(dest),stdout=sp.DEVNULL)
+        if not (keys/'ssh_host_ed25519_key').is_file():raise RuntimeError('Chiave SSH mancante')
+    journal=inside(dest,'var/lib/pepisos/ota')
+    journal.mkdir(mode=0o700,parents=True,exist_ok=True)
+    atomic(journal/'state.json',{'auto':read(DATA/'state.json',{}).get('auto') is True})
+    release=(APP/'RELEASE').read_text().strip()
+    if read(DATA/'development.json',None)==release:
+        atomic(journal/'development.json',release)
+    (journal/'system-pending').touch()
+
+
 def configure(dest,root_uuid,efi_uuid):
+    new_identity(dest)
     fstab=dest/'etc/fstab'
     lines=[]
     found=set()

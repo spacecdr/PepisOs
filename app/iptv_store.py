@@ -2,6 +2,17 @@
 import gzip, hashlib, html, io, json, socket, ssl, os, pathlib, re, shutil, sqlite3, threading, time, urllib.request, urllib.parse, urllib.error, uuid
 ROOT=pathlib.Path(os.environ.get('PEPISOS_IPTV_DATA','/var/lib/pepisos/iptv'))
 MAX_BYTES=4*1024**3
+def video_options(settings):
+ saved=settings.get('video') if settings.get('iptv_video_opt_in') is True else {}
+ if not isinstance(saved,dict):saved={}
+ return {key:saved.get(key) is True for key in ('deinterlace','buffer')}
+
+def migrate_video_options(settings):
+ if settings.get('iptv_video_opt_in') is True:return False
+ settings['video']=video_options(settings)
+ settings['iptv_video_opt_in']=True
+ return True
+
 def normalize_url(url):
  if not isinstance(url,str):raise ValueError('Indirizzo playlist non valido')
  url=re.sub(r'[\t\r\n ]+','',html.unescape(url.strip()))

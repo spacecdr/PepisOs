@@ -1,6 +1,6 @@
 [Unit]
 Description=PepisOs OTA network
-After=NetworkManager.service
+After=pepisos-ota-recover.service NetworkManager.service
 
 [Service]
 Type=oneshot

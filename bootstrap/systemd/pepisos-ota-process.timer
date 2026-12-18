@@ -3,6 +3,7 @@ Description=PepisOs OTA process
 
 [Timer]
 OnBootSec=55s
+OnUnitInactiveSec=6h
 AccuracySec=1s
 
 [Install]

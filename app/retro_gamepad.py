@@ -24,6 +24,11 @@ def configure(path=CONFIG):
         tree=ET.parse(path) if path.exists() else ET.ElementTree(ET.Element('inputList'))
         known={e.get('deviceGUID') for e in tree.getroot().findall('inputConfig')}
         changed=False
+        for key in tree.findall("inputConfig[@type='keyboard']/input"):
+            # Migrate the shipped F1/F2 defaults, preserving custom bindings.
+            mapping={'start':('1073741882','49'),'select':('1073741883','50')}.get(key.get('name'))
+            if mapping and key.get('type')=='key' and key.get('id')==mapping[0]:
+                key.set('id',mapping[1]);changed=True
         for i in range(lib.SDL_NumJoysticks()):
             guid=bytes(lib.SDL_JoystickGetDeviceGUID(i).data).hex()
             if guid in known:continue
@@ -53,5 +58,10 @@ def configure(path=CONFIG):
         if changed:
             with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as out:
                 tree.write(out,encoding='utf-8',xml_declaration=True)
-            os.replace(out.name,path)
+            try:
+                if path.exists():
+                    meta=path.stat();os.chmod(out.name,meta.st_mode & 0o777)
+                    if os.getuid()==0:os.chown(out.name,meta.st_uid,meta.st_gid)
+                os.replace(out.name,path)
+            finally:Path(out.name).unlink(missing_ok=True)
     finally:lib.SDL_Quit()

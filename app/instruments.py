@@ -1,5 +1,9 @@
 """One-second dashboard instruments from kernel counters. History stays in RAM."""
 import configparser
+import functools
+import ipaddress
+import re
+import tempfile
 import json
 import os
 import platform
@@ -77,7 +81,72 @@ def ram_usage():
     return None
 
 
+class GpuMeter:
+    def __init__(self):
+        self.refresh_at=0
+        self.card=None
+        self.busy=None
+        self.temperature=None
+        self.residency=None
+        self.previous=None
+        self.driver=''
+        self.smi=None
+
+    def discover(self):
+        cards=sorted(p for p in Path('/sys/class/drm').glob('card[0-9]*') if p.name[4:].isdigit())
+        # Prefer the GPU with the connected screen on hybrid machines.
+        def connected(card):
+            return any(p.read_text().strip()=='connected' for p in card.parent.glob(card.name+'-*/status'))
+        self.card=next((card for card in cards if connected(card)),next(iter(cards),None))
+        self.busy=self.temperature=self.residency=self.previous=self.smi=None
+        self.driver=''
+        if not self.card:return
+        device=self.card/'device'
+        self.driver=(device/'driver').resolve().name
+        self.busy=next((p for p in (device/'gpu_busy_percent',self.card/'gt_busy_percent') if p.is_file()),None)
+        self.temperature=next(device.glob('hwmon/hwmon*/temp1_input'),None)
+        if self.driver=='i915':
+            self.residency=next((p for p in (self.card/'gt/gt0/rc6_residency_ms',self.card/'power/rc6_residency_ms') if p.is_file()),None)
+        if self.driver=='nvidia':self.smi=shutil.which('nvidia-smi')
+
+    def sample(self):
+        now=time.monotonic()
+        result={'percent':None,'temperature':None,'source':'','driver':''}
+        try:
+            if now>=self.refresh_at:
+                self.refresh_at=now+60
+                self.discover()
+            result['driver']=self.driver
+            if self.temperature:
+                result['temperature']=round(int(self.temperature.read_text())/1000)
+            if self.busy:
+                percent=int(self.busy.read_text())
+            elif self.smi:
+                bus=(self.card/'device').resolve().name
+                percent=int(subprocess.check_output([self.smi,'-i',bus,'--query-gpu=utilization.gpu',
+                            '--format=csv,noheader,nounits'],text=True,timeout=1))
+            elif self.residency:
+                idle=int(self.residency.read_text())
+                old=self.previous
+                self.previous=(now,idle)
+                if old is None or idle<old[1] or now<=old[0]:return result
+                percent=round(100-(idle-old[1])/(10*(now-old[0])))
+                result['source']='residency'
+                percent=max(0,min(percent,100))
+            elif self.driver=='nouveau':
+                stats=Path('/run/pepisos-render.json')
+                if abs(time.time()-stats.stat().st_mtime)>3:return result
+                percent=json.loads(stats.read_text()).get('console_gpu_percent')
+                if not isinstance(percent,(int,float)):return result
+                result['source']='console'
+            else:return result
+            if 0<=percent<=100:result['percent']=percent
+        except (OSError,ValueError,subprocess.SubprocessError):pass
+        return result
+
+
 def monitor(publish):
+    gpu = GpuMeter()
     prev_cpu = prev_net = None
     samples = deque(maxlen=60)
     while True:
@@ -105,7 +174,7 @@ def monitor(publish):
             if rates is not None:
                 samples.append(rates)
             kind = ('Wi-Fi' if (dev/'wireless').exists() else 'LAN') if dev else 'Offline'
-            publish(instruments={'cpu':load, 'ram':ram_usage(), 'link':kind, 'device':dev.name if dev else '',
+            publish(instruments={'cpu':load, 'ram':ram_usage(), 'gpu':gpu.sample(), 'link':kind, 'device':dev.name if dev else '',
                                  'rates':rates, 'history':list(samples)})
         except (OSError, ValueError, IndexError):
             prev_net = None
@@ -331,6 +400,22 @@ def diagnostic_log(state, version, query=None):
 
 
 # Feed content stays in /run so frequent console status requests remain small.
+def migrate_preferences(settings):
+    """Retire only superseded fields. Keep custom keys and per-display choices."""
+    changed=False
+    graphics=settings.get('graphics')
+    if isinstance(graphics,dict) and 'resolution' in graphics:
+        del graphics['resolution']
+        changed=True
+    news=settings.get('news')
+    if isinstance(news,dict) and 'speed' in news:
+        speed=news.pop('speed')
+        for field in ('home_speed','saver_speed'):
+            news.setdefault(field,speed if type(speed) is int and 15<=speed<=120 else 42)
+        changed=True
+    return changed
+
+
 DEFAULT_NEWS = {'home_speed': 42, 'saver_speed': 42, 'home': True, 'saver': True, 'urls': ['https://www.ansa.it/sito/ansait_rss.xml']}
 NEWS_FILE = Path('/run/pepisos-news.json')
 
@@ -428,3 +513,143 @@ class NewsReader:
             except OSError:pass
             self.status={'items':len(articles),'unavailable':failed}
             self.changed.wait(60 if failed else 900)
+
+
+# Keep network time in the original OTA file set for pre-inventory clients.
+
+CONFIG = Path('/boot/dietpi.txt')
+DROP_IN = Path('/etc/systemd/timesyncd.conf.d/90-pepisos.conf')
+SYNCED = Path('/run/systemd/timesync/synchronized')
+DIETPI = '/boot/dietpi/func/'
+
+
+def run(*args, timeout=15):
+    return subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                          env={**os.environ, 'LC_ALL':'C', 'G_INTERACTIVE':'0', 'MAX_LOOPS_CHECK':'35'},
+                          timeout=timeout, check=True).stdout.strip()
+
+
+@functools.lru_cache(maxsize=1)
+def zones():
+    return run('timedatectl', 'list-timezones').splitlines()
+
+
+def zone():
+    try:return str(Path('/etc/localtime').resolve().relative_to('/usr/share/zoneinfo'))
+    except ValueError:return run('timedatectl', 'show', '-p', 'Timezone', '--value')
+
+
+def enabled():
+    try:config=CONFIG.read_text()
+    except FileNotFoundError:return False
+    return bool(re.search(r'^\s*CONFIG_NTP_MODE=[1-4]\s*$',config,re.M))
+
+
+def server():
+    try:return DROP_IN.read_text().split('NTP=')[-1].strip()
+    except FileNotFoundError:return ''
+
+
+def set_server(value):
+    if not isinstance(value,str) or len(value)>253:raise ValueError('Server NTP non valido')
+    value=value.strip()
+    if not value:
+        DROP_IN.unlink(missing_ok=True)
+        return
+    try:ipaddress.ip_address(value)
+    except ValueError:
+        if not all(re.fullmatch(r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?',label)
+                   for label in value.rstrip('.').split('.')):raise ValueError('Server NTP non valido')
+    # The controller's umask is 0077. timesyncd reads the drop-in unprivileged.
+    try:DROP_IN.parent.mkdir(mode=0o755)
+    except FileExistsError:pass
+    else:DROP_IN.parent.chmod(0o755)
+    with tempfile.NamedTemporaryFile(mode='w', dir=DROP_IN.parent, delete=False) as out:
+        temp=Path(out.name)
+        try:
+            out.write('[Time]\nNTP=\nNTP='+value+'\n')
+            out.flush()
+            os.fchmod(out.fileno(),0o644)
+            os.replace(temp,DROP_IN)
+        finally:temp.unlink(missing_ok=True)
+
+
+class NetworkClock:
+    def __init__(self, report):
+        self.report=report
+        self.condition=threading.Condition()
+        self.configure_lock=threading.Lock()
+        self.network=None
+        self.pending=False
+        self.busy=False
+        self.error=False
+        self.auto=enabled()
+        self.retry=0.
+        try:self.last=int(SYNCED.stat().st_mtime)
+        except FileNotFoundError:self.last=0
+
+    def observe(self, network):
+        with self.condition:
+            if network!=self.network:
+                self.network=network
+                self.pending=bool(network)
+                self.error=False
+                self.retry=0.
+                self.condition.notify()
+
+    def status(self):
+        try:stamp=int(SYNCED.stat().st_mtime)
+        except FileNotFoundError:stamp=0
+        with self.condition:
+            if stamp:self.last=stamp
+            return dict(zone=zone(), automatic=self.auto, server=server(), online=bool(self.network),
+                        busy=self.busy or bool(self.pending and self.auto and self.network),
+                        failed=self.error,last=self.last, now=int(time.time()))
+
+    def configure(self, data):
+        if not isinstance(data,dict) or len(data)!=1:raise ValueError('Impostazione oraria non valida')
+        key,value=next(iter(data.items()))
+        with self.configure_lock:
+            if key=='zone' and isinstance(value,str) and value in zones():
+                run('timedatectl','set-timezone',value)
+                time.tzset()
+                return
+            if key=='automatic' and type(value) is bool:
+                if value==self.auto:return
+                run(DIETPI+'dietpi-set_software','ntpd-mode','2' if value else '0',timeout=40)
+                self.auto=enabled()
+                if self.auto!=value:raise OSError('NTP')
+            elif key=='server':
+                set_server(value)
+            elif key=='sync' and value is True:
+                if not self.auto:raise ValueError('Attiva la sincronizzazione automatica')
+                if not self.network:raise ValueError('In attesa di Internet')
+            else:raise ValueError('Impostazione oraria non valida')
+            with self.condition:
+                self.pending=bool(self.auto and self.network)
+                self.retry=0.
+                self.error=False
+                self.condition.notify()
+
+    def worker(self):
+        while True:
+            with self.condition:
+                while not (self.auto and self.network and (self.pending or self.retry and time.monotonic()>=self.retry)):
+                    delay=max(0,self.retry-time.monotonic()) if self.auto and self.network and self.retry else None
+                    self.condition.wait(delay)
+                self.pending=False
+                self.retry=0.
+                self.busy=True
+            try:
+                with self.configure_lock:
+                    if not self.auto or not self.network:continue
+                    run(DIETPI+'dietpi-timesync','1',timeout=55)
+                    self.last=int(SYNCED.stat().st_mtime)
+                self.report('Orario','Orario sincronizzato via NTP')
+                self.error=False
+            except (OSError,subprocess.SubprocessError):
+                if not self.error:self.report('Orario','Server NTP non raggiunto',True)
+                self.error=True
+                self.retry=time.monotonic()+300
+            finally:
+                with self.condition:self.busy=False

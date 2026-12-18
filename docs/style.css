@@ -28,3 +28,5 @@ code{color:#e6d3ac;font-size:.94em;overflow-wrap:anywhere}#avvio p,#avvio li{max
 @media(max-width:54rem){.usb-guide{grid-template-columns:1fr}}
 footer{padding-block:1.7rem;color:var(--gold);font-size:.9rem}.skip{position:absolute;left:1rem;top:-5rem;background:var(--bg);padding:.5rem 1rem}.skip:focus{top:0}
 @media(max-width:700px){.intro,.console,.details{grid-template-columns:1fr}.download{text-align:left}.gallery{grid-template-columns:1fr}.gallery figure:nth-child(2){max-width:18rem;justify-self:center}nav,.resources,footer{flex-wrap:wrap}nav{gap:.15rem .8rem;padding-block:.6rem}nav div,footer div{gap:.45rem 1rem}nav div{font-size:.85rem}.cover{margin-top:1rem}footer{align-items:flex-start}}
+
+#novita .details{margin-top:1.6rem}#novita>p{margin-top:1.6rem;max-width:83ch}

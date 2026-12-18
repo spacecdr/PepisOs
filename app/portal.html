@@ -3,6 +3,7 @@
 :root{color-scheme:dark;--bg:#101719;--panel:#192326;--brass:#ba9456;--gold:#e8c788;--ink:#f3e7ce;--dim:#a3aa9f;--green:#7dcea8;--copper:#9b613d}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:repeating-linear-gradient(0deg,#101719,#101719 4px,#131d1f 5px);font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:28px 20px 60px}header{border-bottom:2px solid var(--brass);padding:10px 0 25px;position:relative}h1,h2{font-family:'Steamwreck',Georgia,serif;font-weight:400;letter-spacing:.02em;color:var(--gold)}h1{font-size:clamp(32px,6vw,58px);margin:0;letter-spacing:3px}h2{font-size:25px;margin:5px 0 20px}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase}.lead{color:var(--dim);line-height:1.6}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px;margin-top:22px}.plate{position:relative;background:var(--panel);border:2px solid var(--copper);border-radius:12px;padding:25px;box-shadow:inset 0 0 0 5px #11191b,0 9px 20px #0004}.plate:before,.plate:after{content:'⊖';color:var(--brass);position:absolute;font-size:15px;top:6px}.plate:before{left:8px}.plate:after{right:8px}.wide{grid-column:1/-1}.badge{display:inline-block;border:1px solid var(--brass);padding:7px 12px;border-radius:20px;font-size:12px;margin:10px 5px 0 0;color:var(--gold)}.online{color:var(--green);border-color:var(--green)}.reading{font-size:26px;color:var(--gold);overflow-wrap:anywhere}dl{display:grid;grid-template-columns:95px 1fr;gap:12px;font-size:15px}dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere}button,input,select{font:inherit;border-radius:6px}button{background:#11191b;border:1px solid var(--brass);padding:12px 15px;color:var(--gold);cursor:pointer}button:hover,button:focus-visible{background:#33413e;outline:2px solid var(--gold)}button.primary{background:var(--gold);color:#172021;font-weight:700}button:disabled{opacity:.5;cursor:wait}input,select{width:100%;padding:12px;background:#0d1517;border:1px solid #65716c;color:var(--ink);margin:7px 0 16px}input[type=checkbox]{width:auto}input[type=range]{accent-color:var(--brass)}label{font-size:14px;color:var(--dim)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #987b4c44}.row .name{overflow-wrap:anywhere;font-weight:600}.row small{display:block;color:var(--dim);font-size:12px;margin-top:5px}.actions{display:flex;gap:8px;flex-wrap:wrap}.netlist{max-height:350px;overflow:auto}.note{font-size:13px;color:var(--dim);line-height:1.7}.status{padding:14px 0;color:var(--green);min-height:50px;white-space:pre-line}#notice{position:sticky;bottom:12px;background:#101a1cf5;border:1px solid var(--brass);padding:15px;border-radius:8px;display:none;z-index:2}.meter{height:18px;border:1px solid var(--brass);padding:3px;border-radius:4px;background:#0b1113}.meter>div{height:100%;background:linear-gradient(90deg,var(--green),var(--gold),#dd7958);width:0;transition:width .08s}.instruments{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.instrument .reading{font-family:Georgia,serif;font-size:34px}.decor{position:absolute;right:0;top:0;font-size:100px;color:#9b613d55;line-height:1;pointer-events:none}a{color:var(--gold)}@media(max-width:740px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.instruments{grid-template-columns:1fr}.plate{padding:22px}.actions button{flex:1}.decor{font-size:70px}}
 .heading-row{display:flex;align-items:center;justify-content:space-between;gap:15px}.heading-row h1{margin:20px 0;font-size:clamp(34px,7vw,70px)}.remote-emblem{display:block;flex:0 0 110px;width:110px;height:176px;filter:drop-shadow(0 5px 8px #0008)}.remote-emblem:hover{transform:rotate(-4deg)}.remote-emblem:focus-visible{outline:3px solid var(--gold);border-radius:20px}.remote-emblem svg{width:100%;height:100%}@media(max-width:740px){.remote-emblem{flex-basis:74px;width:74px;height:130px}}
 .central-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 32px;margin:18px 0}.central-inventory>div{min-width:0}.central-inventory h3{margin:0 0 8px;color:var(--gold);font-size:1.04rem}.central-inventory .central-list{display:grid;grid-template-columns:minmax(5.5em,30%) minmax(0,1fr);gap:8px 12px;margin:0}.central-list dd,.central-disks li,.central-links a{overflow-wrap:anywhere}.central-list dd{margin:0;white-space:pre-line}.central-list small,.central-disks small{display:block;color:var(--dim)}.central-disks{padding:0;margin:0 0 20px;list-style:none}.central-disks li{border-left:2px solid var(--brass);padding:3px 10px;margin-bottom:8px}.central-disks strong{display:block;color:var(--gold);font-size:.87rem}.central-links:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:12px}.central-links a{color:var(--gold);text-underline-offset:.18em}
+.live-load{margin-top:14px}.live-load strong,.live-load small,.live-load meter:not([hidden]){display:block}.live-load strong{font-size:1.55rem;font-variant-numeric:tabular-nums;color:var(--ink)}.live-load small{color:var(--dim);margin-top:4px}.live-load meter{width:100%;height:13px;accent-color:#cda465}.live-load meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#996e40,#e2c188)}#clock-panel select,#clock-panel input[type=text]{width:min(100%,32rem);display:block}#clock-panel .switch-label{margin-block:18px}
 </style><main><header><div class="eyebrow">Officina PepisOs · Console di bordo</div><div class="heading-row"><h1>Il telegrafo</h1><a class="remote-emblem" href="/telecomando" aria-label="Apri il telecomando IPTV" title="Telecomando IPTV"><svg viewBox="0 0 100 160" role="img" aria-hidden="true"><defs><linearGradient id="ottone" x2="1" y2="1"><stop stop-color="#f0d59c"/><stop offset=".5" stop-color="#9b613d"/><stop offset="1" stop-color="#e8c788"/></linearGradient></defs><path d="M40 12L30 2M60 12L70 2" stroke="#ba9456" stroke-width="3"/><rect x="15" y="12" width="70" height="144" rx="23" fill="#192326" stroke="url(#ottone)" stroke-width="4"/><rect x="24" y="25" width="52" height="22" rx="6" fill="#0b1113" stroke="#ba9456"/><path d="M28 38H38L43 31L50 42L57 33L63 38H72" fill="none" stroke="#7dcea8" stroke-width="2"/><circle cx="50" cy="79" r="23" fill="#101719" stroke="url(#ottone)" stroke-width="3"/><circle cx="50" cy="79" r="9" fill="#9b613d" stroke="#e8c788"/><path d="M50 59L46 65H54ZM50 99L46 93H54ZM30 79L36 75V83ZM70 79L64 75V83Z" fill="#e8c788"/><g fill="#101719" stroke="#ba9456"><rect x="28" y="112" width="17" height="10" rx="4"/><rect x="55" y="112" width="17" height="10" rx="4"/><rect x="28" y="131" width="17" height="10" rx="4"/><rect x="55" y="131" width="17" height="10" rx="4"/></g><g fill="#e8c788"><circle cx="24" cy="20" r="2"/><circle cx="76" cy="20" r="2"/><circle cx="24" cy="146" r="2"/><circle cx="76" cy="146" r="2"/></g></svg></a></div><span class="badge" id="mode">AVVIO</span><span class="badge" id="internet">VERIFICA INTERNET</span></header>
 <div class="grid"><section class="plate wide"><h2>Stato della centrale</h2><div id="instruction" class="lead"></div><div class="central-inventory">
 <div><h3>Computer</h3><dl class="central-list">
@@ -10,6 +11,8 @@
 <dt>Processore</dt><dd><span id="central-cpu" translate="no">—</span><small id="central-topology"></small></dd>
 <dt>RAM</dt><dd id="central-ram">—</dd>
 <dt>Scheda video</dt><dd id="central-gpu" translate="no">—</dd>
+<dt>Schermo</dt><dd id="central-display" translate="no">—</dd>
+<dt>Risoluzione di disegno</dt><dd id="central-render" translate="no">—</dd>
 <dt>Scheda sonora</dt><dd id="central-audio" translate="no">—</dd></dl></div>
 <div><h3>Dischi</h3><ul id="central-disks" class="central-disks"></ul>
 <h3>Collegamento di rete</h3><dl class="central-list">
@@ -20,7 +23,10 @@
 <section class="plate"><h2>Reti nell’etere</h2><p class="note">Seleziona una rete rilevata, oppure inserisci il nome di una rete nascosta.</p><button id="scan" type="button">↻ Scansiona reti Wi-Fi</button><div id="networks" class="netlist" aria-live="polite"></div></section>
 <section class="plate"><h2>Collega la macchina</h2><form id="connect"><label for="network">Nome della rete (SSID)</label><input id="network" name="ssid" autocomplete="off" maxlength="32" required placeholder="Scegli dall’elenco o scrivi qui"><label for="security">Sicurezza</label><select id="security"><option value="wpa-psk">WPA / WPA2 personale</option><option value="sae">WPA3 personale</option><option value="open">Rete aperta</option></select><label for="password">Password Wi-Fi</label><input id="password" type="password" autocomplete="new-password" placeholder="Password della rete"><label class="switch-label"><input type="checkbox" role="switch" id="show"> Mostra password</label><br><label class="switch-label"><input type="checkbox" role="switch" id="hidden"> Rete nascosta</label><p class="note">Le credenziali restano sul PepisOs. Se la connessione fallisce, torna su PepisOs-Setup per riprovare.</p><button class="primary" id="submit">Connetti</button></form><p class="note">Il cambio rete interrompe il collegamento al portale. Dopo il collegamento alla rete scelta, usa l’indirizzo mostrato sullo schermo del PepisOs.</p></section>
 <section class="plate wide"><h2>Rotte memorizzate</h2><div id="saved"></div><p class="note">Le password sono conservate in file accessibili soltanto all’amministratore del dispositivo e non vengono restituite dal pannello.</p></section>
-<section class="plate wide"><h2>Strumentazione</h2><div class="instruments"><div class="instrument"><div class="eyebrow">Volume</div><div class="reading" id="volval">—</div><input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume"><label class="switch-label"><input type="checkbox" role="switch" data-system-mute disabled>Muto</label><div id="audio" class="note"></div></div><div class="instrument"><div class="eyebrow">Luminosità</div><div class="reading" id="lightval">—</div><input id="brightness" type="range" min="5" max="100" step="5" aria-label="Luminosità"></div><div class="instrument"><div class="eyebrow">Accumulatore</div><div class="reading" id="battery">—</div><p id="charging" class="note"></p><p id="autonomy" class="note"></p></div></div><hr style="border:0;border-top:1px solid #987b4c44;margin:28px 0"><div class="row"><strong>Microfono · livello in tempo reale</strong><span id="micdb">—</span></div><div class="meter"><div id="micbar"></div></div><p id="micstatus" class="note"></p><p class="note">Il microfono misura solo il livello sul PepisOs: nessuna registrazione e nessuna trasmissione audio.</p></section>
+<section class="plate wide"><h2>Strumentazione</h2><div class="instruments"><div class="instrument"><div class="eyebrow">Volume</div><div class="reading" id="volval">—</div><input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume"><label class="switch-label"><input type="checkbox" role="switch" data-system-mute disabled>Muto</label><div id="audio" class="note"></div></div><div class="instrument"><div class="eyebrow">Luminosità</div><div class="reading" id="lightval">—</div><input id="brightness" type="range" min="5" max="100" step="5" aria-label="Luminosità"></div><div class="instrument"><div class="eyebrow">Accumulatore</div><div class="reading" id="battery">—</div><p id="charging" class="note"></p><p id="autonomy" class="note"></p></div></div><div class="instruments live-load" aria-label="Carico del sistema">
+<div class="instrument"><div class="eyebrow">CPU</div><strong id="load-cpu">—</strong><meter id="meter-cpu" aria-label="Carico CPU" min="0" max="100" hidden></meter></div>
+<div class="instrument"><div class="eyebrow">GPU</div><strong id="load-gpu">—</strong><meter id="meter-gpu" aria-label="Carico GPU" min="0" max="100" hidden></meter><small id="gpu-source"></small><small id="gpu-temp"></small></div>
+<div class="instrument"><div class="eyebrow">RAM</div><strong id="load-ram">—</strong><meter id="meter-ram" aria-label="Memoria occupata" min="0" max="100" hidden></meter><small id="ram-size"></small></div></div><hr style="border:0;border-top:1px solid #987b4c44;margin:28px 0"><div class="row"><strong>Microfono · livello in tempo reale</strong><span id="micdb">—</span></div><div class="meter"><div id="micbar"></div></div><p id="micstatus" class="note"></p><p class="note">Il microfono misura solo il livello sul PepisOs: nessuna registrazione e nessuna trasmissione audio.</p></section>
 <section class="plate wide"><h2>Nuova rotta</h2><p class="lead">Vuoi configurare il PepisOs da un’altra rete? Attiva il suo access point, quindi collega il telefono a <strong>PepisOs-Setup</strong> e apri <strong>http://10.42.0.1</strong>.</p><button id="ap">Attiva PepisOs-Setup</button><p class="note">L’AP è aperto. Il pannello non richiede credenziali, come previsto. La connessione Wi-Fi corrente sarà interrotta.</p></section></div><section class="plate wide"><h2>Alimentazione</h2><label for="energy-profile">Profilo energetico</label><select id="energy-profile"></select><p class="note">Sulla console, apri il riquadro Batteria o Specifiche hardware per scegliere un profilo.</p><p class="note">Il PepisOs rimane acceso e lo schermo attivo. Sospensione e spegnimento sono solo manuali.</p><div class="actions"><button id="suspend">Sospendi il PepisOs</button><button id="reboot">Riavvia il PepisOs</button><button id="poweroff">Spegni il PepisOs</button></div><p id="powerstatus" role="status"></p></section><div id="notice" role="status"></div><style>
 
 
@@ -182,9 +188,9 @@ function panelChoice(title,message,action,{value,subject}={}){
 <section data-panel="sistema" id="system-nav" class="wide" hidden>
 <nav id="system-tabs" role="tablist" aria-label="Sezioni di sistema"></nav></section>
 <style>
-#system-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
-#system-tabs button{min-height:44px;padding:8px 14px}
-#system-tabs button[aria-selected=true]{background:var(--gold);color:var(--bg)}
+:is(#system-tabs,#connection-tabs){display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+:is(#system-tabs,#connection-tabs) button{min-height:44px;padding:8px 14px}
+:is(#system-tabs,#connection-tabs) button[aria-selected=true]{background:var(--gold);color:var(--bg)}
 main section[data-system]{margin:0 0 18px;padding:clamp(22px,4vw,36px);min-width:0}
 main section[data-system] form{max-width:48rem}
 main section[data-system] textarea{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #65716c;border-radius:6px;color:var(--ink);background:#0d1517;font:inherit;resize:vertical}
@@ -228,6 +234,17 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <input id="news-saver-speed" type="range" min="15" max="120" step="1" value="42">
 </div>
 </fieldset><p id="news-status" role="status"></p></form></section>
+<section class="plate wide" data-panel="sistema" data-system="orario" id="clock-panel">
+<h2>Orologio di bordo</h2>
+<p class="reading" id="clock-now">—</p>
+<label for="clock-zone">Fuso orario</label><select id="clock-zone" disabled></select>
+<label class="switch-label"><input id="clock-auto" type="checkbox" role="switch" disabled> Sincronizza l’orario quando Internet è disponibile</label>
+<label for="clock-server">Server NTP</label>
+<input id="clock-server" type="text" maxlength="253" placeholder="Automatico (rete o pool predefinito)" autocomplete="off" spellcheck="false" disabled>
+<p class="note">Lascia vuoto per usare il server automatico.</p>
+<button type="button" id="clock-sync" disabled>Sincronizza ora</button>
+<p id="clock-status" role="status"></p><p class="note"><span>Ultima sincronizzazione</span> · <span id="clock-last">—</span></p>
+</section>
 <section class="plate wide" data-panel="sistema"><h2>Lingua</h2><label for="pepis-language">Lingua del sistema</label> <select id="pepis-language"><option value="it">Italiano</option><option value="en">English</option></select></section>
 <section class="plate wide" data-panel="sistema"><h2>Aggiornamenti PepisOs</h2>
 <p id="ota-info" role="status">Lettura aggiornamenti…</p>
@@ -255,6 +272,13 @@ main section[data-system] fieldset{margin:0;border:0;padding:0;min-width:0}
 <label for="drift-minutes">Minuti di inattività</label> <input type="number" id="drift-minutes" min="1" max="240" step="1" required style="width:6em">
 </fieldset></form>
 <p class="note" role="status" id="drift-status"></p></section>
+<section class="plate wide" data-panel="sistema" data-system="generale"><h2>Risoluzione grafica</h2>
+<form id="graphics-form"><fieldset disabled><label for="graphics-resolution">Risoluzione dello schermo</label>
+<select id="graphics-resolution"><option value="auto">Automatica · schermo attivo</option></select>
+<label for="graphics-scale">Scala di rendering</label>
+<select id="graphics-scale"><option value="auto">Automatica (100%)</option><option value="75%">75%</option><option value="50%">50%</option></select>
+<p class="note">La risoluzione cambia il segnale video del monitor. Riduci la scala per alleggerire console, menu IPTV e salvaschermo mantenendo la modalità video scelta.</p></fieldset></form>
+<p id="graphics-status" class="note" role="status"></p></section>
 <section class="plate wide" data-panel="sistema"><h2>Touchpad</h2><label class="touchpad-option"><input id="touchpad-tap" type="checkbox" role="switch"> Tocca il touchpad per fare clic</label><label class="touchpad-option"><input id="touchpad-natural" type="checkbox" role="switch"> Inverti lo scorrimento a due dita</label><p class="note">Le impostazioni vengono salvate e applicate a Chrome, console e applicazioni. Il clic fisico e la rotella del mouse restano disponibili.</p><p id="touchpad-status" role="status"></p></section>
 <div id="settings-tabs" class="tabs" role="tablist" aria-label="Impostazioni PepisOs"></div>
 <section class="plate wide" data-panel="audio"><h2>Audio e Bluetooth</h2><p class="lead" id="output-label">Uscita audio in aggiornamento…</p><p class="note">Uscita automatica: cuffie Bluetooth collegate → TV/monitor HDMI → altoparlanti PepisOs. Tutti i giochi e IPTV seguono questa uscita.</p><label for="av-volume">Volume dell’uscita attuale</label><input type="range" id="av-volume" min="0" max="100" step="5"><label class="switch-label"><input type="checkbox" role="switch" data-system-mute disabled>Muto</label><p id="display-label" class="note"></p><p class="note">Collegando HDMI, video e audio passano al display esterno. Scollegandolo torna lo schermo interno. Le cuffie collegate mantengono la precedenza per l’audio.</p><hr><h3>Cuffie e dispositivi Bluetooth</h3><p class="note">Metti le cuffie in modalità abbinamento, cerca i dispositivi e premi Abbina. Le associazioni riuscite vengono ricordate.</p><button id="bt-scan">Cerca dispositivi</button><button id="bt-cancel" hidden>Annulla operazione</button><p id="bt-message" role="status"></p><div id="bt-prompt" hidden></div><div id="bt-devices"></div></section>
@@ -502,7 +526,12 @@ window.addEventListener('DOMContentLoaded',()=>{
  setInterval(()=>{if(!document.hidden&&['#voce','#iptv/canali'].includes(location.hash))refresh()},2500);refresh();
 });
 </script>
-<section class="plate wide" data-panel="iptv"><h2>IPTV</h2><div class="iptv-tabs" role="tablist" aria-label="Sezioni IPTV"><button type="button" role="tab" id="iptv-tab-playlist" aria-controls="iptv-pane-playlist" aria-selected="true" tabindex="0">Playlist</button><button type="button" role="tab" id="iptv-tab-bouquet" aria-controls="iptv-pane-bouquet" aria-selected="false" tabindex="-1">Bouquet</button><button type="button" role="tab" id="iptv-tab-canali" aria-controls="iptv-pane-canali" aria-selected="false" tabindex="-1">Parole dei canali</button></div><p id="iptv-message" role="alert"></p><div class="iptv-block" role="tabpanel" id="iptv-pane-playlist" aria-labelledby="iptv-tab-playlist"><h3>Playlist M3U</h3><p>Importa da indirizzo o carica un file. La lista viene conservata sul PepisOs e aggiornata soltanto quando lo richiedi da questa linguetta.</p><div id="iptv-sources"></div><form id="iptv-urlform"><label for="iptv-url">Nuovo indirizzo HTTP / HTTPS</label><input type="text" inputmode="url" spellcheck="false" id="iptv-url" placeholder="https://…" autocomplete="off" required><button class="iptv-import" type="submit">Scarica e sostituisci</button></form><p><button class="iptv-import" id="iptv-refresh">Aggiorna dall’indirizzo salvato</button></p><hr><form id="iptv-fileform"><label for="iptv-file">File M3U / M3U8 (fino a 4 GiB)</label><p><input id="iptv-file" type="file" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl" required></p><button class="iptv-import">Carica e sostituisci</button></form><progress id="iptv-transfer" hidden max="100"></progress><p id="iptv-progress" role="status"></p><small class="muted">Durante l’importazione la lista precedente rimane utilizzabile.</small></div>
+<section class="plate wide" data-panel="iptv"><h2>IPTV</h2><div class="iptv-tabs" role="tablist" aria-label="Sezioni IPTV"><button type="button" role="tab" id="iptv-tab-playlist" aria-controls="iptv-pane-playlist" aria-selected="true" tabindex="0">Playlist</button><button type="button" role="tab" id="iptv-tab-bouquet" aria-controls="iptv-pane-bouquet" aria-selected="false" tabindex="-1">Bouquet</button><button type="button" role="tab" id="iptv-tab-canali" aria-controls="iptv-pane-canali" aria-selected="false" tabindex="-1">Parole dei canali</button><button type="button" role="tab" id="iptv-tab-riproduzione" aria-controls="iptv-pane-riproduzione" aria-selected="false" tabindex="-1">Riproduzione</button></div><p id="iptv-message" role="alert"></p><div class="iptv-block" role="tabpanel" id="iptv-pane-playlist" aria-labelledby="iptv-tab-playlist"><h3>Playlist M3U</h3><p>Importa da indirizzo o carica un file. La lista viene conservata sul PepisOs e aggiornata soltanto quando lo richiedi da questa linguetta.</p><div id="iptv-sources"></div><form id="iptv-urlform"><label for="iptv-url">Nuovo indirizzo HTTP / HTTPS</label><input type="text" inputmode="url" spellcheck="false" id="iptv-url" placeholder="https://…" autocomplete="off" required><button class="iptv-import" type="submit">Scarica e sostituisci</button></form><p><button class="iptv-import" id="iptv-refresh">Aggiorna dall’indirizzo salvato</button></p><hr><form id="iptv-fileform"><label for="iptv-file">File M3U / M3U8 (fino a 4 GiB)</label><p><input id="iptv-file" type="file" accept=".m3u,.m3u8,text/plain,audio/x-mpegurl" required></p><button class="iptv-import">Carica e sostituisci</button></form><progress id="iptv-transfer" hidden max="100"></progress><p id="iptv-progress" role="status"></p><small class="muted">Durante l’importazione la lista precedente rimane utilizzabile.</small></div>
+<div class="iptv-block" role="tabpanel" id="iptv-pane-riproduzione" aria-labelledby="iptv-tab-riproduzione" hidden><h3>Video IPTV</h3><form id="video-form"><fieldset disabled><label class="touchpad-option"><input id="video-deinterlace" type="checkbox" role="switch"> Deinterlacciamento automatico</label>
+<p class="note">Riduce le righe a pettine nei movimenti sui canali interlacciati. La modifica si applica anche al canale in visione.</p>
+<label class="touchpad-option"><input id="video-buffer" type="checkbox" role="switch"> Buffer di riproduzione</label>
+<p class="note">Avvia il canale appena arrivano i primi dati riproducibili. Se attivo, accumula fino a 12 secondi durante la visione.</p>
+<p id="video-status" class="note" role="status"></p></fieldset></form></div>
 <div class="iptv-block" role="tabpanel" id="iptv-pane-bouquet" aria-labelledby="iptv-tab-bouquet" hidden><h3>Bouquet disponibili sullo schermo</h3><p>Se il canale si interrompe o si blocca, PepisOs prova a riaprirlo tre volte. Se i tentativi falliscono, attende 30 secondi e riparte.</p><p>Abilita i bouquet che vuoi vedere nell’applicazione. I preferiti si scelgono sullo schermo del PepisOs o con il telecomando.</p><input id="iptv-search" type="search" placeholder="Cerca bouquet…" aria-label="Cerca bouquet"><div id="iptv-groups"></div><div class="row"><button id="iptv-prev">← Precedenti</button><span id="iptv-page"></span><button id="iptv-next">Successivi →</button></div></div><div class="iptv-block" role="tabpanel" id="iptv-pane-canali" aria-labelledby="iptv-tab-canali" hidden><h3>Parole dei canali</h3><p>Salva solo il nome o la frase del canale. Per esempio, salva «cinema» e pronuncia «Pepis cinema» dalla console o da IPTV.</p>
 <form id="voice-form"><label for="voice-search">Cerca un canale nei bouquet abilitati</label>
 <input id="voice-search" type="search" autocomplete="off" maxlength="128" placeholder="Digita il nome del canale"><div id="voice-results" aria-live="polite"></div><p id="voice-selection" aria-live="polite"></p>
@@ -559,30 +588,47 @@ let offset=0,timer,lastUpdated='',uploading=false;const $=id=>document.getElemen
 <section class="plate wide" data-panel="cast"><h2>⚙ Il telegrafo senza fili</h2><p class="lead">Audio, video e duplicazione dello schermo</p><p id="cast-status" role="status">Ricezione non attiva</p><div class="actions"><button id="cast-airplay">Apri AirPlay</button><button id="cast-dlna">Apri Android / DLNA</button><button id="cast-android">Prepara duplicazione Android</button><button id="cast-exit">Esci alla console</button></div><p class="note">Apri la ricezione dalla console o da qui. Se è aperto un gioco, IPTV o Chrome, torna prima alla console: la richiesta resta in attesa. Si riceve da un protocollo alla volta. Nome visibile: <strong>PepisOs · Telegrafo</strong>. Telefono e PepisOs devono essere sulla stessa rete locale; Internet non serve per i contenuti locali. Audio: cuffie Bluetooth → HDMI → altoparlanti.</p><h3>iPhone, iPad e Mac · AirPlay</h3><p>Apri AirPlay, poi sul dispositivo Apple scegli <strong>Centro di Controllo → Duplica schermo → PepisOs · Telegrafo</strong>. Per la sola musica scegli PepisOs tra le uscite AirPlay. Per inviare un video direttamente dall’app YouTube su iPhone o iPad, tocca <strong>Trasmetti → AirPlay e Bluetooth → PepisOs · Telegrafo</strong>. Per mostrare le altre app usa Duplica schermo (icona con due rettangoli sovrapposti). I contenuti protetti DRM possono mostrare uno schermo nero.</p><h3>Android · Invia musica e video</h3><p>Apri Android / DLNA. In un’app compatibile DLNA/UPnP, come BubbleUPnP, scegli PepisOs · Telegrafo come dispositivo di riproduzione e invia il contenuto. DLNA invia contenuti multimediali, non duplica l’intero schermo. Il ricevitore non è un Chromecast e non compare necessariamente nel pulsante Cast delle app Google.</p><h3>Android · Duplica lo schermo con audio</h3><p>Android 11 o successivo: abilita <strong>Opzioni sviluppatore → Debug wireless</strong>. Apri <strong>Abbina dispositivo con codice</strong>; inserisci qui IP, porta di abbinamento e codice a 6 cifre. Il codice è usato solo per l’abbinamento e non viene salvato. La chiave del dispositivo viene conservata sul PepisOs. Dopo l’abbinamento usa la <strong>porta di connessione</strong> mostrata nella schermata principale del Debug wireless: è diversa dalla porta di abbinamento e può cambiare.</p><div class="romtools"><input id="cast-pair-address" placeholder="IP:porta di abbinamento" aria-label="IP e porta di abbinamento Android" autocomplete="off"><input id="cast-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre" aria-label="Codice di abbinamento Android" autocomplete="off"><button id="cast-pair">Abbina Android</button></div><div class="romtools"><input id="cast-address" placeholder="IP:porta di connessione" aria-label="IP e porta di connessione Android" autocomplete="off"><button id="cast-connect">Duplica Android</button></div><p class="note">Prima premi Prepara duplicazione Android. L’audio richiede Android 11+; su Android 11 lascia il telefono sbloccato all’avvio. App protette possono impedire la cattura. Non viene richiesto accesso al microfono del telefono. La ricezione termina con Esc, Ctrl+Alt+Q o Esci alla console; il telefono resta abbinato finché non revochi PepisOs nelle impostazioni Debug wireless.</p></section>
 <script>
 window.addEventListener('DOMContentLoaded',()=>{
-const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['cast','Ricezione'],['desktop','Desktop remoto'],['artcraft','ArtCraft'],['sistema','Sistema'],['log','Log']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
+const by=id=>document.getElementById(id),tabs=[['stato','Stato'],['connessioni','Connessioni'],['rom','Giochi e ROM'],['iptv','IPTV'],['voce','Voce'],['desktop','Desktop remoto'],['artcraft','ArtCraft'],['sistema','Sistema']];let active='stato',romPath='',romOffset=0,romTotal=0,uploadRequest=null,cancelUpload=false,lastDevices='',lastPrompt='';
 const headingPanels={'Stato della centrale':'stato','Reti nell’etere':'rete','Collega la macchina':'rete','Rotte memorizzate':'rete','Strumentazione':'stato','Nuova rotta':'rete','Alimentazione':'sistema'};
 for(const section of document.querySelectorAll('main section')){const title=section.querySelector('h2')?.textContent;if(!section.dataset.panel&&headingPanels[title])section.dataset.panel=headingPanels[title]}
 const host=by('settings-tabs');document.querySelector('main header').after(host);
-for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===active);selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+active).focus()}};host.append(b)}
+for(const [id,label] of tabs){const b=document.createElement('button');b.type='button';b.role='tab';b.id='tab-'+id;b.textContent=label;b.onclick=()=>selectTab(id,true);b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();let i=tabs.findIndex(t=>t[0]===topTab());selectTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length][0]);by('tab-'+topTab()).focus()}};host.append(b)}
 
-const systemTabs=[['generale','Generale'],['energia','Energia e inattività'],['notifiche','Notifiche'],['notizie','Notizie RSS'],['accesso','Accesso'],['aggiornamenti','Aggiornamenti']];
+const systemTabs=[['generale','Generale'],['orario','Data e ora'],['energia','Energia e inattività'],['notifiche','Notifiche'],['notizie','Notizie RSS'],['accesso','Accesso'],['aggiornamenti','Aggiornamenti'],['log','Log']];
 let systemSection='generale';
 const sectionsByControl={'pepis-language':'generale','touchpad-tap':'generale','browser-reset':'generale','drift-form':'energia','suspend':'energia','ota-check':'aggiornamenti'};
 for(const [control,key] of Object.entries(sectionsByControl)){
  const section=by(control)?.closest('section[data-panel="sistema"]');if(section)section.dataset.system=key;
 }
 for(const section of document.querySelectorAll('section[data-panel="sistema"]:not([data-system]):not(#system-nav)'))section.dataset.system='generale';
-host.after(by('system-nav'));
-for(const [index,[key,label]] of systemTabs.entries()){
- const b=document.createElement('button');b.type='button';b.role='tab';b.id='system-tab-'+key;b.textContent=label;
- b.onclick=()=>selectTab('sistema/'+key,true);
- b.onkeydown=e=>{
-  const n=systemTabs.length,i={ArrowLeft:(index+n-1)%n,ArrowRight:(index+1)%n,Home:0,End:n-1}[e.key];
-  if(i===undefined)return;e.preventDefault();const next=systemTabs[i][0];selectTab('sistema/'+next,true);by('system-tab-'+next).focus();
- };
- by('system-tabs').append(b);
+const connections=[['rete','Rete Wi-Fi'],['audio','Audio e Bluetooth'],['cast','Ricezione']];
+let connection='rete';
+const inConnections=id=>connections.some(([key])=>key===id);
+const topTab=()=>inConnections(active)?'connessioni':active==='log'?'sistema':active;
+const navigation=document.createElement('nav');
+navigation.id='connection-tabs';navigation.className='wide';navigation.role='tablist';
+navigation.setAttribute('aria-label','Connessioni');
+const updateLink=document.createElement('button');
+updateLink.type='button';updateLink.className='wide';updateLink.hidden=true;
+updateLink.onclick=()=>selectTab('sistema/aggiornamenti',true);
+host.after(navigation,by('system-nav'),updateLink);
+function showUpdateLink(){
+ const s=otaState;
+ updateLink.hidden=active!=='stato'||!(s.error||s.available)||s.phase==='installing';
+ if(!updateLink.hidden)updateLink.textContent=s.error?'Verifica aggiornamenti →':'Aggiorna PepisOs · '+s.available+' →';
 }
-const iptvSections=['playlist','bouquet','canali'];
+for(const [prefix,route,items] of [['system','sistema',systemTabs],['connection','connessioni',connections]]){
+ for(const [index,[key,label]] of items.entries()){
+  const b=document.createElement('button');b.type='button';b.role='tab';b.id=prefix+'-tab-'+key;b.textContent=label;
+  b.onclick=()=>selectTab(route+'/'+key,true);
+  b.onkeydown=e=>{
+   const n=items.length,i={ArrowLeft:(index+n-1)%n,ArrowRight:(index+1)%n,Home:0,End:n-1}[e.key];
+   if(i===undefined)return;e.preventDefault();const next=items[i][0];selectTab(route+'/'+next,true);by(prefix+'-tab-'+next).focus();
+  };
+  by(prefix+'-tabs').append(b);
+ }
+}
+const iptvSections=['playlist','bouquet','canali','riproduzione'];
 let iptvSection='playlist';
 function showIptvSection(key){
  iptvSection=iptvSections.includes(key)?key:'playlist';
@@ -595,18 +641,35 @@ function showIptvSection(key){
 function selectTab(route,addHistory=false){
  const [id,sub]=route.split('/');
  active=tabs.some(t=>t[0]===id)?id:'stato';
- if(active==='sistema'){
-  if(systemTabs.some(([key])=>key===sub))systemSection=sub;
-  for(const [key] of systemTabs){const b=by('system-tab-'+key),picked=systemSection===key;b.setAttribute('aria-selected',String(picked));b.tabIndex=picked?0:-1}
+ if(id==='connessioni'||inConnections(id)){
+  if(inConnections(id))connection=id;
+  else if(inConnections(sub))connection=sub;
+  active=connection;
+ }
+ if(id==='sistema'||id==='log'){
+  if(id==='log')systemSection='log';
+  else if(systemTabs.some(([key])=>key===sub))systemSection=sub;
+  active=systemSection==='log'?'log':'sistema';
+ }
+ const mainTab=topTab();
+ navigation.hidden=mainTab!=='connessioni';
+ for(const [prefix,items,value] of [['connection',connections,connection],['system',systemTabs,systemSection]]){
+  for(const [key] of items){
+   const b=by(prefix+'-tab-'+key),picked=value===key;b.setAttribute('aria-selected',String(picked));b.tabIndex=picked?0:-1;
+  }
  }
  if(active==='iptv')showIptvSection(sub||iptvSection);
  for(const s of document.querySelectorAll('section[data-panel]')){
-  s.hidden=s.dataset.panel!==active||(active==='sistema'&&s.dataset.system&&s.dataset.system!==systemSection);s.role='tabpanel';s.setAttribute('aria-labelledby','tab-'+s.dataset.panel);
+  s.hidden=s.id==='system-nav'?mainTab!=='sistema':s.dataset.panel!==active||(active==='sistema'&&s.dataset.system&&s.dataset.system!==systemSection);
+  s.role='tabpanel';
+  const panel=s.dataset.panel;
+  s.setAttribute('aria-labelledby',inConnections(panel)?'connection-tab-'+panel:panel==='log'?'system-tab-log':'tab-'+panel);
  }
  for(const b of host.children){
-  const selected=b.id==='tab-'+active;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;
+  const selected=b.id==='tab-'+mainTab;b.setAttribute('aria-selected',selected);b.tabIndex=selected?0:-1;
  }
- const hash='#'+active+(active==='iptv'?'/'+iptvSection:active==='sistema'?'/'+systemSection:'');
+ showUpdateLink();
+ const hash='#'+mainTab+(active==='iptv'?'/'+iptvSection:mainTab==='sistema'?'/'+systemSection:mainTab==='connessioni'?'/'+connection:'');
  if(hash!==location.hash)history[addHistory?'pushState':'replaceState'](null,'',hash);
  if(active==='rom')loadRoms();
  window.dispatchEvent(new CustomEvent('pepisos:tab',{detail:active}));
@@ -701,6 +764,50 @@ rdForm.onsubmit=e=>{
  rdChange(rdEdit?{action:'update',id:rdEdit.id,row,expected:rdEdit.row}:{action:'create',row});
 };
 window.addEventListener('pepisos:tab',e=>{if(e.detail==='desktop')rdLoad()});
+
+const clockPanel=by('clock-panel'),zoneField=by('clock-zone'),autoClock=by('clock-auto'),ntpServer=by('clock-server'),syncClock=by('clock-sync');
+let clockWriting=false,clockRequest=0,clockZones=null,clockTimer;
+function drawClock(data){
+ if(!clockZones)return;
+ const zone=data.zone;
+ if(![...zoneField.options].some(o=>o.value===zone))zoneField.add(new Option(zone,zone));
+ zoneField.value=zone;autoClock.checked=data.automatic;
+ if(document.activeElement!==ntpServer)ntpServer.value=data.server;
+ const formatter=new Intl.DateTimeFormat(document.documentElement.lang||'it',{dateStyle:'medium',timeStyle:'medium',timeZone:zone});
+ by('clock-now').textContent=formatter.format(data.now*1000);
+ by('clock-last').textContent=data.last?formatter.format(data.last*1000):'—';
+ by('clock-status').textContent=!data.automatic?'Sincronizzazione automatica disattivata':!data.online?'In attesa di Internet':data.busy?'Sincronizzazione in corso…':data.failed?'Server NTP non raggiunto. Nuovo tentativo tra cinque minuti.':data.last?'Orario sincronizzato':'In attesa della sincronizzazione';
+ zoneField.disabled=autoClock.disabled=clockWriting;
+ ntpServer.disabled=!data.automatic||clockWriting;
+ syncClock.disabled=!data.online||!data.automatic||data.busy||clockWriting;
+}
+async function loadClock(){
+ if(clockPanel.hidden||clockWriting||document.hidden)return;
+ const id=++clockRequest;
+ try{
+  if(!clockZones){
+   const zones=await read('/api/clock/zones');if(id!==clockRequest)return;
+   zoneField.replaceChildren(...zones.map(z=>new Option(z,z)));clockZones=zones;
+  }
+  const value=await read('/api/clock');if(id===clockRequest)drawClock(value);
+ }catch(e){if(id===clockRequest)by('clock-status').textContent=e.message}
+}
+async function changeClock(patch){
+ if(clockWriting)return;
+ clockWriting=true;++clockRequest;
+ for(const field of [zoneField,autoClock,ntpServer,syncClock])field.disabled=true;
+ try{await command('clock',patch);await loadAfterChange()}
+ catch(e){await loadAfterChange();by('clock-status').textContent=e.message}
+ async function loadAfterChange(){clockWriting=false;await loadClock()}
+}
+zoneField.onchange=()=>changeClock({zone:zoneField.value});
+autoClock.onchange=()=>changeClock({automatic:autoClock.checked});
+ntpServer.onchange=()=>changeClock({server:ntpServer.value.trim()});
+ntpServer.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ntpServer.blur()}};
+syncClock.onclick=()=>changeClock({sync:true});
+function visitClock(){clearInterval(clockTimer);if(!clockPanel.hidden&&!document.hidden){loadClock();clockTimer=setInterval(loadClock,2000)}}
+window.addEventListener('pepisos:tab',visitClock);document.addEventListener('visibilitychange',visitClock);
+
 async function read(path){const r=await fetch(path,{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');return j}
 async function command(path,data){const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),j=await r.json();if(!r.ok)throw Error(j.error||'Operazione non riuscita');if(j.message)notice(j.message);return j}
 function caught(fn){return async()=>{try{await fn()}catch(e){notice(e.message)}}}
@@ -812,10 +919,11 @@ for(const mode of newsModes){
 }
 
 // Serialize edits within a form; a slower response must not undo newer input.
-function bindPreferences(id,path,fields){
+function bindPreferences(id,path,fields,section=({news:'notizie',notification:'notifiche'}[id]||'energia')){
  const form=by(id+'-form'),fieldset=form.querySelector('fieldset'),status=by(id+'-status');
  const accepted={},versions={};
- let queue=Promise.resolve(),loading=false,loaded=false;
+ let queue=Promise.resolve(),loading=false,loaded=false,changing=false;
+ let trialSeen=false;
  function value(el){
   if(el.type==='checkbox')return el.checked;
   if(el.type==='textarea')return el.value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -830,13 +938,34 @@ function bindPreferences(id,path,fields){
   if(id==='drift')by('drift-clock-options').hidden=by('drift-clock-level').disabled=!by('drift-clock').checked;
  }
  async function load(){
-  if(loaded||loading||active!=='sistema'||systemSection!==(id==='news'?'notizie':id==='notification'?'notifiche':'energia'))return;
+  if((loaded&&id!=='graphics')||loading||changing||(id==='video' ? active!=='iptv'||iptvSection!==section : active!=='sistema'||systemSection!==section))return;
   loading=true;
   try{
    const cfg=await read('/api/'+path);
+   if(id==='graphics'){
+    const select=by('graphics-resolution'), choices=cfg.choices||['auto'];
+    for(const option of by('graphics-scale').options){
+     const label=option.dataset.label||(option.dataset.label=option.textContent);
+     const size=cfg.scale_sizes?.[option.value];
+     const text=size?label+' · '+size.join(' × '):label;
+     if(option.textContent!==text)option.textContent=text;
+    }
+    if(select.dataset.choices!==choices.join(',')){
+     // Keep the translated automatic label and only rebuild on a monitor change.
+     const automatic=select.options[0];
+     select.replaceChildren(automatic,...choices.filter(k=>k!=='auto').map(k=>new Option(k.replace('x',' × '),k)));
+     select.dataset.choices=choices.join(',');
+    }
+   }
    for(const [name,key] of Object.entries(fields)){accepted[key]=cfg[key];paint(by(name),cfg[key])}
+   if(id==='graphics'){
+    if(cfg.trial)paint(by('graphics-resolution'),cfg.trial.resolution);
+    if(cfg.trial)status.textContent='Conferma sulla console entro 10 secondi dalla comparsa del messaggio.';
+    else if(trialSeen)status.textContent='Impostazione attiva · '+(cfg.resolution==='auto'?'Automatica':cfg.resolution);
+    trialSeen=!!cfg.trial;fieldset.disabled=!!cfg.trial;
+   }
    if(cfg.unavailable)status.textContent='Uno o più feed non sono raggiungibili';
-   loaded=true;fieldset.disabled=false;
+   loaded=true;if(id!=='graphics')fieldset.disabled=false;
   }catch{status.textContent='Impostazioni non disponibili'}finally{loading=false}
  }
  function change(el,key){
@@ -846,11 +975,12 @@ function bindPreferences(id,path,fields){
   queue=queue.then(async()=>{
    if(versions[key]!==revision)return;
    try{
-    const reply=await command(path,{[key]:v});accepted[key]=reply[key];
-    if(versions[key]===revision)status.textContent='Modifica applicata';
+    changing=true;const reply=await command(path,{[key]:v});accepted[key]=reply[key];
+    if(versions[key]===revision)status.textContent=reply.trial?'Conferma sulla console entro 10 secondi dalla comparsa del messaggio.':'Modifica applicata';
+    if(id==='graphics'&&reply.trial){trialSeen=true;fieldset.disabled=true}
    }catch(err){
     if(versions[key]===revision){paint(el,accepted[key]);status.textContent=err.message}
-   }
+   }finally{changing=false}
   });
  }
  for(const [name,key] of Object.entries(fields)){
@@ -859,6 +989,7 @@ function bindPreferences(id,path,fields){
  }
  form.onsubmit=e=>e.preventDefault();
  window.addEventListener('pepisos:tab',load);
+ if(id==='graphics')setInterval(()=>{if(!document.hidden)load()},1000);
 }
 const craftSelection=new Set();let craftKey='',craftPending=false,craftGeneration=0,craftReading=false,craftBusy=false;
 function craftBytes(bytes){
@@ -954,6 +1085,8 @@ by('notification-replay').onclick=()=>notificationPreview(true);
 by('notification-send').onclick=async()=>{try{await command('notification/preview',{});notificationPreview(true)}catch(e){by('notification-status').textContent=e.message}};
 
 bindPreferences('notification','notification',{'notification-position':'position','notification-size':'size'});
+bindPreferences('graphics','graphics',{'graphics-resolution':'resolution','graphics-scale':'scale'},'generale');
+bindPreferences('video','video',{'video-deinterlace':'deinterlace','video-buffer':'buffer'},'riproduzione');
 bindPreferences('idle','idle',{'idle-action':'action','idle-minutes':'minutes'});
 bindPreferences('news','news',{'news-home':'home','news-home-speed':'home_speed','news-saver':'saver','news-saver-speed':'saver_speed','news-urls':'urls'});
 by('drift-detail').oninput=()=>{by('drift-detail-value').value=by('drift-detail').value+' / 4'};
@@ -973,10 +1106,12 @@ const upgradeDialog=by('update-progress');
 upgradeDialog.addEventListener('cancel',e=>e.preventDefault());
 function paintOta(){
  const s=otaState,ver=s.available;
+ showUpdateLink();
  const checking=s.checking;
+ if(by('ota-repair'))by('ota-repair').hidden=s.phase==='installing';
  let line=ver?'Disponibile la ver. '+ver:'Nessuna nuova versione rilevata';
- if(s.phase==='waiting')line+=' · in attesa della console libera';
- if(s.phase==='installing')line='Installazione in corso…';
+ if(s.phase==='waiting')line+=' · '+(s.stage||'Torna alla schermata principale per procedere');
+ if(s.phase==='installing')line=s.stage||'Installazione in corso…';
  if(s.deadline && s.phase==='countdown')line+=' · aggiornamento tra '+Math.max(0,Math.ceil(s.deadline-Date.now()/1000))+' s';
  if(ver && s.deferred_until>Date.now()/1000)line+=' · rimandato fino al '+new Date(s.deferred_until*1000).toLocaleString();
  if(s.checked)line+=' · ultimo controllo '+new Date(s.checked*1000).toLocaleString();
@@ -1001,7 +1136,7 @@ by('ota-install').onclick=caught(()=>requestOta({action:'install'}));
 by('ota-defer').onclick=caught(()=>requestOta({action:'defer'}));
 by('ota-auto').onchange=caught(()=>requestOta({action:'mode',auto:by('ota-auto').checked}));
 async function pollOta(){try{otaState=await read('/api/ota');paintOta()}catch(e){by('ota-info').textContent='Attendo la connessione al pannello…'}}
-pollOta();setInterval(()=>{if(!document.hidden && active==='sistema')pollOta()},1000);
+window.addEventListener('pepisos:ota',e=>{otaState=e.detail;paintOta()});
 by('chrome-reset').onclick=async function(){
  if(!await panelChoice('Azzera profilo Chrome','Chrome verrà chiuso. Cookie, accessi e preferiti locali saranno eliminati.','Azzera profilo'))return;
  const status=by('chrome-reset-status');
@@ -1028,6 +1163,9 @@ async function api(path,data){try{const r=await fetch('/api/'+path,{method:'POST
 function button(label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b}
 let inventoryKey='', connectionKey='';
 function centralStatus(s){
+ const display=s.display_info||{};
+ $('central-display').textContent=display.width&&display.height?[display.connector,display.width+' × '+display.height,display.refresh_hz&&display.refresh_hz+' Hz'].filter(Boolean).join(' · '):'—';
+ $('central-render').textContent=display.scene?.join(' × ')||'—';
  const m=s.machine_specs||{}, key=JSON.stringify(m);
  if(inventoryKey!==key){
   inventoryKey=key;
@@ -1058,7 +1196,18 @@ function centralStatus(s){
  if(online){const host=s.ip.includes(':')?'['+s.ip+']':s.ip;const url='http://'+host;direct.href=url;direct.textContent=url}
  else{direct.removeAttribute('href');direct.textContent=''}
 }
-function render(s){snapshot=s;let ep=$('energy-profile');if(ep){if(ep.dataset.choices!==JSON.stringify(s.energy_profiles)){ep.replaceChildren();for(const item of s.energy_profiles||[]){let o=document.createElement('option');o.value=item.id;o.textContent=item.name;ep.append(o)}ep.dataset.choices=JSON.stringify(s.energy_profiles)}if(document.activeElement!==ep)ep.value=s.energy_profile||'';ep.onchange=()=>api('energy',{profile:ep.value})}$('mode').textContent=s.mode==='ap'?'MODALITÀ CONFIGURAZIONE':s.mode==='connected'?(s.link_type==='Ethernet'?'ETHERNET COLLEGATA':'WI-FI COLLEGATO'):'RICERCA RETE';$('internet').textContent=s.internet?'INTERNET DISPONIBILE':'INTERNET NON DISPONIBILE';$('internet').className='badge'+(s.internet?' online':'');$('instruction').textContent=s.mode==='ap'?'Sei nella centrale di configurazione: scegli una rete. Per quelle già salvate verranno usate le credenziali memorizzate.':(s.message||'Il pannello resta disponibile dalla rete locale.');centralStatus(s);$('iptv').textContent=s.internet?'IPTV · CONNESSIONE PRONTA':'IPTV · SERVE INTERNET';$('iptv').className='badge'+(s.internet?' online':'');
+function renderLoad(info={}){
+ const ram=info.ram, gpu=info.gpu||{};
+ const percent=ram&&ram[1]>0?Math.round(100*ram[0]/ram[1]):null;
+ for(const [key,value] of [['cpu',info.cpu],['gpu',gpu.percent],['ram',percent]]){
+  const valid=Number.isFinite(value),meter=$('meter-'+key);
+  $('load-'+key).textContent=valid?value+'%':'—';meter.hidden=!valid;if(valid)meter.value=value;
+ }
+ $('gpu-source').textContent=gpu.source==='console'?'Rendering della console':gpu.source==='residency'?'Tempo fuori dallo stato di riposo':gpu.percent==null?'Carico non esposto dal driver':'';
+ $('gpu-temp').textContent=[gpu.driver,Number.isFinite(gpu.temperature)?gpu.temperature+' °C':''].filter(Boolean).join(' · ');
+ $('ram-size').textContent=ram?ram.map(n=>(n/1048576).toLocaleString(document.documentElement.lang||'it',{maximumFractionDigits:2})).join(' / ')+' GiB':'';
+}
+function render(s){snapshot=s;if(s.ota)window.dispatchEvent(new CustomEvent('pepisos:ota',{detail:s.ota}));renderLoad(s.instruments);let ep=$('energy-profile');if(ep){if(ep.dataset.choices!==JSON.stringify(s.energy_profiles)){ep.replaceChildren();for(const item of s.energy_profiles||[]){let o=document.createElement('option');o.value=item.id;o.textContent=item.name;ep.append(o)}ep.dataset.choices=JSON.stringify(s.energy_profiles)}if(document.activeElement!==ep)ep.value=s.energy_profile||'';ep.onchange=()=>api('energy',{profile:ep.value})}$('mode').textContent=s.mode==='ap'?'MODALITÀ CONFIGURAZIONE':s.mode==='connected'?(s.link_type==='Ethernet'?'ETHERNET COLLEGATA':'WI-FI COLLEGATO'):'RICERCA RETE';$('internet').textContent=s.internet?'INTERNET DISPONIBILE':'INTERNET NON DISPONIBILE';$('internet').className='badge'+(s.internet?' online':'');$('instruction').textContent=s.mode==='ap'?'Sei nella centrale di configurazione: scegli una rete. Per quelle già salvate verranno usate le credenziali memorizzate.':(s.message||'Il pannello resta disponibile dalla rete locale.');centralStatus(s);$('iptv').textContent=s.internet?'IPTV · CONNESSIONE PRONTA':'IPTV · SERVE INTERNET';$('iptv').className='badge'+(s.internet?' online':'');
 let net=JSON.stringify([s.networks,s.saved]);if(net!==lastNetworks){lastNetworks=net;$('networks').replaceChildren();for(let n of s.networks||[]){let row=document.createElement('div');row.className='row';let label=document.createElement('div');label.className='name';label.textContent=n.ssid;let meta=document.createElement('small');meta.textContent=n.signal+'% segnale · '+n.security;label.append(meta);const known=(s.saved||[]).find(p=>p.ssid===n.ssid);const selectNetwork=()=>{if(known){api('connect',{uuid:known.uuid});return}$('network').value=n.ssid;$('security').value=n.security==='OPEN'?'open':n.security.includes('WPA3')&&!n.security.includes('WPA2')?'sae':'wpa-psk';$('password').disabled=$('security').value==='open';$('password').focus()};const selectButton=button(known?'Connetti':'Scegli',selectNetwork);label.onclick=selectNetwork;row.append(label,selectButton);$('networks').append(row)}if(!(s.networks||[]).length)$('networks').textContent='Nessuna rete rilevata. Puoi inserire il nome manualmente.'}
 let sav=JSON.stringify(s.saved);if(sav!==lastSaved){lastSaved=sav;$('saved').replaceChildren();for(let p of s.saved||[]){let row=document.createElement('div');row.className='row';let label=document.createElement('span');label.className='name';label.textContent=p.ssid;let actions=document.createElement('div');actions.className='actions';actions.append(button('Dimentica',async()=>{if(await panelChoice('Dimentica rete','Il profilo Wi-Fi salvato verrà eliminato.','Dimentica',{subject:p.ssid}))api('forget',{uuid:p.uuid})}));row.append(label,actions);$('saved').append(row)}if(!(s.saved||[]).length)$('saved').textContent='Nessuna rete memorizzata.'}
 $('volval').textContent=s.muted?'MUTO':(s.volume??'—')+'%';$('lightval').textContent=(s.brightness??'—')+'%';if(document.activeElement!==$('volume'))$('volume').value=s.volume??0;if(document.activeElement!==$('brightness'))$('brightness').value=s.brightness??50;$('audio').textContent=s.audio_available?'Uscita audio rilevata':'Uscita audio non disponibile';$('battery').textContent=(s.battery??'—')+'%';$('charging').textContent=({'Charging':'In ricarica','Discharging':'A batteria','Full':'Carica completa','Not charging':'Alimentato · non in ricarica'}[s.battery_status]||s.battery_status||'')+(s.battery_watts?' · '+s.battery_watts+' W':'');$('autonomy').textContent=s.battery_minutes!=null?((s.battery_status==='Discharging'?'Autonomia stimata: circa ':'Fine ricarica stimata: circa ')+Math.floor(s.battery_minutes/60)+' h '+String(s.battery_minutes%60).padStart(2,'0')+' min'+(s.battery_estimate_ready?'':' · stima iniziale')):(s.battery_status==='Discharging'?'Autonomia: in calcolo…':'');$('micbar').style.width=(s.mic_level||0)+'%';$('micdb').textContent=s.mic_available?s.mic_db+' dBFS':'Non disponibile';$('micstatus').textContent=s.mic_status||'';for(let id of ['scan','submit','ap'])$(id).disabled=!!s.busy;}

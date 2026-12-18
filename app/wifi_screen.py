@@ -1,7 +1,8 @@
 """Local Wi-Fi setup. Italian physical keyboard via xkbcommon, no display server."""
 import ctypes as c, pathlib, re
 from evdev import ecodes as E
-from PIL import Image, ImageDraw
+from PIL import Image
+from gpu_display import logical_draw
 class Names(c.Structure):_fields_=[(k,c.c_char_p) for k in ('rules','model','layout','variant','options')]
 class Keyboard:
  def __init__(self):
@@ -112,7 +113,7 @@ class WifiPanel:
   else:self.zone=key;self.button(ui,key)
  def draw(self,ui,im):
   from dashboard import txt,C
-  shade=Image.new('RGBA',im.size,(0,0,0,180));im.paste(Image.alpha_composite(im.convert('RGBA'),shade).convert('RGB'));d=ImageDraw.Draw(im)
+  shade=Image.new('RGBA',im.size,(0,0,0,180));im.paste(Image.alpha_composite(im.convert('RGBA'),shade).convert('RGB'));d=logical_draw(im)
   d.rounded_rectangle((105,100,1175,665),15,fill=C['bg'],outline=C['gold'],width=3)
   txt(d,(140,120),'CENTRALE WI-FI / '+('PASSWORD' if self.form else 'RETI SALVATE' if self.tab=='saved' else 'RETI DISPONIBILI'),25,'gold','serif')
   if self.forget:

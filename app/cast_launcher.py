@@ -71,7 +71,7 @@ def main():
    if result.returncode or not ('connected to' in result.stdout):message='Telefono non collegato: verifica porta di connessione e abbinamento';return
    # Matroska FIFO lives only in RAM: no screen/audio recording on disk.
    os.mkfifo(fifo,0o600);os.chown(fifo,user.pw_uid,user.pw_gid)
-   children.append(launch(['mpv','--no-config','--fullscreen','--title=PepisOs Android','--vo=gpu','--gpu-api=opengl','--gpu-context=wayland','--hwdec=vaapi','--ao=pulse','--audio-device=auto','--profile=low-latency','--cache=no','--demuxer-lavf-format=matroska','--input-default-bindings=no','--input-terminal=no','--terminal=no',str(fifo)]))
+   children.append(launch(['mpv','--no-config','--fullscreen', '--cursor-autohide=10000','--title=PepisOs Android','--vo=gpu','--gpu-api=opengl','--gpu-context=wayland','--hwdec=vaapi','--ao=pulse','--audio-device=auto','--profile=low-latency','--cache=no','--demuxer-lavf-format=matroska','--input-default-bindings=no','--input-terminal=no','--terminal=no',str(fifo)]))
    children.append(launch(['scrcpy','--serial='+address,'--no-playback','--no-control','--video-codec=h264','--audio-codec=aac','--max-size=1920','--max-fps=60','--record-format=mkv','--record='+str(fifo)]))
  cast.EXIT.unlink(missing_ok=True)
  try:

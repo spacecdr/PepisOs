@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""Diagnosi Wi-Fi PepisOs e recupero offline dei firmware Broadcom b43."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import urllib.request
+
+CUTTER = 'b43-fwcutter_019-14_amd64.deb'
+ARCHIVE = 'broadcom-wl-6.30.163.46.tar.bz2'
+MEMBER = 'broadcom-wl-6.30.163.46.wl_apsta.o'
+FILES = {
+    CUTTER: ('https://deb.debian.org/debian/pool/contrib/b/b43-fwcutter/' + CUTTER,
+             'sha256', '0a0b3667a6de85a850ba1a0778aec334e0970dcaab2a03b31d0630f1978933c7'),
+    ARCHIVE: ('https://github.com/minios-linux/b43-firmware/releases/download/b43-firmware/' + ARCHIVE,
+              'sha512', '0144894fbbb5e8ebab6c423d9bd0f3249be94f2f468a50b8bf721a3b17f1f6e57467c79e87abc8d136bfc92e701ed046885fead892e9a73efa5217d710311ae9'),
+}
+# IDs assigned this firmware generation by Debian firmware-b43-installer.
+MODERN_B43 = set('4307 4315 4319 4321 4328 4329 432b 432c 4331 4350 4353 4357 4358 4359 43a9 43aa 4716 a8d8 a8db 5354'.split())
+
+
+def verify(path, algorithm, expected):
+    digest = hashlib.new(algorithm)
+    with path.open('rb') as src:
+        for chunk in iter(lambda: src.read(262144), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != expected:
+        raise ValueError(f'File non valido: {path.name}. Prepara nuovamente il kit.')
+
+
+def kit(folder, download):
+    if download:
+        folder.mkdir(parents=True, exist_ok=True)
+    for name, (url, algorithm, digest) in FILES.items():
+        dest = folder / name
+        if download and not dest.exists():
+            with tempfile.TemporaryDirectory(dir=folder) as stage:
+                tmp = Path(stage) / name
+                with urllib.request.urlopen(url, timeout=40) as src, tmp.open('wb') as out:
+                    shutil.copyfileobj(src, out)
+                verify(tmp, algorithm, digest)
+                tmp.replace(dest)
+        else:
+            verify(dest, algorithm, digest)
+
+
+def install_b43(folder, stage):
+    kit(folder, False)
+    subprocess.run(['dpkg-deb', '-x', folder / CUTTER, stage], check=True)
+    with tarfile.open(folder / ARCHIVE) as archive:
+        entry = archive.getmember(MEMBER)
+        if not entry.isfile():
+            raise ValueError('Formato archivio inatteso')
+        with archive.extractfile(entry) as src, (stage / MEMBER).open('wb') as out:
+            shutil.copyfileobj(src, out)
+    subprocess.run([stage / 'usr/bin/b43-fwcutter', '-w', stage, stage / MEMBER],
+                   stdout=subprocess.DEVNULL, check=True)
+    files = sorted((stage / 'b43').glob('*.fw'))
+    if not (stage / 'b43/ucode29_mimo.fw').is_file():
+        raise ValueError('Estrazione incompleta')
+    dest = Path('/usr/lib/firmware/b43')
+    dest.mkdir(mode=0o755, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest) as tmp:
+        for src in files:
+            new = Path(tmp) / src.name
+            shutil.copyfile(src, new)
+            new.chmod(0o644)
+            new.replace(dest / src.name)
+    print(f'{len(files)} firmware installati in {dest}.')
+
+
+def adapters():
+    return [dev for dev in sorted(Path('/sys/bus/pci/devices').glob('*'))
+            if (dev / 'class').read_text().strip().startswith('0x0280')]
+
+
+def diagnostic():
+    for dev in adapters():
+        vendor = (dev / 'vendor').read_text().strip()[2:]
+        device = (dev / 'device').read_text().strip()[2:]
+        driver = dev / 'driver'
+        print(f"PCI {dev.name} [{vendor}:{device}] · {driver.resolve().name if driver.exists() else 'driver assente'}", flush=True)
+    if not shutil.which('lsusb'):
+        for dev in sorted(Path('/sys/bus/usb/devices').glob('*')):
+            if (dev / 'idVendor').is_file() and (dev / 'idProduct').is_file():
+                label = (dev / 'product').read_text().strip() if (dev / 'product').is_file() else ''
+                print('USB', (dev / 'idVendor').read_text().strip() + ':' + (dev / 'idProduct').read_text().strip(), label, flush=True)
+    for args in (['lspci', '-nnk', '-d', '::0280'], ['lsusb'], ['rfkill', 'list', 'wifi'],
+                 ['nmcli', '-f', 'DEVICE,TYPE,STATE', 'device', 'status']):
+        if shutil.which(args[0]):
+            subprocess.run(args)
+    log = subprocess.run(['journalctl', '-k', '-b', '--no-pager', '-o', 'cat'],
+                         capture_output=True, text=True, errors='replace')
+    errors = [line for line in log.stdout.splitlines() if 'firmware' in line.lower()
+              and any(word in line.lower() for word in ('fail', 'missing', 'not found', 'error'))]
+    for line in errors[-16:]:
+        print(line)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('diagnosi', help='Mostra hardware, driver, radio e firmware mancanti')
+    commands.add_parser('prepara', help='Scarica il kit su un computer con Internet').add_argument('cartella', type=Path)
+    enable = commands.add_parser('abilita', help='Abilita la radio e usa il driver compatibile rilevato')
+    enable.add_argument('--da', type=Path, help='Usa un kit offline precedentemente preparato')
+    enable.add_argument('--preinstalla-b43', action='store_true', help='Prepara questo sistema anche se la scheda Broadcom non è collegata')
+    args = parser.parse_args()
+    if args.command == 'prepara':
+        kit(args.cartella, True)
+        script = args.cartella / 'pepisos-wifi'
+        if script.resolve() != Path(__file__).resolve():
+            shutil.copy2(__file__, script)
+        print(f'Kit pronto in {args.cartella}')
+        return
+    if not Path('/sys/bus/pci').is_dir():
+        parser.error('Esegui questo comando sul sistema PepisOs avviato.')
+    if args.command == 'diagnosi':
+        diagnostic()
+        return
+    if os.geteuid():
+        parser.error('Usa sudo per abilitare il Wi-Fi.')
+    devices = adapters()
+    broadcom = any((d / 'vendor').read_text().strip() == '0x14e4'
+                   and (d / 'device').read_text().strip()[2:] in MODERN_B43 for d in devices)
+    if broadcom or args.preinstalla_b43:
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            folder = args.da or stage / 'kit'
+            if args.da is None:
+                kit(folder, True)
+            install_b43(folder, stage)
+    for dev in devices:
+        if not (dev / 'driver').exists():
+            subprocess.run(['modprobe', '-b', (dev / 'modalias').read_text().strip()])
+    if broadcom:
+        subprocess.run(['modprobe', '-b', 'b43'])
+    subprocess.run(['rfkill', 'unblock', 'wifi'], check=True)
+    subprocess.run(['nmcli', 'radio', 'wifi', 'on'], check=True)
+    diagnostic()
+    if broadcom:
+        print('Se manca ancora l’interfaccia Wi-Fi, riavvia per ricaricare il firmware e ripeti diagnosi.')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, tarfile.TarError, subprocess.CalledProcessError) as err:
+        sys.exit(f'Wi-Fi: {err}')

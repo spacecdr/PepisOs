@@ -68,3 +68,39 @@ class CopyableDataTests(unittest.TestCase):
         panel.choose(ui)
         panel.finish_forget(ui,True)
         self.assertEqual(ui.work.get_nowait(),('/api/forget',{'uuid':'profile'}))
+
+class IdentityTests(unittest.TestCase):
+    def test_new_target_keeps_preferences_without_copying_identity(self):
+        import subprocess
+        import ota_common as ota
+        with TemporaryDirectory() as tmp:
+            src=Path(tmp)/'src'
+            app=src/'opt/pepisos'
+            app.mkdir(parents=True)
+            (app/'RELEASE').write_text('3.6')
+            journal=src/'var/lib/pepisos/ota'
+            ota.atomic(journal/'state.json',dict(auto=True,available='3.7',manual=True))
+            excluded=['etc/machine-id','var/lib/dbus/machine-id','etc/ssh/ssh_host_ed25519_key',
+                      'root/.ssh/authorized_keys','home/dietpi/.ssh/id_rsa','root/pepisos-before/config.tar.gz',
+                      'root/pepisos-backup/old','var/lib/pepisos/ota/release.git/HEAD',
+                      'var/lib/corebook/iptv/preferences.sqlite','usr/share/pepisos/system-release/3.5/old']
+            keep=['etc/pepisos/ota/allowed_signers','etc/shadow','usr/share/pepisos/system-release/3.6/objects/file']
+            for name in excluded+keep+['usr/sbin/sshd']:
+                p=src/name
+                p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text('sample')
+            identities=set()
+            with patch.object(ota,'DATA',journal),patch.object(ota,'APP',app):
+                for selected in (False,True):
+                    dest=Path(tmp)/str(selected)
+                    dest.mkdir()
+                    content=dict.fromkeys(installer.OPTION_LABELS,selected)
+                    subprocess.run(['rsync','-a',*installer.sync_filters(content),str(src)+'/',str(dest)+'/'],check=True)
+                    for name in excluded:self.assertFalse((dest/name).exists(),name)
+                    for name in keep:self.assertTrue((dest/name).is_file(),name)
+                    installer.new_identity(dest)
+                    self.assertTrue((dest/'etc/machine-id').samefile(dest/'var/lib/dbus/machine-id'))
+                    identities.add((dest/'etc/machine-id').read_text())
+                    identities.add((dest/'etc/ssh/ssh_host_ed25519_key.pub').read_text())
+                    self.assertEqual(ota.read(dest/'var/lib/pepisos/ota/state.json',{}),dict(auto=True))
+            self.assertEqual(len(identities),4)

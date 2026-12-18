@@ -46,29 +46,56 @@ def target_text(text,directory):
     return legacy_text(text,canonical=directory=='pepisos')
 
 
+def development(root,release,directory='pepisos'):
+    from ota_common import read
+    return read(inside(root,'var/lib/'+directory+'/ota/development.json'),None)==release
+
+
+def can_update(root,directory,prior):
+    new=(APP/'RELEASE').read_text().strip()
+    if not prior or version(prior)<version(new):return True
+    if prior==new and inside(root,'opt/.pepisos-offline-recovery/ready.json').is_file():return True
+    return prior==new and development(root,new,directory) and not development(Path('/'),new)
+
+
+def ensure_ota_link(root,name):
+    family='multi-user.target' if name.endswith('.service') else 'timers.target'
+    link=inside(root,'etc/systemd/system/'+family+'.wants')/name
+    link.parent.mkdir(parents=True,exist_ok=True)
+    if link.is_symlink():
+        # An absolute target belongs to the mounted OS, not the installer host.
+        logical='/'+str(link.parent.relative_to(root))
+        if os.path.normpath(os.path.join(logical,os.readlink(link)))!='/etc/systemd/system/'+name:
+            raise ValueError('Unità OTA non valida')
+    elif link.exists():raise ValueError('Collegamento OTA occupato')
+    else:link.symlink_to('../'+name)
+
+
 def update(root,expected):
     found=identify(root)
     if found is None or list(found)!=expected:raise ValueError('Installazione cambiata')
     directory,prior=found
     new=(APP/'RELEASE').read_text().strip()
-    if prior and version(prior)>version(new):raise ValueError('Versione già attuale o più recente')
     app=inside(root,'opt/'+directory)
-    capsule=system_capsule(Path('/'),new)
-    if capsule.is_dir():
-        save_capsule(capsule,root,new)
-    elif version(new)>version('3.1'):
-        raise ValueError('Inventario di sistema mancante nella sorgente')
-    if shutil.disk_usage(app).free<48*1024**2:raise ValueError('Spazio insufficiente')
+    if prior and version(prior)>version(new):raise ValueError('Versione di destinazione più recente')
     tx=inside(root,'opt/.pepisos-offline-recovery')
     if (tx/'ready.json').exists():
         restore(app,tx)
+        directory,prior=identify(root)
+    if not can_update(root,directory,prior):raise ValueError('Versione già attuale o più recente')
+    capsule=system_capsule(Path('/'),new)
+    if capsule.is_dir():
+        target_payload=save_capsule(capsule,root,new,preview=development(Path('/'),new))
+    elif version(new)>version('3.1'):
+        raise ValueError('Inventario di sistema mancante nella sorgente')
+    if shutil.disk_usage(app).free<48*1024**2:raise ValueError('Spazio insufficiente')
     if tx.exists():shutil.rmtree(tx)
     with tempfile.TemporaryDirectory(dir=app.parent) as temp:
         prepared=Path(temp)
         for name in FILES:
             path=prepared/name
             shutil.copy2(APP/name,path)
-            if name!='offline_update.py' and path.suffix in ('.py','.cfg','.html'):
+            if directory=='corebook' and name!='offline_update.py' and path.suffix in ('.py','.cfg','.html'):
                 path.write_text(target_text(path.read_text(),directory))
             if name.endswith('.py'):compile(path.read_bytes(),name,'exec')
         files=[n for n in FILES if n!='RELEASE']+['RELEASE']
@@ -100,19 +127,17 @@ def update(root,expected):
                         shutil.copytree(source,staging)
                         os.replace(staging,dest)
             for name in ('pepisos-ota-network.timer','pepisos-ota-process.timer','pepisos-ota-recover.service'):
-                family='multi-user.target' if name.endswith('.service') else 'timers.target'
-                link=inside(root,'etc/systemd/system/'+family+'.wants')/name
-                link.parent.mkdir(parents=True,exist_ok=True)
-                if link.is_symlink():
-                    if link.resolve()!=inside(root,'etc/systemd/system/'+name):raise ValueError('Unità OTA non valida')
-                elif not link.exists():link.symlink_to('../'+name)
+                ensure_ota_link(root,name)
             from ota_worker import retire_gparted
             retire_gparted(root)
             if capsule.is_dir():
-                if directory=='pepisos':provision_system(root,system_capsule(root,new),new,tx)
+                if directory=='pepisos':provision_system(root,target_payload,new,tx)
                 # Package installation and running services are checked on target boot.
                 journal=inside(root,'var/lib/'+directory+'/ota')
                 journal.mkdir(parents=True,exist_ok=True)
+                from ota_common import atomic
+                if development(Path('/'),new):atomic(journal/'development.json',new)
+                else:(journal/'development.json').unlink(missing_ok=True)
                 (journal/'system-ready.json').unlink(missing_ok=True)
                 (journal/'system-pending').touch()
             configure_boot_display(root)
@@ -131,7 +156,10 @@ def infrastructure():
 # manifest describes distribution files; persistent user trees are never mirrored.
 SYSTEM_CAPSULE='usr/share/pepisos/system-release'
 
-def system_capsule(root,release):
+def system_capsule(root,release,*,preview=None):
+    version(release)
+    if preview is None:preview=development(root,release)
+    if preview:return inside(root,SYSTEM_CAPSULE+'/'+release+'-dev')
     directory = inside(root, SYSTEM_CAPSULE + '/' + release)
     # Older workers store the small, signed first-stage inventory at this path.
     # Keep it usable across power loss while the complete inventory is installed.
@@ -142,10 +170,10 @@ def system_capsule(root,release):
     return directory
 
 
-def save_capsule(source,root,release):
+def save_capsule(source,root,release,*,preview=False):
     import json
     from ota_common import sync_dir
-    dest=system_capsule(root,release)
+    dest=system_capsule(root,release,preview=preview)
     manifest=(source/'manifest.json').read_bytes()
     if json.loads(manifest)['release']!=release:raise ValueError('Inventario di un’altra release')
     if dest.exists():
@@ -169,7 +197,39 @@ def system_manifest(payload,release):
     return manifest
 
 
-def repair_system(root,payload,release,transaction=None):
+def retired_paths(root,manifest):
+    import re
+    base=inside(root,'etc/systemd/system')
+    for unit in manifest.get('retired_units',[]):
+        if not re.fullmatch(r'pepisos-[a-z0-9_-]+\.(?:service|timer)',unit):
+            raise ValueError('Servizio da rimuovere non valido')
+        for path in [base/unit,*base.glob('*.wants/'+unit)]:
+            if str(path.relative_to(root)) in manifest['files']:
+                raise ValueError('Servizio ancora previsto dal sistema')
+            inside(root,str(path.parent.relative_to(root)))
+            if path.is_symlink() or path.is_file():yield path
+
+
+def retired_files(root,manifest):
+    """Only retire known distribution objects. Never unlink a customised file."""
+    import hashlib
+    for name,identities in manifest.get('retired_files',{}).items():
+        rel=Path(name)
+        if (rel.is_absolute() or '..' in rel.parts or name!=rel.as_posix() or name in manifest['files']
+                or not name.startswith(('opt/pepisos/','etc/systemd/system/','usr/local/bin/pepisos-',
+                                        'usr/local/sbin/pepisos-','usr/share/plymouth/themes/pepisos/',
+                                        'boot/grub/themes/pepisos/','usr/lib/systemd/system-sleep/pepisos-'))):
+            raise ValueError('File obsoleto non valido')
+        dest=inside(root,str(rel.parent))/rel.name
+        if dest.is_symlink():
+            identity='link:'+os.path.normpath(os.path.join('/'+str(rel.parent),os.readlink(dest)))
+        elif dest.is_file():
+            with dest.open('rb') as f:identity=hashlib.file_digest(f,'sha256').hexdigest()
+        else:continue
+        if identity in identities:yield dest
+
+
+def repair_system(root,payload,release,transaction=None,*,report=None,verify=False):
     """Validate the entire plan and new objects before replacing any target."""
     import gzip,hashlib,stat
     manifest=system_manifest(payload,release)
@@ -177,7 +237,11 @@ def repair_system(root,payload,release,transaction=None):
     root=root.resolve()
     with tempfile.TemporaryDirectory(dir=root/'var/tmp') as temp:
         prepared=Path(temp)
-        for name,entry in manifest['files'].items():
+        count=len(manifest['files'])
+        for index,(name,entry) in enumerate(manifest['files'].items()):
+            if report and index%max(1,count//10)==0:
+                report(index/count)
+
             rel=Path(name)
             if rel.is_absolute() or '..' in rel.parts:raise ValueError('Percorso di sistema non valido')
             dest=root/rel
@@ -203,6 +267,11 @@ def repair_system(root,payload,release,transaction=None):
                     raise ValueError('Componente di sistema danneggiato: '+name)
             staged.chmod(entry['mode'])
             changes.append((dest,staged,None))
+        obsolete=set(retired_paths(root,manifest))|set(retired_files(root,manifest))
+        changes.extend((dest,None,None) for dest in sorted(obsolete))
+        if verify and changes:
+            raise ValueError('Componente non allineato: '+str(changes[0][0].relative_to(root)))
+        if report:report(1)
         # Save originals before the first change. Replaying a partially completed
         # operation is safe; an ordinary write failure restores this invocation.
         if transaction is not None:
@@ -231,6 +300,9 @@ def repair_system(root,payload,release,transaction=None):
                 existed=os.path.lexists(dest)
                 if existed:shutil.copy2(dest,old,follow_symlinks=False)
                 rollback.append((dest,old if existed else None))
+                if staged is None and link is None:
+                    dest.unlink()
+                    continue
                 with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
                     new=Path(tmp)/'new'
                     if link is not None:new.symlink_to(link)
@@ -266,27 +338,58 @@ def restore_system(root,transaction):
     if root==Path('/'):
         import subprocess
         subprocess.run(['systemctl','daemon-reload'],check=True)
+        from ota_common import read
+        for unit in read(transaction/'retired-active.json',[]):
+            subprocess.run(['systemctl','start','--no-block',unit],check=True)
 
 
-def provision_system(root,payload,release,transaction=None):
+def missing_packages(manifest):
+    import subprocess as sp
+    result=sp.check_output(['dpkg-query','-W','-f=${Package} ${db:Status-Status}\\n'],text=True)
+    installed={p for line in result.splitlines() for p,_,s in [line.partition(' ')] if s=='installed'}
+    wanted=set(manifest['packages'])
+    if 'openssh-server' in installed:wanted-= {'dropbear','dropbear-bin'}
+    if 'libjack0' in installed:wanted.discard('libjack-jackd2-0')
+    return sorted(wanted-installed)
+
+
+def apt(*args):
+    import subprocess
+    subprocess.run(['apt-get','--no-remove','--no-install-recommends','-o','DPkg::Lock::Timeout=60',
+                    '-o','Acquire::Retries=0','-o','Acquire::http::Timeout=15','-o','Acquire::https::Timeout=15',
+                    '-o','Dpkg::Options::=--force-confold',*args],
+                   env=dict(os.environ,DEBIAN_FRONTEND='noninteractive'),check=True)
+
+
+def prepare_packages(missing):
+    apt('update')
+    apt('--download-only','install','-y',*missing)
+
+
+def configure_sessions(root):
+    """DietPi can deliberately mask logind. Skip only its optional PAM profile."""
+    import subprocess
+    mask=root/'etc/systemd/system/systemd-logind.service'
+    common=root/'etc/pam.d/common-session'
+    if not (mask.is_symlink() and os.readlink(mask)=='/dev/null' and common.is_file()
+            and (root/'usr/share/pam-configs/systemd').is_file()
+            and (root/'usr/sbin/pam-auth-update').is_file()):return
+    if not any(row.split()==['session','optional','pam_systemd.so'] for row in common.read_text().splitlines()):return
+    command=['/usr/sbin/pam-auth-update','--disable','systemd']
+    subprocess.run((['chroot',str(root)] if root!=Path('/') else [])+command,
+                   env=dict(os.environ,DEBIAN_FRONTEND='noninteractive'),check=True,timeout=45)
+
+
+def provision_system(root,payload,release,transaction=None,*,packages_prepared=False,progress=None):
     import subprocess as sp
     from ota_common import atomic
     root=root.resolve()
     manifest=system_manifest(payload,release)
     if root==Path('/'):
-        result=sp.check_output(['dpkg-query','-W','-f=${Package} ${db:Status-Status}\\n'],text=True)
-        installed={p for line in result.splitlines() for p,_,s in [line.partition(' ')] if s=='installed'}
-        wanted=set(manifest['packages'])
-        # Preserve the configured remote-access daemon and the JACK ABI provider.
-        if 'openssh-server' in installed:wanted-= {'dropbear','dropbear-bin'}
-        if 'libjack0' in installed:wanted.discard('libjack-jackd2-0')
-        missing=sorted(wanted-installed)
+        missing=missing_packages(manifest)
         if missing:
-            env=dict(os.environ,DEBIAN_FRONTEND='noninteractive')
-            options=['apt-get','--no-remove','--no-install-recommends','-o','DPkg::Lock::Timeout=60',
-                     '-o','Dpkg::Options::=--force-confold']
-            for action in (['update'],['install','-y',*missing]):
-                sp.run(options+action,env=env,check=True)
+            if not packages_prepared:prepare_packages(missing)
+            apt('--no-download','install','-y',*missing)
     # Use the destination account database, preserving existing UIDs and homes.
     for name in ('pepisos-display','pepisos-browser','pepisos-cast','pepisos-mdns'):
         if any(line.startswith(name+':') for line in (root/'etc/passwd').read_text().splitlines()):continue
@@ -294,16 +397,32 @@ def provision_system(root,payload,release,transaction=None):
         if name=='pepisos-mdns':command+=['--user-group','--no-create-home','--home-dir','/nonexistent']
         else:command+=['--gid','video','--groups','audio,input,render','--create-home','--home-dir','/var/lib/'+name]
         sp.run((['chroot',str(root)] if root!=Path('/') else [])+command+[name],check=True)
-    changes=repair_system(root,payload,release,transaction)
+    active=[]
     if root==Path('/'):
+        # Validate before passing any names from the inventory to systemd.
+        retired={p.name for p in retired_paths(root,manifest)}
+        active=[u for u in retired if sp.run(['systemctl','is-active','--quiet',u]).returncode==0]
+        if active and transaction:atomic(transaction/'retired-active.json',active)
+    def report(fraction):
+        if progress:progress(46+int(fraction*12),'Confronto dei file di sistema')
+    changes=repair_system(root,payload,release,transaction,report=report)
+    if root==Path('/'):configure_sessions(root)
+    if progress:progress(60,'Allineamento dei servizi e dei timer')
+    if root==Path('/'):
+        if active:sp.run(['systemctl','stop',*active],check=True)
         sp.run(['systemctl','daemon-reload'],check=True)
-        # On-demand units are installed but never launched during repair.
-        mdns='etc/systemd/system/pepisos-mdns-alias.service'
-        for unit in ('avahi-daemon','pepisos-mdns-alias'):
-            sp.run(['systemctl','restart' if unit=='pepisos-mdns-alias' and mdns in changes else 'start',unit],check=True)
-        import hashlib
-        atomic(root/'var/lib/pepisos/ota/system-ready.json',
-               {'release':release,'manifest':hashlib.sha256((payload/'manifest.json').read_bytes()).hexdigest()})
+        # Only units enabled by the image. Never launch recovery, installers or apps.
+        enabled={Path(k).name for k in manifest['files'] if '.target.wants/pepisos-' in k}
+        enabled-= {'pepisos-ota-recover.service','pepisos-hardware-log.service'}
+        sp.run(['systemctl','start','avahi-daemon'],check=True)
+        for unit in sorted(enabled):
+            if unit in ('pepisos-controller.service','pepisos-dashboard.service'):continue
+            updated=('etc/systemd/system/'+unit in changes)
+            restart=updated and (unit.endswith('.timer') or unit in ('pepisos-mdns-alias.service','pepisos-hotkeys.service'))
+            sp.run(['systemctl','restart' if restart else 'start',unit],check=True)
+        if missing_packages(manifest):raise RuntimeError('Pacchetti di sistema incompleti')
+    if progress:progress(66,'Verifica dei file e dei collegamenti')
+    repair_system(root,payload,release,verify=True)
     return changes
 
 
@@ -356,6 +475,8 @@ def migrate_installed_layout():
     with locked(GATE,wait=False):
         if not idle():return False
         retry.touch()
+        from ota_worker import progress
+        progress(5,'Migrazione dei percorsi e dei servizi precedenti')
         migrate_live()
     return True
 
@@ -543,7 +664,8 @@ def migrate_live():
     finally:
         if (backup/'complete').exists() or (backup/'restored').exists():
             link.unlink(missing_ok=True);recovery.unlink(missing_ok=True);run('systemctl','daemon-reload')
-    print('Migrazione PepisOs completata. Backup:',backup,flush=True)
+    shutil.rmtree(backup)
+    print('Migrazione PepisOs completata.',flush=True)
 
 
 def rollback_layout(journal):

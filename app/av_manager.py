@@ -22,7 +22,62 @@ def pulse_json(kind):
  code,text=pulse('-f','json','list',kind)
  try:return json.loads(text) if code==0 else []
  except ValueError:return []
+# Serialize physical volume changes with the very short sleep-warning pulses.
+# No change to saved settings, default sink, or application stream volumes.
+from contextlib import contextmanager
+from ota_common import locked
+AUDIO_GATE=pathlib.Path('/run/pepisos-warning-audio.lock')
+
+@contextmanager
+def warning_output():
+ with locked(AUDIO_GATE):
+  target=pulse('get-default-sink')[1]
+  sink=next((s for s in pulse_json('sinks') if s.get('name')==target),None)
+  if not sink:
+   yield None
+   return
+  levels=[str(ch['value']) for ch in sink.get('volume',{}).values()]
+  silent=levels and all(int(v)==0 for v in levels)
+  if not sink.get('mute') and not silent:
+   yield target
+   return
+  muted=[]
+  raised=unmuted=False
+  try:
+   # Isolate existing playback before opening the hardware mute switch.
+   status,raw=pulse('-f','json','list','sink-inputs')
+   if status:
+    yield None
+    return
+   for stream in json.loads(raw):
+    if stream['sink']!=sink['index'] or stream['mute']:continue
+    index=stream['index']
+    if pulse('set-sink-input-mute',index,1)[0]:
+     yield None
+     return
+    muted.append(index)
+   if silent:
+    raised=pulse('set-sink-volume',target,'50%')[0]==0
+    if not raised:
+     yield None
+     return
+   if sink.get('mute'):
+    unmuted=pulse('set-sink-mute',target,0)[0]==0
+    if not unmuted:
+     yield None
+     return
+   yield target
+  finally:
+   if unmuted:pulse('set-sink-mute',target,1)
+   if raised:pulse('set-sink-volume',target,*levels)
+   for index in muted:pulse('set-sink-input-mute',index,0)
+
+
 def set_volume(volume,muted):
+ with locked(AUDIO_GATE):return apply_volume(volume,muted)
+
+
+def apply_volume(volume,muted):
  if pulse('get-default-sink')[0]:return False
  return pulse('set-sink-volume','@DEFAULT_SINK@',str(int(volume))+'%')[0]==0 and pulse('set-sink-mute','@DEFAULT_SINK@','1' if muted else '0')[0]==0
 def display_inventory():
@@ -30,7 +85,7 @@ def display_inventory():
  for p in sorted(pathlib.Path('/sys/class/drm').glob('card*-*')):
   try:
    if (p/'status').read_text().strip()=='connected':
-    result.append({'connector':p.name.split('-',1)[1],'modes':(p/'modes').read_text().splitlines()[:12]})
+    result.append({'connector':p.name.split('-',1)[1],'modes':(p/'modes').read_text().splitlines()})
   except OSError:pass
  return result
 def choose_sink(sinks,hdmi=False):
@@ -54,7 +109,7 @@ class Manager:
   self.card_attempts={}
   self.fallback_modules={}
   self.audio_grace=time.monotonic()+10
-  self.bus=None;self.pending=None;self.callbacks=None;self.last_route=None;self.last_volume=None;self.scan_generation=0;self.display_route=None
+  self.bus=None;self.pending=None;self.callbacks=None;self.last_route=None;self.last_volume=None;self.scan_generation=0;self.display_route=None;self.display_lock=threading.RLock();self.display_override=None
  def snapshot(self):
   with self.lock:return copy.deepcopy(self.state)
  def update(self,**values):
@@ -64,6 +119,12 @@ class Manager:
    if re.search(r' on (?:sink|sink-input|card|server)(?: #|$)',line):self.wake_audio()
   threading.Thread(target=watch_lines,args=(['pactl','subscribe'],pulse_event,self.audio_changed.set,{'PULSE_SERVER':SERVER}),daemon=True).start()
   threading.Thread(target=self.run,name='pepisos-av',daemon=True).start()
+  threading.Thread(target=self.monitor_display,name='pepisos-display-route',daemon=True).start()
+ def monitor_display(self):
+  while True:
+   try:self.route_display()
+   except (RuntimeError,OSError,ValueError,subprocess.TimeoutExpired) as e:print('Display routing:',e,flush=True)
+   time.sleep(2)
  def wake_audio(self):
   self.audio_changed.set()
   with self.event_lock:
@@ -221,8 +282,6 @@ class Manager:
     self.audio_changed.clear();self.route_audio(devices,displays)
     self.route_key=key;self.route_due=now+(30 if self.state['audio'].get('available') else 2)
   except Exception as e:print('Audio routing:',type(e).__name__,flush=True)
-  try:self.route_display()
-  except Exception as e:print('Display routing:',type(e).__name__,flush=True)
   return True
  def recover_playback_cards(self,cards,sinks):
   # Give Pulse/udev time to initialize before trying a missing ALSA card.
@@ -255,6 +314,11 @@ class Manager:
     if status==0 and module.isdigit():self.fallback_modules[idx]=module
 
  def route_audio(self,devices,displays):
+  try:
+   with locked(AUDIO_GATE,wait=False):self._route_audio(devices,displays)
+  except BlockingIOError:self.audio_changed.set()
+
+ def _route_audio(self,devices,displays):
   hdmi=any(d['connector'].startswith(('HDMI','DP-')) for d in displays)
   connected={d['address'].replace(':','_').lower() for d in devices if d['connected']}
   cards=pulse_json('cards')
@@ -290,7 +354,7 @@ class Manager:
    applied=False
    if volume!=self.last_volume:
     if target=='pepisos_internal':subprocess.run(['amixer','-q','-M','-c','sofessx8336','sset','DAC','100%'],timeout=2)
-    if set_volume(volume[1],volume[2]):self.last_volume=volume;applied=True
+    if apply_volume(volume[1],volume[2]):self.last_volume=volume;applied=True
    label=next((s.get('description',s['name']) for s in sinks if s['name']==target),target)
    if kind=='bluetooth':label=next((d['name'] for d in devices if d['connected'] and d['address'].replace(':','_').lower() in target.lower()),'Cuffie Bluetooth')
    elif kind=='hdmi':label='TV / monitor HDMI'
@@ -306,7 +370,15 @@ class Manager:
    for s in sinks:
     if s['name'].startswith('pepisos_hdmi_'):pulse('unload-module',s['owner_module'])
   self.update(displays=displays)
+ def configure_display(self,connector,mode):
+  with self.display_lock:
+   self.display_override=(connector,mode) if connector else None
+   return self._route_display()
+
  def route_display(self):
+  with self.display_lock:return self._route_display()
+
+ def _route_display(self):
   from display_session import SESSION
   try:session=json.loads(SESSION.read_text())
   except (OSError,ValueError):return
@@ -315,20 +387,39 @@ class Manager:
    if p.returncode:raise RuntimeError('Compositore non disponibile')
    return json.loads(p.stdout)
   outputs=sway('-t','get_outputs')
-  choices=[o for o in outputs if re.fullmatch(r'[A-Za-z0-9_-]+',o['name']) and o.get('modes')]
-  if not choices:return
+  # Disabled outputs may have an empty modes array until enabled. DRM still
+  # reports which connectors have a monitor and the preferred EDID dimensions.
+  connected={d['connector']:d['modes'] for d in display_inventory()}
+  choices=[o for o in outputs if re.fullmatch(r'[A-Za-z0-9_-]+',o['name'])
+           and (o['name'] in connected or o.get('modes') and not connected)]
+  if not choices:self.update(display={});self.display_route=None;return
   choices.sort(key=lambda o:(0 if o['name'].startswith('HDMI') else 1 if o['name'].startswith('DP-') else 2,o['name']))
-  target=choices[0];name=target['name'];key=(name,tuple(o['name'] for o in choices))
-  if key!=self.display_route or not target.get('active'):
-   commands=[f'output {name} enable']
-   modes=[m for m in target['modes'] if m['width']==1920 and m['height']==1080]
-   if modes:
-    mode=min(modes,key=lambda m:abs(m['refresh']-60000));commands.append(f'output {name} mode 1920x1080@{mode["refresh"]/1000:g}Hz')
-   result=sway('; '.join(commands))
-   if not all(r.get('success') for r in result):return
-   result=sway(f'workspace number 1; move workspace to output {name}')
-   if not all(r.get('success') for r in result):return
-   for output in choices:
-    if output['name']!=name:sway(f'output {output["name"]} disable')
+  target=choices[0];name=target['name']
+  modes=target.get('modes') or []
+  preferred=(connected.get(name) or [None])[0]
+  dimensions=list(dict.fromkeys(f"{m['width']}x{m['height']}" for m in modes))
+  configured=self.settings.get('graphics',{}).get('outputs',{}).get(name,'auto')
+  if self.display_override and self.display_override[0]==name:configured=self.display_override[1]
+  selected=configured if configured in dimensions else preferred
+  matching=[m for m in modes if f"{m['width']}x{m['height']}"==selected]
+  mode=next(iter(matching or modes),None)
+  key=(name,tuple(o['name'] for o in choices),preferred,mode)
+  current=target.get('current_mode') or {}
+  if key!=self.display_route or not target.get('active') or (mode and any(current.get(k)!=mode[k] for k in ('width','height','refresh'))):
+   mode_arg=f' mode {mode["width"]}x{mode["height"]}@{mode["refresh"]/1000:g}Hz' if mode else ''
+   result=sway(f'output {name} enable{mode_arg} scale 1')
+   if not all(r.get('success') for r in result):raise RuntimeError('Cambio modalità video non riuscito')
+   if self.display_route is None or self.display_route[:2]!=key[:2]:
+    result=sway(f'workspace number 1; move workspace to output {name}')
+    if not all(r.get('success') for r in result):raise RuntimeError('Uscita video non disponibile')
+    for output in choices:
+     if output['name']!=name:sway(f'output {output["name"]} disable')
    self.display_route=key
-  self.update(display={'connector':name,'external':name.startswith(('HDMI','DP-')),'label':'TV / monitor esterno' if name.startswith(('HDMI','DP-')) else 'Schermo PepisOs'})
+   target=next((o for o in sway('-t','get_outputs') if o['name']==name and o.get('active')), {})
+   current=target.get('current_mode') or {}
+  actual=f"{current.get('width')}x{current.get('height')}"
+  self.update(display={'connector':name,'external':name.startswith(('HDMI','DP-')),
+                       'width':current.get('width'),'height':current.get('height'),'modes':dimensions,'preferred':preferred or (dimensions[0] if dimensions else None),
+                       'refresh_hz':round(current.get('refresh',0)/1000,2),
+                       'label':'TV / monitor esterno' if name.startswith(('HDMI','DP-')) else 'Schermo PepisOs'})
+  return name,actual

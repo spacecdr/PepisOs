@@ -1,6 +1,6 @@
 [Unit]
 Description=PepisOs steampunk framebuffer console
-After=pepisos-controller.service pepisos-display.service pepisos-audio.service
+After=pepisos-display.service
 Wants=pepisos-controller.service pepisos-display.service pepisos-audio.service
 Conflicts=getty@tty1.service
 StartLimitIntervalSec=0

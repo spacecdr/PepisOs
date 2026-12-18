@@ -4,21 +4,21 @@
 
 PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
 
-![PepisOs 3.4 console with remote desktop, CPU and RAM meters, and power profile](docs/images/console-3.4.png)
+![PepisOs 3.6 console with remote desktop, CPU and RAM meters, and power profile](docs/images/console-3.6.png)
 
-The web panel shows the computer’s specifications and network connection. These screenshots use demonstration data. [Status panel](docs/images/telegrafo-3.4.png) · [Remote desktop settings](docs/images/desktop-3.4.png) · [Phone remote](docs/images/telecomando-3.4.png)
+The web panel shows the computer’s specifications and network connection. These screenshots use demonstration data. [Status panel](docs/images/telegrafo-3.6.png) · [Remote desktop settings](docs/images/desktop-3.6.png) · [Phone remote](docs/images/telecomando-3.6.png)
 
 ## Download and start
 
-**[Download PepisOs 3.5 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.5/PepisOs-3.5-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.5)
+**[Download PepisOs 3.6 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.6)
 
-You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.5-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
+You need a USB drive of at least **8 GB**. One option is [balenaEtcher](https://etcher.io/) for Windows, macOS or Linux. Choose **Flash from file** and open `PepisOs-3.6-x86_64-UEFI.img.zip` directly. Choose **Select target** and check the drive name and capacity. **Flash!** erases the selected drive and writes PepisOs. Wait for verification to finish before unplugging it.
 
 <a href="docs/images/balena-etcher-pepisos.png"><img src="docs/images/balena-etcher-pepisos.png" width="400" alt="balenaEtcher with the PepisOs ZIP selected, ready to choose a USB drive"></a>
 
 Select the USB drive from the computer’s UEFI boot menu with Secure Boot disabled.
 
-Connect to the same LAN and open [the control panel](http://pepisos.local/telegrafo) or [the remote control](http://telecomando.local/telecomando). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
+Connect to the same LAN and open [the control panel](http://pepisos.local/) or [the remote control](http://telecomando.local/). When no saved Wi-Fi network is available, join **PepisOs-Setup** and open [the setup page](http://10.42.0.1/). Use the control panel on a trusted network. The public image starts with empty personal libraries and a fresh browser profile. At the physical console, Ctrl+Alt+F2 allows the owner to set the local dietpi account password. Ctrl+Alt+F1 returns to the graphical console.
 
 ## Language, microphone and updates
 
@@ -26,12 +26,13 @@ The first browser to open a PepisOs page supplies its preferred language. The sy
 
 The system checks the public release repository when the network connects. Manual installation is the default. **System → PepisOs updates** also allows an immediate check, enabling automatic installation, updating now, or postponing an automatic installation by 24 hours. An automatic update waits for the console to be idle and displays a 60-second countdown. Application updates verify an SSH-signed Git tag and preserve user content. Use the local installer to update an older installation on a separate drive. For a fresh install choose a whole disk, one partition, or **Shrink and install alongside**. Choose the space in GiB and review the plan. Back up your files before resizing.
 
-## What’s new in PepisOs 3.5
+## What’s new in PepisOs 3.6
 
-- **Console updates.** PepisOs checks for releases at startup and after wake when Internet is available. The button next to the microphone opens the update. A central panel shows progress until the console returns.
-- **Update recovery.** Open System → Updates in the web panel to recover an interrupted update and check again.
-- **SSH access.** Enable remote shell access and change the system password in System → Access. The browser on the physical console can set it directly. Other devices need the current password. You can change it with SSH off, and updates preserve it.
-- **Drift and Remote Desktop.** The screensaver fades in and out. Remote Desktop waits for the display session on the first launch after an update.
+- **IPTV and remote control.** The phone remote also navigates the home screen. Press **OK** or **Enter** for channel details, then again for the channel list. **Esc** toggles the list, **F4** exits IPTV, and **1**, **2**, **3** control volume up, volume down and mute.
+- **Display.** Choose a supported mode and confirm it on the console within ten seconds. An unconfirmed change automatically reverts. The pointer hides after ten idle seconds.
+- **Control panel.** Connections groups Wi-Fi, audio, Bluetooth and receiving. Status shows live CPU, RAM and available graphics readings. Set the time zone in System. The home screen also starts offline.
+- **Sleep and games.** A one-minute warning precedes automatic sleep. Move the pointer or press a key to cancel. In EmulationStation use **1** for Start and **2** for Select.
+- **Updates.** Follow progress on screen or in the web panel. PepisOs checks the installed components and repairs missing files.
 
 To update an existing device, open **System → Updates**, check for updates and select **Install**.
 
@@ -47,11 +48,11 @@ To update an existing device, open **System → Updates**, check for updates and
 
 ## News and idle settings
 
-The control panel applies preferences as you change them. Separate System tabs group screensaver, news, inactivity and web access settings. An optional panel password is off by default.
+The control panel applies preferences as you change them. Connections groups Wi-Fi, Bluetooth, audio and reception. Separate System tabs group screensaver, news, inactivity and web access settings. An optional panel password is off by default.
 
 - **News on the home screen and in Drift.** Add RSS or Atom feeds. ANSA is preconfigured. Items from all feeds are sorted by publication time. Choose each display and its scrolling speed independently. On the home screen, headlines replace the footer after ten idle seconds. Mouse or keyboard input restores the shortcuts. In Drift, the ticker spans the bottom edge.
 - **Clock and hot corners.** Hide the clock or choose among five sizes. Rest the pointer in either lower corner of the home screen for one second to start Drift.
-- **Inactivity.** After 30 idle minutes the default action asks what to do. Choose a different delay, automatic suspend, automatic power-off or disable the action. With Drift enabled, the power timeout must be longer. An IPTV channel, including reconnection, and any receiver session, including audio-only, hold both timers. Returning home starts a fresh interval.
+- **Inactivity.** After 30 idle minutes the default action asks what to do. Choose a different delay, automatic suspend, automatic power-off or disable the action. A countdown appears one minute before automatic sleep. Move the mouse or press a key to cancel. A soft tone plays each second for the last ten seconds, even when muted. The previous audio state is restored after each tone. With Drift enabled, the power timeout must be longer. An IPTV channel, including reconnection, and any receiver session, including audio-only, hold both timers. Returning home starts a fresh interval.
 
 ## Voice, IPTV and event logs
 
@@ -61,7 +62,7 @@ Start every voice command with **Pepis**, including channel shortcuts. Say “Pe
 
 If a channel disconnects or its video stops advancing, the player makes three quick reconnection attempts, waits 30 seconds and tries again. Changing channels cancels the previous retry cycle.
 
-The **Log** tab shows recent system and application events, plus recognized phrases with the command, outcome, context and confidence. Filter by source, boot or outcome, or search for a word. The log starts with 10 events per page. Choose 10, 25, 50 or 100 events and the browser remembers your preference. Search includes earlier pages. Hover over the remote in the compact header or focus it with Tab to see a larger preview. Click or tap to open the IPTV remote.
+The **System → Log** tab shows recent system and application events, plus recognized phrases with the command, outcome, context and confidence. Filter by source, boot or outcome, or search for a word. The log starts with 10 events per page. Choose 10, 25, 50 or 100 events and the browser remembers your preference. Search includes earlier pages. Hover over the remote in the compact header or focus it with Tab to see a larger preview. Click or tap to open the IPTV remote.
 
 ## Drift screensaver
 
@@ -71,7 +72,15 @@ After five minutes on the idle home console, copper, brass and patinated-green s
 
 ### How do I update an older installation?
 
-The built-in updater can go straight to 3.5. If the panel cannot finish the download, follow the [terminal recovery instructions](README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo). If the device predates the updater or lacks its verification key, boot the 3.5 USB drive, choose **Installer → Update**, and select the existing installation. This keeps your games, playlists and personal settings.
+The built-in updater can go straight to 3.6. If the panel cannot finish the download, follow the [terminal recovery instructions](README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo). If the device predates the updater or lacks its verification key, boot the 3.6 USB drive, choose **Installer → Update**, and select the existing installation. This keeps your games, playlists and personal settings.
+
+### What do playback and display options do?
+
+Under IPTV playback settings, buffering and automatic deinterlacing start off. Buffering builds up to 12 seconds while playback is running. Try deinterlacing for comb-like lines during motion. Reduce the rendering scale to lighten the console, IPTV menus and Drift while keeping the display mode unchanged.
+
+### What happens after an interrupted update?
+
+Use **System → Updates** to clear an interrupted operation and check again. Confirmed updates stay installed. Downgrades are unavailable. The system checks managed files at boot and periodically. Updating preserves existing credentials. A fresh installation created with the installer gets its own machine ID and SSH host keys.
 
 ### How do I verify my ZIP?
 
@@ -83,7 +92,7 @@ Shrinking requires an unmounted GPT disk other than the boot disk, an EFI system
 
 ### How is the system payload prepared for a release?
 
-Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. The numeric tag contains the applications and a small first-stage inventory. The signed `system-v3.5` tag carries the complete inventory, also included in the USB image. The first stage pins its digest. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.
+Build `system-release` from the clean Linux root used for the USB image with `python3 tools/system_payload.py CLEAN_ROOT NEW_DIRECTORY`. The numeric tag contains the applications and a small first-stage inventory. The signed `system-v3.6` tag carries the complete inventory, also included in the USB image. The first stage pins its digest. Updates restore the distribution’s services, assets and missing Debian dependencies. Installing missing packages requires repository access. A removable target completes package provisioning on first boot. ROMs, saves, IPTV data, networks, browser profiles and personal preferences stay on the updated device.
 
 ### Which components does PepisOs use?
 

@@ -76,9 +76,9 @@
    "size": 412
   },
   "etc/pepisos/sway.conf": {
-   "hash": "3c3efac31ef28bbe723dc0a8bb183d6cbaf5f9e56939b53e5c0b5c94f22537a8",
+   "hash": "9ac443c31de2de46ab40d84665b4789e6770cb7071f8360ff85193fec96e789b",
    "mode": 420,
-   "size": 832
+   "size": 836
   },
   "etc/pepisos/touchpad.conf": {
    "default": true,
@@ -129,9 +129,9 @@
    "size": 319
   },
   "etc/systemd/system/pepisos-dashboard.service": {
-   "hash": "2a912685ff4d7f262897dedf62907bb172237d9f71be936eee0dfac2787c7762",
+   "hash": "65573bead333ac06827b7431bdd21074f595a3a0d6ce23d0b2f34ec5f890e18c",
    "mode": 420,
-   "size": 674
+   "size": 625
   },
   "etc/systemd/system/pepisos-display.service": {
    "hash": "08de948f9ef9e3ddd111623812662f02381cfcb139b06a29b6c666ebf3ef11da",
@@ -177,14 +177,14 @@
    "size": 330
   },
   "etc/systemd/system/pepisos-ota-check.service": {
-   "hash": "9ef16a1c32535e4a5c0a32e357225d38cbb9d9be56d347ed844d9c15d591fcfe",
+   "hash": "2a7cad1b1ed46fc4c15e68f4f24a7f3c2191d533c915fc5b68f178c577874134",
    "mode": 420,
-   "size": 154
+   "size": 188
   },
   "etc/systemd/system/pepisos-ota-network.service": {
-   "hash": "9a5e5144ebd9727d81e85a13b10395c9958ee87f69a57261d677d9c9aea1129a",
+   "hash": "ee45c14c3f5eb5a6cc727bf40377658b44e233ddf8e2b1374c4858f98266241f",
    "mode": 420,
-   "size": 187
+   "size": 215
   },
   "etc/systemd/system/pepisos-ota-network.timer": {
    "hash": "10782f443ab45edecd40e86cdede7ce2b8945b07c66fcb93b73c15f1174b6be8",
@@ -192,14 +192,14 @@
    "size": 132
   },
   "etc/systemd/system/pepisos-ota-process.service": {
-   "hash": "f7db61d08cc54386cf4bb70bbf8b8440b3b1ecc71f6c02181d0b6e180b18c7a3",
+   "hash": "4817c5bd714e20ff0988959018dd86a307c3a5ac05a398f5949e774cbde43053",
    "mode": 420,
-   "size": 158
+   "size": 192
   },
   "etc/systemd/system/pepisos-ota-process.timer": {
-   "hash": "038b10ad3c3f49ea64f30de223562ba3f7cf6a65dda2124ffbe44278eba7a733",
+   "hash": "63231d01058f911ce97d9d19762b46ba0ce417e8b7621332070ae893581c4ba1",
    "mode": 420,
-   "size": 111
+   "size": 132
   },
   "etc/systemd/system/pepisos-ota-recover.service": {
    "hash": "ebe3861823baa66267ef174697fda0c949c56b879e59e010754cc68a4fbc3771",
@@ -232,10 +232,40 @@
   "etc/systemd/system/timers.target.wants/pepisos-ota-process.timer": {
    "link": "/etc/systemd/system/pepisos-ota-process.timer"
   },
+  "opt/pepisos/RELEASE": {
+   "hash": "9c512c297617a6e3403db73afee1361d733e7e2131681e7334de2555bfca1863",
+   "mode": 420,
+   "size": 4
+  },
+  "opt/pepisos/airplay_display.py": {
+   "hash": "2dac964445b7c025da3352a991c41c869bc4815e58bdf3c196ee8a6a4f5acb46",
+   "mode": 420,
+   "size": 895
+  },
+  "opt/pepisos/app_exit.py": {
+   "hash": "c0d8889a0f23f0adab4ffed1404eeb42bbb10ab88803dd56979d1417553db45d",
+   "mode": 420,
+   "size": 439
+  },
   "opt/pepisos/audio-init.sh": {
    "hash": "e12ab26008259c960f882caf096826816b2d99b7b34ad4a086e3869bc21f0682",
    "mode": 493,
    "size": 930
+  },
+  "opt/pepisos/audio_health.py": {
+   "hash": "5d2989d18361f52d3104d394035bc09cd031d1e165821a9b658e312dd95fe95d",
+   "mode": 420,
+   "size": 1453
+  },
+  "opt/pepisos/audit_arcade.py": {
+   "hash": "5b4006eec42b11cebabb51df4ee4cf07c0387ce18298690c1c1fb85674bf5fb6",
+   "mode": 420,
+   "size": 3561
+  },
+  "opt/pepisos/av_manager.py": {
+   "hash": "af4b31911cc0ea6ced1925c3c6c91af7c40efd7a9484ba53a6cc3224211ea43a",
+   "mode": 420,
+   "size": 25865
   },
   "opt/pepisos/bin/emulationstation": {
    "hash": "83443fad58b2973bbdec599802cff703047e7113e11ef6d4562223d20308a250",
@@ -587,10 +617,75 @@
    "mode": 420,
    "size": 4870
   },
+  "opt/pepisos/browser_control.py": {
+   "hash": "f9f2c8fba06e790bbefb922bd3e841e513d66cf39aa389b4b705e5d478e7550f",
+   "mode": 420,
+   "size": 5296
+  },
+  "opt/pepisos/browser_home.html": {
+   "hash": "56613fe0347f2c73153f95617a3ae542f25867db36ecb7418e3c4fc24b3332ed",
+   "mode": 420,
+   "size": 3280
+  },
+  "opt/pepisos/browser_http.py": {
+   "hash": "0874c079e7657b79ea0a42e50ad00275b7c056aecce096d17c30b5457a13b751",
+   "mode": 420,
+   "size": 22486
+  },
+  "opt/pepisos/browser_launcher.py": {
+   "hash": "6e020bdffce78db350cc7d4bee9a54153376a407babf73e23ac128517c5abbe4",
+   "mode": 420,
+   "size": 5228
+  },
+  "opt/pepisos/cast_control.py": {
+   "hash": "981ec73efe58fa377058d77db140ea1eaa70f298820f0d4c3553f61f94ce1e67",
+   "mode": 420,
+   "size": 2115
+  },
+  "opt/pepisos/cast_http.py": {
+   "hash": "79fcbb7b54b771d8a2e9661a0be5dbf6baee9a256de52e917634a7d43c884910",
+   "mode": 420,
+   "size": 1471
+  },
+  "opt/pepisos/cast_launcher.py": {
+   "hash": "c365efa3927f3ecb32b6edd43727f9c39747830c847d7701f16bc02446024561",
+   "mode": 420,
+   "size": 7102
+  },
+  "opt/pepisos/cast_overlay.py": {
+   "hash": "ebef90b8134f5837f7143e5e669de5438b78f1e074b877403ba2eb4ec1a5a540",
+   "mode": 420,
+   "size": 5509
+  },
   "opt/pepisos/console_theme.py": {
    "hash": "f8ca93f47c82b9a7cfc03558321db8dc0cf9c85cb58dc1b1598f1b30500e210c",
    "mode": 420,
    "size": 6372
+  },
+  "opt/pepisos/controller.py": {
+   "hash": "266bda5b5427d43ad6685f759ee9c5ffa353f5d42249949e7d26466e49fc9b69",
+   "mode": 420,
+   "size": 69278
+  },
+  "opt/pepisos/dashboard.py": {
+   "hash": "f09a1c2271fb33ba4c1e9b92785e318d1f28d223b46362e1da65c4b6e3b66599",
+   "mode": 420,
+   "size": 81727
+  },
+  "opt/pepisos/display_session.py": {
+   "hash": "0c2ebf6e399135239ccf798316152b9ba26ae72ad23b69de9eaf9022d1f9826f",
+   "mode": 420,
+   "size": 1624
+  },
+  "opt/pepisos/en.json": {
+   "hash": "a6c543a862718cd9cb37178fdcadefac5373d87e7f749bc8e0dffa2f5efe8575",
+   "mode": 420,
+   "size": 91432
+  },
+  "opt/pepisos/energy.py": {
+   "hash": "a2e8a8218bb55e6ae82e8292ffbd7e01e4cacc6988143bcedb439dd1f1a1d25e",
+   "mode": 420,
+   "size": 1910
   },
   "opt/pepisos/fonts/pirataone/OFL.txt": {
    "hash": "e8ad3f3de5baeff6bac6e711d8c406e0a6b8a61d2944741532d8965d893a2681",
@@ -602,10 +697,80 @@
    "mode": 420,
    "size": 56316
   },
+  "opt/pepisos/gpu_display.py": {
+   "hash": "46e33fb37329b63e645d073dcc9eac536c7c5557aef9e57cdc4216e57ade183f",
+   "mode": 420,
+   "size": 28829
+  },
+  "opt/pepisos/graphics_vt.py": {
+   "hash": "13794d8a05b771eabd5e6f5dfeb4d292e10f8b52cfe14bac6e1c7623d08d945f",
+   "mode": 420,
+   "size": 1046
+  },
+  "opt/pepisos/hotkeys.py": {
+   "hash": "98f87c8466c9f511b39c241f565d2acf446e40970af5c2b831c40b1a359861d0",
+   "mode": 420,
+   "size": 4065
+  },
+  "opt/pepisos/installer.py": {
+   "hash": "33f0911f7857f6e41eb9a94baacc8b7e9b439c9f9af6da86a04b9a31b856927e",
+   "mode": 493,
+   "size": 66933
+  },
+  "opt/pepisos/installer_window.py": {
+   "hash": "6cbcc70221baacf011a9b5ce750560c859e8af4ebf2c65a4b8920a9084bf5262",
+   "mode": 420,
+   "size": 43714
+  },
+  "opt/pepisos/instruments.py": {
+   "hash": "69737e6fa72a7dd1813334bbf70f58da336f2cd555cde9afe9bd74c08958a8b2",
+   "mode": 420,
+   "size": 28381
+  },
+  "opt/pepisos/iptv_app.py": {
+   "hash": "74ca37873360aa560b5d40cb39b685123be9fdeb06a20c60977ec384e3d4442e",
+   "mode": 420,
+   "size": 29006
+  },
+  "opt/pepisos/iptv_http.py": {
+   "hash": "4bdc7043e7e22d35db2754f7c4db2ac48a5216c396a83941c7cc47addc1e6074",
+   "mode": 420,
+   "size": 5673
+  },
+  "opt/pepisos/iptv_panel.html": {
+   "hash": "2d6af12b0dd52389ec3731a44787e826015ae8499ce46984dbb77bc413ddc791",
+   "mode": 420,
+   "size": 6432
+  },
+  "opt/pepisos/iptv_remote.html": {
+   "hash": "20cea5a8c6247d197af0b0fca1b0b7715fc02d12f63dfb607213f829f724eff4",
+   "mode": 420,
+   "size": 3874
+  },
+  "opt/pepisos/iptv_store.py": {
+   "hash": "1de581fb12343f879d0701d0b38aedbd600201d98000368b029d8bb65c762296",
+   "mode": 420,
+   "size": 15212
+  },
+  "opt/pepisos/iptv_video.py": {
+   "hash": "7b7fdebb627f8a97f4cb1c302291efb44d7965af1df5fe2a5d6acb108cec35af",
+   "mode": 420,
+   "size": 16091
+  },
   "opt/pepisos/keep-awake.sh": {
    "hash": "a7dcfd46901c20e8ae3aa22606009e738fd07c805d58e1351df08a716ce63abf",
    "mode": 493,
    "size": 443
+  },
+  "opt/pepisos/language.js": {
+   "hash": "50f1e4a7ce89a495842cfcf349e47bbd41eefff07bb65e8070b94213e49a16cf",
+   "mode": 420,
+   "size": 1823
+  },
+  "opt/pepisos/language.py": {
+   "hash": "fd96c00083c1c99f36364380bde68c2e804335f76da987936c6527951f6ef247",
+   "mode": 420,
+   "size": 2301
   },
   "opt/pepisos/libretro/dosbox_pure_libretro.so": {
    "hash": "c4019b9ad9de9eea0cb7ac9f0fb94592d9cb566ad9845a9ad43f38b8edf9788b",
@@ -677,15 +842,65 @@
    "mode": 493,
    "size": 7500960
   },
+  "opt/pepisos/mdns_alias.py": {
+   "hash": "2c67d6e024149edf0c8fde98e6667f9a697e4ae7bc26e59b84bce9a87e6beb01",
+   "mode": 420,
+   "size": 3287
+  },
+  "opt/pepisos/media_key.py": {
+   "hash": "1a1b996478b1802798c55420dc0bc45044f6dbf2d60c7e9958844b87ddff2924",
+   "mode": 420,
+   "size": 482
+  },
+  "opt/pepisos/microphone.py": {
+   "hash": "3206eb88bfcebc078381f0373e3413c723a7d1abadd7362e036f6411fce3ff5c",
+   "mode": 420,
+   "size": 11271
+  },
+  "opt/pepisos/offline_update.py": {
+   "hash": "9038a27e552910b3f46f5f8a434a0249766304d0ede9b5c1565c51a8f34137b3",
+   "mode": 420,
+   "size": 36461
+  },
+  "opt/pepisos/ota_common.py": {
+   "hash": "be9be38bd05effab4ccfcbd1e62eb8952fe90ded893afb181782e3709d149f12",
+   "mode": 420,
+   "size": 7647
+  },
   "opt/pepisos/ota_display.py": {
    "hash": "4d09f6ee09c99271d0f9cb2b8754e964e8f5e89568b5382857e130b2de15ec0a",
    "mode": 420,
    "size": 1588
   },
+  "opt/pepisos/ota_http.py": {
+   "hash": "d1a7dd59283d8d23e8d718574479283fcdbac4656d13da939980aed65b1da722",
+   "mode": 420,
+   "size": 1717
+  },
+  "opt/pepisos/ota_worker.py": {
+   "hash": "91ba81e31867aba547f4270fe37a682f88fc1388e4b8fa3d768b9c47e3d04395",
+   "mode": 420,
+   "size": 34852
+  },
+  "opt/pepisos/panel_extensions.html": {
+   "hash": "fadaca9be6c0c4bba7f328b3510c76a0770dc3f8fa1f261cd9e7673f0c5f6e67",
+   "mode": 420,
+   "size": 97719
+  },
   "opt/pepisos/portable-hardware-log.sh": {
    "hash": "d32c6b6e194ee9f269910dd6ff1b938f8ff66c9eeaf6eb1eebc5c2d67248e0c9",
    "mode": 493,
    "size": 962
+  },
+  "opt/pepisos/portal.html": {
+   "hash": "d59bbd6dfbd8962fb7d651144712a28bc12047b51e6cf1164c352ee57c7fe1a5",
+   "mode": 420,
+   "size": 124333
+  },
+  "opt/pepisos/power.py": {
+   "hash": "4ba5639a176c251bf8e2d0170bb8df79fc2eddab31e4a84ab8eed674d8c4f3ac",
+   "mode": 420,
+   "size": 10953
   },
   "opt/pepisos/remote_desktop.py": {
    "hash": "84efc6a69133a5a5fd771f297bed5f4c0652e910fee1845f60f368eea7e23df0",
@@ -717,6 +932,11 @@
    "mode": 420,
    "size": 19304927
   },
+  "opt/pepisos/retro-runtime.cfg": {
+   "hash": "d2da38ffe3751d2b8421e1b2de518f7c3683c4a40d3cd7dd3ef8e002a0deccaf",
+   "mode": 420,
+   "size": 362
+  },
   "opt/pepisos/retro-theme/background.svg": {
    "hash": "fc987cb7d19984a0bc494b5958e775bde889e9de1a7cede7276c7a0e53625bc3",
    "mode": 420,
@@ -732,15 +952,50 @@
    "mode": 420,
    "size": 5980
   },
+  "opt/pepisos/retro_gamepad.py": {
+   "hash": "3613e59126140bc280e3e87de071b9f89ecd532c55a26f2eb93d9332d615ffa4",
+   "mode": 420,
+   "size": 3810
+  },
+  "opt/pepisos/retro_info.py": {
+   "hash": "bb161557616a8e44f19ff5a535228afbfdf4a41dcd9cab18f2cbc03afa416a32",
+   "mode": 420,
+   "size": 1778
+  },
   "opt/pepisos/retro_keymap.c": {
    "hash": "3d1678b15ad5063006fc2bed63d0f6e5491ff84f97ece0598f650230bb94ca21",
    "mode": 420,
    "size": 3633
   },
-  "opt/pepisos/setup_retro.py": {
-   "hash": "034725b3d76e2c2d46f5c6c74c3289e9554f32092c1aa663a6e85623a727a15a",
+  "opt/pepisos/retro_launcher.py": {
+   "hash": "84182979a1641038a64b2ed225de84c79446928355bb590d7daf0787f15d960c",
    "mode": 420,
-   "size": 5119
+   "size": 2265
+  },
+  "opt/pepisos/retro_tool.py": {
+   "hash": "c331c0fb24fea5c746dd7c815cb0a98ed5a970b5bc6885fff7e5f1768fdbdb4b",
+   "mode": 420,
+   "size": 433
+  },
+  "opt/pepisos/rom_http.py": {
+   "hash": "2472cd364053e2b89950cd13d1f1feeafa210dc9e3158fd499a4e46b96690d38",
+   "mode": 420,
+   "size": 10813
+  },
+  "opt/pepisos/run_emulator.py": {
+   "hash": "4e412e254e25a7f97feade81a236fc34fc5616c3bacbe82778505f359723781b",
+   "mode": 420,
+   "size": 1857
+  },
+  "opt/pepisos/screen_touch.py": {
+   "hash": "8f9d85ca924864cf6d427e36d2bf60320d0bdf066fadabdee2767e305e081986",
+   "mode": 420,
+   "size": 2774
+  },
+  "opt/pepisos/setup_retro.py": {
+   "hash": "dabadb7bd0497e59181ebc178d061a3d1051419ee06df27cce2edeaaf09e775f",
+   "mode": 420,
+   "size": 5103
   },
   "opt/pepisos/ssh_access.py": {
    "hash": "c9eb13d761dc8c5632cfbf4f995304d18957f54db86e40391906edf52d92f648",
@@ -751,6 +1006,16 @@
    "hash": "8fc6f0b6a872db4399349cfd949379758e2f9cd5abb9255d79665fe034003519",
    "mode": 420,
    "size": 1808
+  },
+  "opt/pepisos/terminal_overlay.py": {
+   "hash": "2dc8c686c1a2db2190bee5fdca9c5cece3a59772adf0a6ba08f42eac7e00eead",
+   "mode": 420,
+   "size": 2324
+  },
+  "opt/pepisos/touchpad.py": {
+   "hash": "24b60eb8acd1b25fea34fcc427289b13370074f223fb5dbb746b9d8647413d8a",
+   "mode": 420,
+   "size": 1430
   },
   "opt/pepisos/voice-runtime/LICENSE": {
    "hash": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -902,6 +1167,11 @@
    "mode": 420,
    "size": 35
   },
+  "opt/pepisos/voice.py": {
+   "hash": "d0dde9f04b6ef5a5aeffa2855aec3a452714beec56c45fc3ae18f8a342081556",
+   "mode": 420,
+   "size": 18468
+  },
   "opt/pepisos/wait-display.sh": {
    "hash": "1e9620ceb284d31c79a3b3e0532f699d3baea77c44f89819444d130e5018f783",
    "mode": 493,
@@ -911,6 +1181,11 @@
    "hash": "e45031c5f9d5d03fe54cf0ebbf9b406b143f7129b75b99859a6356e5d6770077",
    "mode": 420,
    "size": 1390
+  },
+  "opt/pepisos/wifi_screen.py": {
+   "hash": "d89b5ddbd9f139e23146aa8ebb99187936c9ef84dbe542948a23834f6206629f",
+   "mode": 420,
+   "size": 10688
   },
   "usr/lib/systemd/system-sleep/pepisos-ota-resume": {
    "hash": "c1411ae2e0ef2bc27d5d1f7f3096416fb56477eccb07c9ecb7677e90b5515b5c",
@@ -924,6 +1199,11 @@
   },
   "usr/local/bin/pepisos-installa": {
    "link": "/opt/pepisos/installer.py"
+  },
+  "usr/local/sbin/pepisos-wifi": {
+   "hash": "0ff0a76c61c1f45fc3150eeae276a72fedfc352e4960201740bb00e682a2a1fa",
+   "mode": 493,
+   "size": 7033
   },
   "usr/share/plymouth/themes/pepisos/background.png": {
    "hash": "4b865afb06be915e3ece23bfd5693ec5ff8c8ace23ea0a1975015dd5702ec599",
@@ -957,9 +1237,9 @@
   },
   "var/lib/pepisos/retro/.emulationstation/es_input.cfg": {
    "default": true,
-   "hash": "e509c8b58bf42cfb0eb1ed1fe70125023e86487c8083e73bf0124c28f78114d9",
+   "hash": "935be9f3d0afd5d9a085f9590d5deddaa95972d31da4215417b6605d1f67aaf4",
    "mode": 420,
-   "size": 933
+   "size": 917
   },
   "var/lib/pepisos/retro/.emulationstation/es_settings.cfg": {
    "default": true,
@@ -4050,8 +4330,11 @@
   "firmware-brcm80211",
   "firmware-carl9170",
   "firmware-iwlwifi",
+  "firmware-libertas",
   "firmware-mediatek",
   "firmware-realtek",
+  "firmware-ti-connectivity",
+  "firmware-zd1211",
   "fontconfig",
   "fontconfig-config",
   "fonts-cantarell",
@@ -4761,5 +5044,47 @@
   "zlib1g",
   "zstd"
  ],
- "release": "3.5"
+ "release": "3.6",
+ "retired_files": {
+  "opt/pepisos/VERSION": [
+   "232bbdfe66408a7d76632dce187e8c2db5433730c5f5d0802101edd67f4c6592"
+  ],
+  "opt/pepisos/fix-emmc-device-path.py": [
+   "69687ca4631d9734d9941905575b62b2a11400165acf69c3370e377e514c513d"
+  ],
+  "opt/pepisos/install_retro_cores.py": [
+   "13e46e40d25f70c5377b1c6b8e498e771893d4835b454e63f3a02049e4941065"
+  ],
+  "opt/pepisos/migrate-network.sh": [
+   "97a76c97411b2d113835bf24797f927977dd27c1dc4e1300bc183386f0778204"
+  ],
+  "opt/pepisos/network-rollback.sh": [
+   "a9706da7f731260994fc224a5be9435e87d91e7b65c0e2828b8924ac1abf7790"
+  ],
+  "opt/pepisos/verify.py": [
+   "1198e448cae93f401c2dd51564232e0f4c64cc2272302cb28dc1a4fcaa70f0f2"
+  ],
+  "opt/pepisos/verify_audio_zap.py": [
+   "5eb400f0cab2176ff7cf2b3587174df09708671a18b99f7da0b38757a3e8de1d"
+  ],
+  "opt/pepisos/verify_fallback.py": [
+   "da9108c7a2e2855223ad512d85d30c84d04cca228ba1ed77586653b53be3e8bd"
+  ],
+  "opt/pepisos/verify_iptv.py": [
+   "7dd5c64d73fb6fe76c37118c5345930df2f5e73ffa8b1b5e9029f61d41647c7b"
+  ],
+  "opt/pepisos/verify_iptv_import.py": [
+   "289905733d7653f6a56f3e21141c66dc20d220ccc8dff7ac64db83ba791d9afb"
+  ],
+  "opt/pepisos/verify_network.py": [
+   "786dfc525caf205d3b53483e3f83e7e2199aac73895fbf7f0928db403e275084"
+  ],
+  "opt/pepisos/verify_power.py": [
+   "5253443424f68727e3b0eb55b5bf1a33852f48477ce00836bdf835e87c5a6083"
+  ],
+  "opt/pepisos/verify_wifi_screen.py": [
+   "cbbf87bc8d9403500d644d6c4d26132c1030c87a0f41cae44aa92b2b2986e869"
+  ]
+ },
+ "retired_units": []
 }

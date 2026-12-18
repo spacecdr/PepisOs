@@ -1,5 +1,6 @@
 [Unit]
 Description=PepisOs OTA process
+After=pepisos-ota-recover.service
 
 [Service]
 Type=oneshot

@@ -17,6 +17,7 @@ class EventUpdateTests(unittest.TestCase):
         self.assertEqual(delay({'available':'4','manual':True}),0)
         self.assertEqual(delay({'available':'4','auto':True,'deadline':1030}),0)
         self.assertEqual(delay({},dict(after=112)),12)
+        self.assertEqual(delay({'available':'4','manual':True,'network_pending':True},dict(after=112)),12)
         self.assertEqual(delay({},dict(after=112),105),5)
 
     def test_disconnected_wifi_enters_fallback_with_no_matching_profile(self):
@@ -62,19 +63,30 @@ class EventUpdateTests(unittest.TestCase):
     def test_file_replacement_wakes_sleeping_scheduler(self):
         with tempfile.TemporaryDirectory() as name:
             folder=Path(name)
-            import subprocess
+            import subprocess,sys
             # This fixture represents a fully provisioned system, with no pending boot repair.
-            release=(ota.APP/'RELEASE').read_text().strip()
-            ota.atomic(folder/'system-ready.json',{'release':release})
+            release='3.6'
+            (folder/'RELEASE').write_text(release)
+            ota.atomic(folder/'usr/share/pepisos/system-release/3.6/manifest.json',{'release':release})
+            ota.atomic(folder/'system-ready.json',{'release':release,'checks':2})
             # Run Gio in an isolated child so the permanent event loop exits with the test.
-            pid=os.fork()
-            if pid==0:
-                try:
-                    def start(*args,**kw):
-                        (folder/'woke').touch()
-                    with patch.object(ota,'DATA',folder),patch.object(ota,'NETWORK_RETRY',folder/'retry'),patch.object(ota,'REPAIR_RETRY',folder/'repair'),patch.object(subprocess,'run',start):
-                        ota.schedule_process()
-                finally:os._exit(1)
+            script="""
+import sys, subprocess
+from pathlib import Path
+sys.path.insert(0,sys.argv[2])
+import ota_common as ota
+folder=Path(sys.argv[1])
+ota.DATA=ota.APP=folder
+ota.Path=lambda path:folder/path.lstrip('/')
+ota.NETWORK_RETRY=folder/'retry'
+ota.REPAIR_RETRY=folder/'repair'
+def start(command,**kw):
+    assert command==['systemctl','start','--no-block','pepisos-ota-process.service']
+    (folder/'woke').touch()
+subprocess.run=start
+ota.schedule_process()
+"""
+            child=subprocess.Popen([sys.executable,'-B','-c',script,name,str(Path(ota.__file__).parent)])
             try:
                 time.sleep(.6)
                 self.assertFalse((folder/'woke').exists())
@@ -84,4 +96,61 @@ class EventUpdateTests(unittest.TestCase):
                     time.sleep(.05)
                 self.assertTrue((folder/'woke').exists())
             finally:
-                os.kill(pid,15);os.waitpid(pid,0)
+                child.terminate()
+                child.wait(timeout=5)
+
+    def test_portal_listens_with_unreachable_dns_and_proxy(self):
+        import controller
+        import http.server
+        import socket
+        import threading
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(204)
+                self.end_headers()
+            def log_message(self,*args):pass
+        with patch.object(socket,'getfqdn',side_effect=AssertionError('unexpected DNS lookup')), \
+             patch.dict(os.environ,{'http_proxy':'http://127.0.0.1:1','no_proxy':'','NO_PROXY':''}), \
+             controller.PortalServer(('127.0.0.1',0),Handler) as server:
+            worker=threading.Thread(target=server.handle_request,daemon=True)
+            worker.start()
+            with ota.local_open(f'http://127.0.0.1:{server.server_port}/',timeout=2) as reply:
+                self.assertEqual(reply.status,204)
+            worker.join(timeout=3)
+            self.assertFalse(worker.is_alive())
+
+class MaintenanceTests(unittest.TestCase):
+    def test_project_preferences_survive_repeated_migration(self):
+        from instruments import migrate_preferences
+        data=dict(news=dict(speed=53,saver_speed=44,urls=['example']),
+                  graphics=dict(resolution=720,outputs={'DP-1':'1920x1080'},scale='auto'),
+                  custom={'value':True})
+        self.assertTrue(migrate_preferences(data))
+        self.assertFalse(migrate_preferences(data))
+        self.assertEqual(data['news'],dict(home_speed=53,saver_speed=44,urls=['example']))
+        self.assertEqual(data['graphics'],dict(outputs={'DP-1':'1920x1080'},scale='auto'))
+        self.assertEqual(data['custom'],{'value':True})
+
+    def test_version_alone_does_not_pass_health_check(self):
+        import ota_worker as w
+        import io
+        from email.message import Message
+        from unittest.mock import Mock
+        status={'release':'3.6','internet':False,'mode':'starting','ota':{}}
+        files={'/':('text/html',b'<main id="settings-tabs">'),
+               '/language.js':('application/javascript',b'/api/language'),
+               '/switches.css':('text/css',b'role="switch"')}
+        def serve(url,timeout):
+            mime,body=files[url.removeprefix('http://127.0.0.1')]
+            stream=io.BytesIO(body)
+            stream.headers=Message()
+            stream.headers['Content-Type']=mime
+            return stream
+        with patch.object(w,'local_open',side_effect=serve),patch.object(w,'get_json',return_value=status):
+            w.verify_portal('3.6')
+            for path,entry in list(files.items()):
+                files[path]=('text/html',b'login')
+                with self.assertRaises(ValueError):w.verify_portal('3.6')
+                files[path]=entry
+            del status['mode']
+            with self.assertRaises(ValueError):w.verify_portal('3.6')

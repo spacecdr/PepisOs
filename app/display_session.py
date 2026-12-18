@@ -1,5 +1,8 @@
 """Environment for the minimal Wayland compositor; direct KMS remains a fallback."""
 import json,os,pathlib,time
+CONSOLE_REMOTE='/run/pepisos-console-remote.sock'
+CONSOLE_NAVIGATION=('up','down','left','right','ok','back')
+
 def tty_mode(fd,mode):
  import fcntl
  if os.environ.get('SDL_VIDEODRIVER')!='wayland':fcntl.ioctl(fd,0x4b3a,mode)

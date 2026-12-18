@@ -33,7 +33,7 @@ def post(handler,data):
             if action=='defer':
                 s.update(manual=False,deferred_until=time.time()+86400,phase='deferred')
             else:
-                s.update(manual=True,deferred_until=0,phase='waiting')
+                s.update(manual=True,deferred_until=0,phase='waiting',stage='Verifica delle attività in corso',progress=0)
                 command='process'
         else:
             handler.send(400,{'error':'Operazione non valida'})

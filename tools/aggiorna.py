@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-RELEASE = '3.5'
+RELEASE = '3.6'
 REPO = 'https://github.com/spacecdr/PepisOs.git'
 TIMER = 'pepisos-ota-process.timer'
 
@@ -111,13 +111,16 @@ def main():
         raise RuntimeError('Esegui il comando con sudo.')
     root = installation()
     installed = (root / 'RELEASE').read_text().strip()
-    if installed == RELEASE:
+    import json
+    marker=Path('/var/lib')/root.name/'ota/development.json'
+    preview=installed==RELEASE and marker.is_file() and json.loads(marker.read_text())==installed
+    if installed == RELEASE and not preview:
         print(f'PepisOs {RELEASE} è già installato.')
         return
     if not (root / 'ota_worker.py').is_file():
         raise RuntimeError('Avvia la USB PepisOs e scegli Installatore → Aggiorna.')
     from re import fullmatch
-    if not fullmatch(r'[0-9]{1,5}\.[0-9]{1,5}', installed) or tuple(map(int, installed.split('.'))) >= tuple(map(int, RELEASE.split('.'))):
+    if not fullmatch(r'[0-9]{1,5}\.[0-9]{1,5}', installed) or tuple(map(int, installed.split('.'))) > tuple(map(int, RELEASE.split('.'))):
         raise RuntimeError('La versione installata non consente questo aggiornamento.')
     sys.path.insert(0, str(root))
     import ota_worker as ota
@@ -127,7 +130,8 @@ def main():
     dependencies()
     ota.DATA.mkdir(mode=0o700, parents=True, exist_ok=True)
     with ota.locked(ota.DATA / 'worker.lock'):
-        if (root / 'RELEASE').read_text().strip() != installed or ota.MARKER.exists():
+        if ((root / 'RELEASE').read_text().strip() != installed or ota.MARKER.exists()
+                or (preview and not ota.eligible(RELEASE))):
             raise RuntimeError('Installazione cambiata o ripristino OTA in sospeso. Riprova dopo il ripristino.')
         oid = download(ota)
         # The 2.7 timer retries every five seconds, including after the overlay closes.

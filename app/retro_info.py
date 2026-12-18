@@ -21,5 +21,5 @@ try:
      if event.type==E.EV_KEY and event.value==1 and event.code in (E.KEY_ENTER,E.KEY_KPENTER,E.KEY_ESC,E.BTN_LEFT):ui.running=False
      else:ui.event(dev,event)
    except OSError:pass
-  gpu.present(ui.cursor)
+  gpu.present(ui.visible_cursor())
 finally:ui.running=False;ui.release_inputs();gpu.close()

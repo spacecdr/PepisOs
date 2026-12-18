@@ -10,7 +10,7 @@ def main():
             connection, _ = listener.accept()
             with connection:
                 subprocess.run([
-                    'mpv', '--no-config', '--fullscreen', '--title=PepisOs AirPlay',
+                    'mpv', '--no-config', '--fullscreen', '--cursor-autohide=10000', '--title=PepisOs AirPlay',
                     '--profile=low-latency', '--vo=gpu', '--gpu-context=wayland',
                     '--hwdec=vaapi', '--no-audio', '--untimed', '--cache=no',
                     '--demuxer-lavf-format=h264', '--demuxer-lavf-probesize=4096',

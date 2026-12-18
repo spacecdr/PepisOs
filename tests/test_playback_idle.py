@@ -21,6 +21,30 @@ class PlaybackIdleTests(unittest.TestCase):
         self.drift_active = self.runtime / 'pepisos-drift-active'
         stack.enter_context(patch('dashboard.DRIFT_ACTIVE', self.drift_active))
 
+    def test_ten_quiet_chimes_no_duplicates_or_volume_changes(self):
+        import struct
+        with patch.object(power.SleepChime,'play') as audio:
+            chime=power.SleepChime()
+            for second in range(60,-1,-1):
+                chime.tick(second)
+                if chime.thread:chime.thread.join()
+                chime.tick(second)
+            self.assertEqual(audio.call_count,10)
+            pcm=struct.unpack('<3600h',chime.samples)
+            self.assertEqual((pcm[0],pcm[-1]),(0,0))
+            self.assertLessEqual(max(map(abs,pcm)),650)
+            self.assertGreater(max(pcm),600)
+            chime.stop()
+
+    def test_only_automatic_suspend_warns_during_last_minute(self):
+        for action in ('off','ask','poweroff','suspend'):
+            cfg=dict(action=action,minutes=30)
+            for now in (1739,1740,1799.8,1800):
+                self.assertEqual(power.warning_deadline(cfg,0,now,False),
+                                 1800 if action=='suspend' and 1740<=now<1800 else None)
+                self.assertIsNone(power.warning_deadline(cfg,0,now,True))
+                self.assertIsNone(power.warning_deadline(cfg,now,now,False))
+
     def test_receiver_modes_and_channel_reconnect(self):
         state = self.runtime / 'pepisos-cast.json'
         for mode in ('airplay', 'dlna', 'android'):
@@ -53,10 +77,11 @@ class PlaybackIdleTests(unittest.TestCase):
             if now[0] > 4062:
                 raise Done()
 
-        def dispatch(action, reason):
+        def dispatch(action, reason, **kwargs):
             requests.append((now[0], action))
 
         with ExitStack() as stack:
+            stack.enter_context(patch.object(power.SleepWarning,'show'))
             stack.enter_context(patch('evdev.list_devices', return_value=[]))
             stack.enter_context(patch('voice.context', return_value='home'))
             stack.enter_context(patch('time.monotonic', side_effect=lambda: now[0]))
@@ -98,3 +123,30 @@ class PlaybackIdleTests(unittest.TestCase):
             (self.runtime / 'pepisos-cast-launch').touch()
             timer.call_args.args[1]()
             cmd.assert_not_called()
+
+class QuietWarningTests(unittest.TestCase):
+    def test_temporary_mute_override_restores_channels_and_streams_on_cancel(self):
+        import av_manager as av
+        from contextlib import nullcontext
+        streams=[dict(index=1,sink=2,mute=False),dict(index=7,sink=2,mute=True),dict(index=8,sink=4,mute=False)]
+        def pulse(*args):
+            if args[0]=='get-default-sink':return 0,'speaker'
+            if args[0]=='-f':return 0,json.dumps(streams)
+            changes.append(args)
+            return 0,''
+        for mute,level in [(True,0),(False,0),(True,12345),(False,24000)]:
+            changes=[]
+            sink=dict(index=2,name='speaker',mute=mute,volume={'left':{'value':level},'right':{'value':level}})
+            with patch.object(av,'pulse',side_effect=pulse),patch.object(av,'pulse_json',return_value=[sink]),patch.object(av,'locked',return_value=nullcontext()):
+                with self.assertRaises(InterruptedError):
+                    with av.warning_output() as target:
+                        self.assertEqual(target,'speaker')
+                        raise InterruptedError()
+            expected=[]
+            if mute or not level:
+                expected=[('set-sink-input-mute',1,1)]
+                if not level:expected.append(('set-sink-volume','speaker','50%'))
+                if mute:expected.extend([('set-sink-mute','speaker',0),('set-sink-mute','speaker',1)])
+                if not level:expected.append(('set-sink-volume','speaker','0','0'))
+                expected.append(('set-sink-input-mute',1,0))
+            self.assertEqual(changes,expected)

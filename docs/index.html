@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepisOs · Console di bordo</title>
-  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.5 e scopri come installarlo accanto a un sistema esistente.">
+  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.6 e scopri come installarlo accanto a un sistema esistente.">
   <meta property="og:title" content="PepisOs · Console di bordo">
   <meta property="og:description" content="Retrogaming, IPTV e browser su un PC avviato da USB. Il telefono diventa il telecomando.">
   <meta property="og:image" content="https://spacecdr.github.io/PepisOs/images/officina.jpg">
@@ -18,44 +18,56 @@
   <img class="cover" src="images/officina.jpg" width="1600" height="571" fetchpriority="high" alt="Illustrazione dell’officina di PepisOs con targa in ottone, leva arcade e manometro">
   <section class="intro">
     <div><h1>Console di bordo</h1><p>Un PC, una chiavetta USB e il televisore di casa. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
-    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.5/PepisOs-3.5-x86_64-UEFI.img.zip">Scarica PepisOs 3.5 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small></div>
+    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip">Scarica PepisOs 3.6 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small></div>
   </section>
   <section class="console" id="console">
     <div class="copy"><h2>La console di bordo</h2><dl>
       <dt>Retrogaming</dt><dd>Apri EmulationStation, scegli una ROM e gioca con RetroArch. Usa la tastiera o un joypad USB o Bluetooth compatibile.</dd>
-      <dt>IPTV</dt><dd>Importa la tua M3U, scegli i bouquet e apri un canale a schermo intero. Premi Invio o Esc per richiamare la lista, F4 per tornare alla console.</dd>
+      <dt>IPTV</dt><dd>Importa la tua M3U, scegli i bouquet e apri un canale a schermo intero. Premi Invio per le informazioni e di nuovo Invio per la lista. Esc apre direttamente i canali. F4 torna alla console.</dd>
       <dt>Browser</dt><dd>Chromium conserva accessi e cookie. Quando chiudi l’ultima finestra ritrovi i giochi, i canali e gli strumenti di bordo.</dd>
     </dl></div>
-    <figure><a href="images/console-3.4.png"><img src="images/console-3.4.png" width="1280" height="720" alt="La console mostra retrogaming, IPTV e browser a sinistra e gli strumenti a destra"></a><figcaption>Console 3.4 con dati dimostrativi. In alto trovi il desktop remoto. Sotto Rete puoi leggere CPU, RAM e traffico, accanto ai comandi per volume e luminosità.</figcaption></figure>
+    <figure><a href="images/console-3.6.png"><img src="images/console-3.6.png" width="1280" height="720" alt="La console mostra retrogaming, IPTV e browser a sinistra e gli strumenti a destra"></a><figcaption>Console 3.6 con dati dimostrativi. In alto trovi il desktop remoto. Sotto Rete puoi leggere CPU, RAM e traffico, accanto ai comandi per volume e luminosità.</figcaption></figure>
   </section>
   <section id="telefono"><h2>Dal telefono</h2><p class="lead">Apri il Telegrafo per configurare il computer. Durante la visione passa al telecomando per cambiare canale, segnare un preferito o regolare il volume.</p>
     <div class="gallery">
-      <figure><a href="images/telegrafo-3.4.png"><img loading="lazy" src="images/telegrafo-3.4.png" width="1120" height="1288" alt="Il Telegrafo 3.4 mostra hardware, disco di avvio, rete e strumenti nella scheda Stato"></a><figcaption><strong>Il Telegrafo</strong> · Dalla scheda Stato controlli il computer, la rete e i livelli di volume e luminosità. I dati mostrati sono dimostrativi.</figcaption></figure>
-      <figure><a href="images/telecomando-3.4.png"><img loading="lazy" src="images/telecomando-3.4.png" width="405" height="1090" alt="I tasti grandi del telecomando IPTV nel browser di un telefono"></a><figcaption><strong>Telecomando IPTV</strong> · Frecce e tasto centrale per navigare dal divano.</figcaption></figure>
+      <figure><a href="images/telegrafo-3.6.png"><img loading="lazy" src="images/telegrafo-3.6.png" width="1120" height="1414" alt="Il Telegrafo 3.6 mostra hardware, disco di avvio, rete e strumenti nella scheda Stato"></a><figcaption><strong>Il Telegrafo</strong> · Dalla scheda Stato controlli schermo, carico del computer, memoria e rete. I dati mostrati sono dimostrativi.</figcaption></figure>
+      <figure><a href="images/telecomando-3.6.png"><img loading="lazy" src="images/telecomando-3.6.png" width="405" height="1092" alt="I tasti grandi del telecomando IPTV nel browser di un telefono"></a><figcaption><strong>Telecomando IPTV</strong> · Frecce e tasto centrale per la home e i canali.</figcaption></figure>
     </div>
   </section>
-  <section><h2>Novità della 3.5</h2><p><strong>Aggiornamenti dalla console.</strong> All’avvio e dopo la sospensione PepisOs cerca una nuova versione quando Internet è disponibile. Il pulsante accanto al microfono permette di installarla. Un riquadro centrale mostra la fase in corso fino al ritorno della console.</p><p><strong>Recupero dal Telegrafo.</strong> In Sistema → Aggiornamenti puoi ripristinare un aggiornamento interrotto e ripetere la ricerca.</p><p><strong>Accesso SSH.</strong> In Sistema → Accesso puoi attivare il terminale remoto e cambiare la password di sistema. Dal browser aperto sulla console puoi impostarla direttamente. Da un altro dispositivo occorre la password attuale. Puoi cambiarla anche con SSH spento e viene conservata negli aggiornamenti.</p><p><strong>Deriva e Desktop remoto.</strong> Il salvaschermo entra ed esce in dissolvenza. Desktop remoto attende che la sessione grafica sia pronta anche al primo avvio dopo un aggiornamento.</p></section>
+  <section id="novita"><h2>Novità della 3.6</h2>
+  <div class="details"><div><h3>Un tocco per le informazioni</h3><p>Premi OK per vedere il canale, l’ora e la qualità del video. Premi ancora per cambiare canale. Con le frecce del telecomando puoi muoverti anche sulla console.</p></div>
+  <div><h3>Lo schermo che scegli</h3><p>La console si adatta al monitor o alla TV collegata. Puoi cambiare risoluzione anche dal telefono. Se non confermi sullo schermo entro dieci secondi, torna la modalità precedente.</p></div>
+  <div><h3>Un minuto prima del riposo</h3><p>Se hai scelto la sospensione automatica, vedrai un conto alla rovescia. Negli ultimi dieci secondi sentirai lievi impulsi anche in muto. Basta un tasto o un movimento del mouse per continuare.</p></div></div>
+  <p>La console si avvia anche senza Internet. Nel Telegrafo trovi rete, audio e Ricezione in <strong>Connessioni</strong>. In <strong>Sistema</strong> puoi regolare l’orario, leggere il registro e seguire gli aggiornamenti.</p></section>
   <section><h2>Deriva</h2><p class="lead">Quando la console riposa, scie color ottone, rame e verde petrolio si muovono sotto un orologio in dissolvenza. Il salvaschermo parte dopo cinque minuti. Puoi regolare il tempo o disattivarlo dal Telegrafo.</p><figure style="margin-top:1.5rem"><a href="images/deriva.jpg"><img loading="lazy" src="images/deriva.jpg" width="1000" height="563" alt="Scie verdi e ramate di Deriva con l’orologio in dissolvenza"></a></figure></section>
   <section class="details"><div><h3>Voce e audio</h3><p>Vosk riconosce i comandi sul dispositivo, in italiano o in inglese. Anche a voce spenta puoi vedere il livello del microfono. L’audio segue le cuffie Bluetooth, l’HDMI o gli altoparlanti disponibili.</p></div>
-    <div><h3>Aggiornamenti firmati</h3><p>Apri <strong>Telegrafo → Sistema → Aggiornamenti</strong>, cerca la 3.5 e scegli <strong>Installa</strong>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
-    <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. Avvia PepisOs da USB oppure installalo su un disco intero o su una partizione. Con «Riduci e affianca» puoi fare spazio a PepisOs accanto a un sistema esistente. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser e reti Wi-Fi su un’altra unità.</p></div>
+    <div><h3>Aggiornamenti firmati</h3><p>Apri <strong>Telegrafo → Sistema → Aggiornamenti</strong>, cerca la 3.6 e scegli <strong>Installa</strong>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
+    <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. Avvia PepisOs da USB oppure installalo su un disco intero o su una partizione. Con «Riduci e affianca» puoi fare spazio a PepisOs accanto a un sistema esistente. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser, reti Wi-Fi, app ArtCraft e connessioni remote su un’altra unità.</p></div>
   </section>
   <section id="avvio"><h2>Primo avvio da USB</h2>
   <div class="usb-guide">
   <ol>
     <li><strong>Prepara una chiavetta.</strong> Lo ZIP contiene un’immagine da 6 GiB. Una chiavetta da 8 GB offre spazio sufficiente.</li>
-    <li><strong>Scrivi PepisOs sulla USB.</strong> Puoi usare <a href="https://etcher.io/">balenaEtcher</a> su Windows, macOS o Linux. Premi <strong>Flash from file</strong> e apri direttamente <code>PepisOs-3.5-x86_64-UEFI.img.zip</code>. Con <strong>Select target</strong> scegli la chiavetta e controllane nome e capacità. <strong>Flash!</strong> cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica.</li>
+    <li><strong>Scrivi PepisOs sulla USB.</strong> Puoi usare <a href="https://etcher.io/">balenaEtcher</a> su Windows, macOS o Linux. Premi <strong>Flash from file</strong> e apri direttamente <code>PepisOs-3.6-x86_64-UEFI.img.zip</code>. Con <strong>Select target</strong> scegli la chiavetta e controllane nome e capacità. <strong>Flash!</strong> cancella il contenuto dell’unità scelta e scrive PepisOs. Attendi la fine della verifica.</li>
     <li><strong>Avvia dalla chiavetta.</strong> Selezionala dal menu UEFI di un PC x86-64 con Secure Boot disattivato.</li>
     <li><strong>Collega la rete.</strong> Usa Ethernet o scegli il Wi-Fi dalla console. In modalità configurazione, collegati a <code>PepisOs-Setup</code> e apri <code>http://10.42.0.1/</code>.</li>
   </ol>
   <figure><a href="images/balena-etcher-pepisos.png"><img loading="lazy" src="images/balena-etcher-pepisos.png" width="800" height="480" alt="balenaEtcher con lo ZIP di PepisOs selezionato e il pulsante per scegliere la chiavetta"></a><figcaption>Lo ZIP è già selezionato. Il passo successivo è scegliere la chiavetta USB.</figcaption></figure>
   </div>
-  <p>Sulla stessa rete trovi il pannello a <code>pepisos.local/telegrafo</code> e il telecomando a <code>telecomando.local/telecomando</code>. Il pannello è accessibile senza login. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Lingua</strong>.</p>
-  <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.5">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
+  <p>Sulla stessa rete trovi il pannello a <code>pepisos.local/</code> e il telecomando a <code>telecomando.local/</code>. Puoi proteggere il pannello con una password da Sistema → Accesso. Il primo browser suggerisce la lingua, modificabile da <strong>Sistema → Generale → Lingua</strong>.</p>
+  <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.6">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
   <section id="faq"><h2>Domande frequenti</h2>
     <dl>
       <dt>Come aggiorno una vecchia installazione?</dt>
-      <dd>Cerca la 3.5 nel Telegrafo. Se manca la voce Aggiornamenti, avvia la chiavetta e scegli <strong>Installatore → Aggiorna</strong>. Per i download interrotti trovi la <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo">procedura di recupero nella FAQ</a>.</dd>
+      <dd>Cerca la 3.6 nel Telegrafo. Se manca la voce Aggiornamenti, avvia la chiavetta e scegli <strong>Installatore → Aggiorna</strong>. Per i download interrotti trovi la <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo">procedura di recupero nella FAQ</a>.</dd>
+      <dt>Un canale salta o mostra righe durante il movimento. Cosa posso provare?</dt>
+      <dd>In <strong>IPTV → Riproduzione</strong> prova il buffer per brevi cali di rete o il deinterlacciamento per le righe a pettine. Sono indipendenti e inizialmente disattivati. Premi Invio per vederne lo stato.</dd>
+      <dt>Come alleggerisco la grafica su un computer meno potente?</dt>
+      <dd>Lascia la risoluzione dello schermo su Automatica e prova una scala di rendering del 75% o del 50%. La modifica riguarda la console, i menu IPTV e Deriva.</dd>
+      <dt>Come recupero un aggiornamento interrotto?</dt>
+      <dd>In <strong>Sistema → Aggiornamenti</strong> scegli <strong>Ripristina aggiornamenti</strong> e ripeti la ricerca. Le versioni già installate restano confermate. Per i dettagli consulta la <a href="https://github.com/spacecdr/PepisOs#faq">FAQ del progetto</a>.</dd>
+      <dt>Il computer non rileva il Wi-Fi. Posso usare una chiavetta?</dt>
+      <dd>Per alcune schede Broadcom puoi preparare i file su un altro computer. Segui la <a href="https://github.com/spacecdr/PepisOs#come-preparo-il-wi-fi-di-un-computer-che-non-ha-internet">guida Wi-Fi offline</a>.</dd>
       <dt>Come controllo che lo ZIP sia integro?</dt>
       <dd>Puoi confrontare il file scaricato con quello pubblicato prima di scrivere la chiavetta. La guida spiega <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#come-verifico-lo-zip-scaricato">come verificare lo ZIP su Linux o macOS</a>.</dd>
       <dt>Perché l’installatore non propone una partizione?</dt>

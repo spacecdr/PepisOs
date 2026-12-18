@@ -6,6 +6,9 @@ import re
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.request import build_opener, ProxyHandler
+
+_loopback_http=build_opener(ProxyHandler({}))
 
 APP=Path('/opt/pepisos')
 DATA=Path('/var/lib/pepisos/ota')
@@ -96,11 +99,11 @@ def local_service_key():
 
 
 def local_open(request,timeout):
-    from urllib.request import Request,urlopen
+    from urllib.request import Request
     if isinstance(request,str):request=Request(request)
     key=local_service_key()
     if key:request.add_header('X-PepisOs-Service',key)
-    return urlopen(request,timeout=timeout)
+    return _loopback_http.open(request,timeout=timeout)
 
 # Only active work has a deadline. State changes wake the scheduler through
 # Gio/inotify; the once-per-boot process timer still handles startup repair.
@@ -111,7 +114,7 @@ def process_delay(info,retry,repair,wall,mono):
     delays=[]
     if retry:delays.append(retry.get('after',0)-mono)
     if repair:delays.append(repair-mono)
-    if info.get('available') and info.get('phase')!='installing':
+    if info.get('available') and info.get('phase')!='installing' and not (retry and info.get('network_pending')):
         if info.get('manual'):delays.append(0)
         elif info.get('auto'):
             if info.get('deferred_until',0)>wall:delays.append(info['deferred_until']-wall)
@@ -125,9 +128,11 @@ def schedule_process():
     # Arm the follow-up even if that worker and the boot timer have already run.
     release = (APP / 'RELEASE').read_text().strip()
     inventory = Path('/usr/share/pepisos/system-release') / release / 'manifest.json'
+    if read(DATA/'development.json',None)==release:
+        inventory=inventory.parent.with_name(release+'-dev')/'manifest.json'
     ready = read(DATA / 'system-ready.json', {})
     if (version(release) >= (3, 4) and
-        (ready.get('release') != release or not inventory.is_file() or
+        (ready.get('release') != release or ready.get('checks')!=2 or not inventory.is_file() or
          (read(inventory, {}).get('full_manifest_sha256') and
           not inventory.parent.with_name(release + '-full').joinpath('manifest.json').is_file()))):
         # Older images give the worker five minutes, including apt and dpkg.

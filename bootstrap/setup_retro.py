@@ -25,7 +25,7 @@ else:
  if '<config>' in text:
   migrated=X.fromstring(text);(ES/'es_settings.cfg').write_text('<?xml version="1.0"?>\n'+'\n'.join(X.tostring(node,encoding='unicode') for node in migrated))
 inputs=X.Element('inputList');keyboard=X.SubElement(inputs,'inputConfig',{'type':'keyboard','deviceName':'Keyboard','deviceGUID':'-1'})
-keys={'up':1073741906,'down':1073741905,'left':1073741904,'right':1073741903,'a':13,'b':27,'x':120,'y':121,'start':1073741882,'select':1073741883,'leftshoulder':1073741899,'rightshoulder':1073741902,'lefttrigger':113,'righttrigger':119}
+keys={'up':1073741906,'down':1073741905,'left':1073741904,'right':1073741903,'a':13,'b':27,'x':120,'y':121,'start':49,'select':50,'leftshoulder':1073741899,'rightshoulder':1073741902,'lefttrigger':113,'righttrigger':119}
 for name,code in keys.items():X.SubElement(keyboard,'input',{'name':name,'type':'key','id':str(code),'value':'1'})
 if not (ES/'es_input.cfg').exists():X.ElementTree(inputs).write(ES/'es_input.cfg',encoding='utf-8',xml_declaration=True)
 (ROOT/'roms/LEGGIMI.txt').write_text('Copia le ROM nella cartella della console corrispondente. Non inserire file compressi per sistemi CD: preferire CHD o CUE+BIN, un file M3U per dischi multipli. Nessuna ROM installata.\n')
