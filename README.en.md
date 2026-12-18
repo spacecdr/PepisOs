@@ -72,7 +72,7 @@ After five minutes on the idle home console, copper, brass and patinated-green s
 
 ### How do I update an older installation?
 
-The built-in updater can go straight to 3.6. If the panel cannot finish the download, follow the [terminal recovery instructions](README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo). If the device predates the updater or lacks its verification key, boot the 3.6 USB drive, choose **Installer → Update**, and select the existing installation. This keeps your games, playlists and personal settings.
+PepisOs 3.6 is the only version available for download and updates. Open **System → Updates** in the control panel, check for updates and select **Install**. You can go straight to 3.6 without installing intermediate versions. If the panel cannot finish the download, follow the [terminal recovery instructions](README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo). If the device predates the updater or lacks its verification key, boot the 3.6 USB drive, choose **Installer → Update**, and select the existing installation. This keeps your games, playlists and personal settings.
 
 ### What do playback and display options do?
 

@@ -98,7 +98,7 @@ L’installatore grafico e il comando `pepisos-installa` permettono di copiare i
 
 ### Come aggiorno una vecchia installazione?
 
-Se hai la voce **Sistema → Aggiornamenti**, cerca la 3.6 nel Telegrafo. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.6, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
+La 3.6 è l’unica versione disponibile per il download e per gli aggiornamenti. Nel Telegrafo apri **Sistema → Aggiornamenti**, cerca la 3.6 e scegli **Installa**. Puoi passare direttamente alla 3.6 senza installare versioni intermedie. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.6, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
 
 ### Il pannello non trova la versione o il download si interrompe. Come riprovo?
 
