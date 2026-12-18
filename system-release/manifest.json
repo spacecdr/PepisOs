@@ -1,0 +1,73 @@
+{
+ "files": {
+  "etc/systemd/system/pepisos-ota-repair.service": {
+   "hash": "cd86895daf3b6a23b9c736757a874f7e1b6c3a8159dd9f6d98c070d02a4d0d3a",
+   "mode": 420,
+   "size": 178
+  },
+  "etc/systemd/system/pepisos-remote.service": {
+   "hash": "dacee27b4e3e919cf5d4d32c3ae29fb68c335822fd3b6c6c1cfcf631b1e76ddb",
+   "mode": 420,
+   "size": 474
+  },
+  "opt/pepisos/console_theme.py": {
+   "hash": "f8ca93f47c82b9a7cfc03558321db8dc0cf9c85cb58dc1b1598f1b30500e210c",
+   "mode": 420,
+   "size": 6372
+  },
+  "opt/pepisos/ota_display.py": {
+   "hash": "4d09f6ee09c99271d0f9cb2b8754e964e8f5e89568b5382857e130b2de15ec0a",
+   "mode": 420,
+   "size": 1588
+  },
+  "opt/pepisos/remote_desktop.py": {
+   "hash": "84efc6a69133a5a5fd771f297bed5f4c0652e910fee1845f60f368eea7e23df0",
+   "mode": 420,
+   "size": 27284
+  },
+  "opt/pepisos/remote_proxy.py": {
+   "hash": "72b64f843300792fb4c2ea77d09718b44c08093d82dfe62c726f0e0b77503c5f",
+   "mode": 420,
+   "size": 4642
+  },
+  "opt/pepisos/remote_store.py": {
+   "hash": "a00f0809b516f8f8469e9bb2ad7e55da67c6bf5209feda829d07f9d3a2b3dcc6",
+   "mode": 420,
+   "size": 8468
+  },
+  "opt/pepisos/remote_thumbnail.so": {
+   "hash": "4074df1192f2a142fd509387161a302fc84574ef8c47e227b26735b25f9a84ba",
+   "mode": 420,
+   "size": 38824
+  },
+  "opt/pepisos/ssh_access.py": {
+   "hash": "c9eb13d761dc8c5632cfbf4f995304d18957f54db86e40391906edf52d92f648",
+   "mode": 420,
+   "size": 5597
+  },
+  "opt/pepisos/switches.css": {
+   "hash": "8fc6f0b6a872db4399349cfd949379758e2f9cd5abb9255d79665fe034003519",
+   "mode": 420,
+   "size": 1808
+  },
+  "opt/pepisos/web-mute.js": {
+   "hash": "e45031c5f9d5d03fe54cf0ebbf9b406b143f7129b75b99859a6356e5d6770077",
+   "mode": 420,
+   "size": 1390
+  },
+  "usr/lib/systemd/system-sleep/pepisos-ota-resume": {
+   "hash": "c1411ae2e0ef2bc27d5d1f7f3096416fb56477eccb07c9ecb7677e90b5515b5c",
+   "mode": 493,
+   "size": 95
+  }
+ },
+ "format": 1,
+ "full_manifest_sha256": "1369889c8c588f12e3e7d1e49fa4e137233e002428084f8689a90f02269c1b74",
+ "packages": [
+  "python3-gi-cairo",
+  "remmina",
+  "remmina-plugin-rdp",
+  "remmina-plugin-vnc"
+ ],
+ "release": "3.6"
+}
