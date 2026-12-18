@@ -126,6 +126,10 @@ In **Sistema → Aggiornamenti** puoi sbloccare un’operazione interrotta e rip
 
 In **Sistema → Accesso** puoi cambiare la password di sistema anche a SSH disattivato. Da un dispositivo della rete serve la password attuale. Gli aggiornamenti conservano le credenziali esistenti. Un’installazione nuova creata con l’Installatore genera un identificativo macchina e chiavi host indipendenti ed esclude le autorizzazioni SSH della sorgente.
 
+### Posso provare PepisOs in una macchina virtuale?
+
+In QEMU scegli l’avvio UEFI e la scheda video VirtIO. Con questa configurazione la console si è avviata senza rete e **Ctrl+Maiusc+T** ha aperto il terminale. Con la VGA standard, nella stessa prova le frecce funzionavano ma il terminale grafico non si apriva.
+
 ### Come verifico lo ZIP scaricato?
 
 Scarica `SHA256SUMS` dalla stessa release e mettilo nella cartella dello ZIP. Su Linux apri un terminale in quella cartella ed esegui `sha256sum -c SHA256SUMS`. Su macOS usa `shasum -a 256 -c SHA256SUMS`. Il risultato atteso è il nome dello ZIP seguito da `OK`.

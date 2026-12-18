@@ -82,6 +82,10 @@ Under IPTV playback settings, buffering and automatic deinterlacing start off. B
 
 Use **System → Updates** to clear an interrupted operation and check again. Confirmed updates stay installed. Downgrades are unavailable. The system checks managed files at boot and periodically. Updating preserves existing credentials. A fresh installation created with the installer gets its own machine ID and SSH host keys.
 
+### Can I try PepisOs in a virtual machine?
+
+In QEMU, choose UEFI boot and VirtIO graphics. In our offline test the console started and **Ctrl+Shift+T** opened the terminal. With standard VGA, the arrow keys worked but the graphical terminal did not open.
+
 ### How do I verify my ZIP?
 
 Download `SHA256SUMS` from the same release into the folder containing the ZIP. From that folder run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. Look for the ZIP filename followed by `OK`.
