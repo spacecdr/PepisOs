@@ -86,6 +86,11 @@
    "mode": 420,
    "size": 0
   },
+  "etc/systemd/system/fake-hwclock-load.service.d/pepisos.conf": {
+   "hash": "3aa638478ad5b3f90230fb787bdec47d44de95bb5282a121ad435a76ae31ec5f",
+   "mode": 420,
+   "size": 236
+  },
   "etc/systemd/system/multi-user.target.wants/pepisos-audio.service": {
    "link": "/etc/systemd/system/pepisos-audio.service"
   },

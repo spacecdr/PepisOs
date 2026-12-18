@@ -15,6 +15,7 @@ opt/pepisos/bin/**/* opt/pepisos/fonts/**/* opt/pepisos/libretro/* opt/pepisos/r
 opt/pepisos/retro-metadata/* opt/pepisos/voice-runtime/**/*
 etc/systemd/system/pepisos-*.service etc/systemd/system/pepisos-*.timer
 etc/systemd/system/*target.wants/pepisos-* etc/systemd/system/pepisos-display.service.wants/*
+etc/systemd/system/fake-hwclock-load.service.d/pepisos.conf
 etc/systemd/system/pepisos-display.service.d/*.conf etc/systemd/system/seatd.service.d/pepisos.conf
 etc/NetworkManager/conf.d/*-pepisos*.conf etc/NetworkManager/dispatcher.d/95-pepisos-ota
 etc/pepisos/apps.json etc/pepisos/pulse.pa etc/pepisos/sway.conf
