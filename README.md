@@ -2,9 +2,11 @@
 
 # PepisOs · Console di bordo
 
-PepisOs trasforma un PC Intel o AMD in una console da salotto che puoi portare con te su USB. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
+Con PepisOs puoi usare un PC o un Raspberry Pi come console da salotto. Puoi avviarlo da USB sul PC o da microSD sul Raspberry Pi. Dalla stessa schermata scegli un gioco, apri la tua IPTV o navighi con Chromium. Dal divano, il telefono diventa il telecomando. Quadranti, lancette e finiture in rame accompagnano il sistema dal boot alla console.
 
-**[Scarica PepisOs 3.6 per USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.6) · [Storia delle versioni](CHANGELOG.md) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
+**[Scarica PepisOs 3.6 per PC · USB · immagine ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Note e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.6) · [Storia delle versioni](CHANGELOG.md) · [Visita la pagina del progetto](https://spacecdr.github.io/PepisOs/) · [English guide](README.en.md)
+
+**[Raspberry Pi 2, 3, 4 e 5 · scarica la versione di prova](#raspberry-pi)**
 
 ![Console di PepisOs 3.6 con i cinque pulsanti in alto a destra, CPU e RAM sotto Rete e profilo energetico nel riquadro hardware](docs/images/console-3.6.png)
 
@@ -75,6 +77,20 @@ Dopo cinque minuti di inattività sulla console, scie di ottone, rame e verde pe
 
 Nella scheda **Desktop remoto** del Telegrafo puoi gestire le connessioni VNC e RDP. [Apri la schermata](docs/images/desktop-3.6.png)
 
+## Raspberry Pi
+
+Questa è una versione di prova. Scegli **un solo ZIP** in base al modello. Se hai un Pi 2, controlla la revisione stampata sulla scheda.
+
+- [Pi 2 Model B v1.1 · 32 bit · 463 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi2-armhf-auto.zip)
+- [Pi 2 v1.2, Pi 3 e Pi 4 · 64 bit · 488 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi234-arm64-auto.zip)
+- [Pi 5 · 64 bit · 488 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi5-arm64-auto.zip)
+
+Scrivi l’immagine sulla microSD con balenaEtcher. **La scrittura cancella la scheda.** Collega il Raspberry a Internet, preferibilmente via Ethernet, prima di accenderlo. **Al primo avvio DietPi espande automaticamente la partizione di sistema per usare lo spazio disponibile sulla microSD.** Poi scarica i componenti e completa la configurazione. Lascia alimentato il Raspberry fino al riavvio finale.
+
+Le notizie RSS sono **disattivate di default** sia sulla console sia in Deriva. Per attivarle separatamente apri **Telegrafo → Sistema → Notizie RSS**.
+
+La console è stata provata sul Pi 2 v1.1. Restano da verificare il primo avvio delle immagini definitive, i modelli a 64 bit e la duplicazione da un telefono Android. L’installatore UEFI e gli aggiornamenti per PC sono esclusi dalle immagini Raspberry. [Guida e verifiche](https://github.com/spacecdr/PepisOs/tree/main/ports/rpi2)
+
 ## Primo avvio
 
 1. **Prepara una chiavetta o un SSD USB.** Dalla release scarica l’immagine per **x86-64 UEFI**. L’immagine occupa **6 GiB** dopo l’estrazione. Serve una chiavetta da almeno **8 GB**. [Download e checksum](https://github.com/spacecdr/PepisOs/releases/tag/v3.6)
@@ -88,6 +104,8 @@ Sulla stessa LAN apri **`http://pepisos.local/`** per il pannello o **`http://te
 
 ## Lingua, aggiornamenti e installazione
 
+Le istruzioni per gli aggiornamenti e l’installatore si applicano ai PC. Per le immagini microSD consulta la [guida Raspberry Pi](ports/rpi2/README.md).
+
 Il primo browser suggerisce la lingua del sistema. Puoi cambiarla per l’intero dispositivo da **Telegrafo → Sistema → Generale → Lingua**.
 
 PepisOs controlla le release firmate quando si collega alla rete. L’installazione è manuale per impostazione iniziale. Se abiliti gli aggiornamenti automatici, PepisOs attende che la console sia libera e mostra un **conto alla rovescia di 60 secondi**. Puoi installare subito o rimandare di 24 ore. Gli aggiornamenti applicativi conservano librerie e impostazioni.
@@ -98,7 +116,7 @@ L’installatore grafico e il comando `pepisos-installa` permettono di copiare i
 
 ### Come aggiorno una vecchia installazione?
 
-La 3.6 è l’unica versione disponibile per il download e per gli aggiornamenti. Nel Telegrafo apri **Sistema → Aggiornamenti**, cerca la 3.6 e scegli **Installa**. Puoi passare direttamente alla 3.6 senza installare versioni intermedie. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.6, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
+Su PC la 3.6 è l’unica versione disponibile per il download e per gli aggiornamenti. Nel Telegrafo apri **Sistema → Aggiornamenti**, cerca la 3.6 e scegli **Installa**. Puoi passare direttamente alla 3.6 senza installare versioni intermedie. Il client verifica la firma con la chiave già presente sul computer. Per le installazioni antecedenti al servizio OTA, avvia la chiavetta 3.6, apri **Installatore → Aggiorna** e seleziona l’installazione esistente. Controlla il disco nel riepilogo prima di confermare. La modalità Aggiorna conserva ROM, playlist, reti e profili.
 
 ### Il pannello non trova la versione o il download si interrompe. Come riprovo?
 
@@ -132,7 +150,9 @@ In QEMU scegli l’avvio UEFI e la scheda video VirtIO. Con questa configurazion
 
 ### Come verifico lo ZIP scaricato?
 
-Scarica `SHA256SUMS` dalla stessa release e mettilo nella cartella dello ZIP. Su Linux apri un terminale in quella cartella ed esegui `sha256sum -c SHA256SUMS`. Su macOS usa `shasum -a 256 -c SHA256SUMS`. Il risultato atteso è il nome dello ZIP seguito da `OK`.
+Per la microSD segui la [verifica dello ZIP Raspberry Pi](ports/rpi2/README.md#come-verifico-il-download).
+
+Per il PC scarica `SHA256SUMS` dalla stessa release e mettilo nella cartella dello ZIP. Su Linux apri un terminale in quella cartella ed esegui `sha256sum -c SHA256SUMS`. Su macOS usa `shasum -a 256 -c SHA256SUMS`. Il risultato atteso è il nome dello ZIP seguito da `OK`.
 
 ### Perché una partizione non compare in «Riduci e affianca»?
 

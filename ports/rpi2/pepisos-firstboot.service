@@ -1,0 +1,19 @@
+[Unit]
+Description=PepisOs ARM · Configurazione automatica
+After=dietpi-firstboot.service dietpi-postboot.service networking.service network.target
+Wants=network.target
+ConditionPathExists=!/var/lib/pepisos/arm-ready
+StartLimitIntervalSec=0
+[Service]
+Type=exec
+Environment=TERM=linux
+Environment=G_INTERACTIVE=0
+Environment=DEBIAN_FRONTEND=noninteractive
+ExecStart=/bin/bash /boot/pepisos-firstboot.sh
+Restart=on-failure
+RestartSec=45
+StandardOutput=journal+console
+StandardError=inherit
+TimeoutStopSec=90
+[Install]
+WantedBy=multi-user.target

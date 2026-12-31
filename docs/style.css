@@ -30,3 +30,14 @@ footer{padding-block:1.7rem;color:var(--gold);font-size:.9rem}.skip{position:abs
 @media(max-width:700px){.intro,.console,.details{grid-template-columns:1fr}.download{text-align:left}.gallery{grid-template-columns:1fr}.gallery figure:nth-child(2){max-width:18rem;justify-self:center}nav,.resources,footer{flex-wrap:wrap}nav{gap:.15rem .8rem;padding-block:.6rem}nav div,footer div{gap:.45rem 1rem}nav div{font-size:.85rem}.cover{margin-top:1rem}footer{align-items:flex-start}}
 
 #novita .details{margin-top:1.6rem}#novita>p{margin-top:1.6rem;max-width:83ch}
+
+.pi-jump{display:block;margin-top:1rem;font-weight:650}
+#pi-title small{display:inline-block;margin:0 0 .4rem .5rem;font:600 .9rem/1.5 system-ui,sans-serif;vertical-align:middle;color:var(--ink)}
+.pi-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-block:1.5rem}
+.pi-images a{display:flex;flex-direction:column;align-items:flex-start;padding:1.3rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;text-decoration:none}
+.pi-images a:hover,.pi-images a:focus-visible{border-color:var(--gold);background:#222e2e}
+.pi-images a>span{font:1.8rem/1.1 Pirata,Georgia,serif}
+.pi-images small{color:var(--muted);margin-bottom:1rem}
+.pi-images strong{margin-top:auto}
+#raspberry p{max-width:83ch;margin-top:1rem}
+@media(max-width:50rem){.pi-images{grid-template-columns:1fr}}

@@ -2,13 +2,29 @@
 
 [Italiano](README.md) · [Release history in Italian](CHANGELOG.md) · [Project gallery](https://spacecdr.github.io/PepisOs/)
 
-PepisOs is a portable x86-64 UEFI system built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
+PepisOs runs on x86-64 UEFI PCs and is available for testing on Raspberry Pi 2 through 5. It is built on DietPi and Debian. Its local console brings together retro games, IPTV, a browser and network setup. The console works with a mouse and keyboard. Recognised USB and paired Bluetooth gamepads can control EmulationStation and RetroArch.
 
 ![PepisOs 3.6 console with remote desktop, CPU and RAM meters, and power profile](docs/images/console-3.6.png)
 
 The web panel shows the computer’s specifications and network connection. These screenshots use demonstration data. [Status panel](docs/images/telegrafo-3.6.png) · [Remote desktop settings](docs/images/desktop-3.6.png) · [Phone remote](docs/images/telecomando-3.6.png)
 
-## Download and start
+## Raspberry Pi preview
+
+Choose one ZIP for your board. Check the printed board revision if you have a Pi 2.
+
+- [Pi 2 Model B v1.1 · 32-bit · 463 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi2-armhf-auto.zip)
+- [Pi 2 v1.2, Pi 3 and Pi 4 · 64-bit · 488 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi234-arm64-auto.zip)
+- [Pi 5 · 64-bit · 488 MiB](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi5-arm64-auto.zip)
+
+Write the image to a microSD card with balenaEtcher. **This erases the card.** Connect the Pi to the internet, preferably over Ethernet. **On first boot, DietPi automatically expands the system partition to use the available space on the microSD card.** Leave power connected while it downloads packages and sets up the system. Wait for the final restart.
+
+RSS headlines are off by default on both the console and the Drift screensaver. You can enable each independently in the web panel under System.
+
+Use [the signed Raspberry Pi checksums](ports/rpi2/README.md#come-verifico-il-download) to verify your download.
+
+The installed application was tested on a Pi 2 v1.1. Fresh boots of these final images, 64-bit boards and Android phone mirroring still need testing. PC updates and the UEFI installer are excluded. [Raspberry Pi guide in Italian](https://github.com/spacecdr/PepisOs/tree/main/ports/rpi2)
+
+## Download and start on PC
 
 **[Download PepisOs 3.6 for USB · ZIP](https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip)** · [Release notes and signed checksums](https://github.com/spacecdr/PepisOs/releases/tag/v3.6)
 
@@ -88,7 +104,9 @@ In QEMU, choose UEFI boot and VirtIO graphics. In our offline test the console s
 
 ### How do I verify my ZIP?
 
-Download `SHA256SUMS` from the same release into the folder containing the ZIP. From that folder run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. Look for the ZIP filename followed by `OK`.
+For the microSD images, use [the Raspberry Pi checksum file](https://github.com/spacecdr/PepisOs/releases/download/v3.6/SHA256SUMS-RaspberryPi) and compare the line for your model.
+
+For the PC image, download `SHA256SUMS` from the same release into the folder containing the ZIP. From that folder run `sha256sum -c SHA256SUMS` on Linux or `shasum -a 256 -c SHA256SUMS` on macOS. Look for the ZIP filename followed by `OK`.
 
 ### Why is my partition missing from “Shrink and install alongside”?
 

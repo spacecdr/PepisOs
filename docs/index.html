@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PepisOs · Console di bordo</title>
-  <meta name="description" content="Una console Linux da salotto, avviabile da USB, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.6 e scopri come installarlo accanto a un sistema esistente.">
+  <meta name="description" content="Una console Linux da salotto per PC e Raspberry Pi, per retrogaming, IPTV e Chromium. Scarica PepisOs 3.6 e scopri come installarlo accanto a un sistema esistente.">
   <meta property="og:title" content="PepisOs · Console di bordo">
-  <meta property="og:description" content="Retrogaming, IPTV e browser su un PC avviato da USB. Il telefono diventa il telecomando.">
+  <meta property="og:description" content="Retrogaming, IPTV e browser su PC e Raspberry Pi. Il telefono diventa il telecomando.">
   <meta property="og:image" content="https://spacecdr.github.io/PepisOs/images/officina.jpg">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?pi36">
 </head>
 <body>
 <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -17,8 +17,8 @@
 <main id="contenuto">
   <img class="cover" src="images/officina.jpg" width="1600" height="571" fetchpriority="high" alt="Illustrazione dell’officina di PepisOs con targa in ottone, leva arcade e manometro">
   <section class="intro">
-    <div><h1>Console di bordo</h1><p>Un PC, una chiavetta USB e il televisore di casa. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
-    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip">Scarica PepisOs 3.6 <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small></div>
+    <div><h1>Console di bordo</h1><p>Avvia il PC da USB o il Raspberry Pi da microSD. Con PepisOs puoi passare da un gioco arcade a un canale IPTV, aprire Chromium e comandare la TV dal telefono.</p></div>
+    <div class="download"><a class="button" href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-x86_64-UEFI.img.zip">Scarica la 3.6 per PC <span aria-hidden="true">↓</span></a><small>x86-64 UEFI · immagine ZIP</small><a class="pi-jump" href="#raspberry">Raspberry Pi · scegli il modello ↓</a></div>
   </section>
   <section class="console" id="console">
     <div class="copy"><h2>La console di bordo</h2><dl>
@@ -42,8 +42,20 @@
   <p><a href="https://github.com/spacecdr/PepisOs/blob/main/CHANGELOG.md">Storia delle versioni · tutte le novità dalla 2.4 alla 3.6 ↗</a></p></section>
   <section><h2>Deriva</h2><p class="lead">Quando la console riposa, scie color ottone, rame e verde petrolio si muovono sotto un orologio in dissolvenza. Il salvaschermo parte dopo cinque minuti. Puoi regolare il tempo o disattivarlo dal Telegrafo.</p><figure style="margin-top:1.5rem"><a href="images/deriva.jpg"><img loading="lazy" src="images/deriva.jpg" width="1000" height="563" alt="Scie verdi e ramate di Deriva con l’orologio in dissolvenza"></a></figure></section>
   <section class="details"><div><h3>Voce e audio</h3><p>Vosk riconosce i comandi sul dispositivo, in italiano o in inglese. Anche a voce spenta puoi vedere il livello del microfono. L’audio segue le cuffie Bluetooth, l’HDMI o gli altoparlanti disponibili.</p></div>
-    <div><h3>Aggiornamenti firmati</h3><p>Apri <strong>Telegrafo → Sistema → Aggiornamenti</strong>, cerca la 3.6 e scegli <strong>Installa</strong>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
+    <div><h3>Aggiornamenti per PC</h3><p>Apri <strong>Telegrafo → Sistema → Aggiornamenti</strong>, cerca la 3.6 e scegli <strong>Installa</strong>. Puoi aggiornare a mano oppure attivare la modalità automatica, con 60 secondi di preavviso e rinvio di 24 ore. ROM, playlist e preferenze vengono conservate.</p></div>
     <div><h3>Immagine portatile</h3><p>La base è DietPi su Debian. Avvia PepisOs da USB oppure installalo su un disco intero o su una partizione. Con «Riduci e affianca» puoi fare spazio a PepisOs accanto a un sistema esistente. L’installatore consente di scegliere se portare ROM, IPTV, profilo browser, reti Wi-Fi, app ArtCraft e connessioni remote su un’altra unità.</p></div>
+  </section>
+  <section id="raspberry" aria-labelledby="pi-title">
+    <h2 id="pi-title">Raspberry Pi <small>Versione di prova · 3.6</small></h2>
+    <p class="lead">Scarica una sola immagine. Per il Pi 2 controlla la revisione stampata sulla scheda.</p>
+    <div class="pi-images">
+      <a href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi2-armhf-auto.zip"><span>Pi 2 Model B v1.1</span><small>32 bit · ZIP · 463 MiB</small><strong>Scarica <span aria-hidden="true">↓</span></strong></a>
+      <a href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi234-arm64-auto.zip"><span>Pi 2 v1.2, Pi 3 e Pi 4</span><small>64 bit · ZIP · 488 MiB</small><strong>Scarica <span aria-hidden="true">↓</span></strong></a>
+      <a href="https://github.com/spacecdr/PepisOs/releases/download/v3.6/PepisOs-3.6-Pi5-arm64-auto.zip"><span>Pi 5</span><small>64 bit · ZIP · 488 MiB</small><strong>Scarica <span aria-hidden="true">↓</span></strong></a>
+    </div>
+    <p>Scrivi lo ZIP con balenaEtcher su una microSD. La scrittura cancella la scheda. Collega il Raspberry a Internet, preferibilmente via Ethernet. <strong>Al primo avvio DietPi espande automaticamente la partizione di sistema per usare lo spazio disponibile sulla microSD.</strong> Lascia il Raspberry acceso fino al termine dei download e al riavvio.</p>
+    <p>Le notizie RSS sono spente sia sulla console sia in Deriva. Attivale separatamente da <strong>Telegrafo → Sistema → Notizie RSS</strong>.</p>
+    <p><a href="#pi-faq">Cosa è stato provato?</a> · <a href="https://github.com/spacecdr/PepisOs/tree/main/ports/rpi2">Guida per Raspberry Pi</a></p>
   </section>
   <section id="avvio"><h2>Primo avvio da USB</h2>
   <div class="usb-guide">
@@ -59,7 +71,9 @@
   <p class="resources"><a href="https://github.com/spacecdr/PepisOs/releases/tag/v3.6">Download e checksum ↗</a><a href="https://github.com/spacecdr/PepisOs#primo-avvio">Guida all’avvio ↗</a></p></section>
   <section id="faq"><h2>Domande frequenti</h2>
     <dl>
-      <dt>Come aggiorno una vecchia installazione?</dt>
+      <dt id="pi-faq">Che cosa è stato verificato su Raspberry Pi?</dt>
+      <dd>La console è stata provata sul Pi 2 v1.1, compresi AirPlay, IPTV e Desktop remoto. Il primo avvio degli ZIP definitivi, le schede a 64 bit e la duplicazione da Android attendono una prova completa. L’installatore UEFI e gli aggiornamenti per PC sono esclusi. La <a href="https://github.com/spacecdr/PepisOs/tree/main/ports/rpi2">guida Raspberry Pi</a> spiega come controllare lo ZIP e scegliere le impostazioni video.</dd>
+      <dt>Come aggiorno una vecchia installazione su PC?</dt>
       <dd>La 3.6 è l’unica versione disponibile. Nel Telegrafo apri <strong>Sistema → Aggiornamenti</strong> e scegli <strong>Installa</strong>. Puoi saltare tutte le versioni intermedie. Se manca la voce Aggiornamenti, avvia la chiavetta 3.6 e scegli <strong>Installatore → Aggiorna</strong>. Per i download interrotti trovi la <a href="https://github.com/spacecdr/PepisOs/blob/main/README.md#il-pannello-non-trova-la-versione-o-il-download-si-interrompe-come-riprovo">procedura di recupero nella FAQ</a>.</dd>
       <dt>Un canale salta o mostra righe durante il movimento. Cosa posso provare?</dt>
       <dd>In <strong>IPTV → Riproduzione</strong> prova il buffer per brevi cali di rete o il deinterlacciamento per le righe a pettine. Sono indipendenti e inizialmente disattivati. Premi Invio per vederne lo stato.</dd>
